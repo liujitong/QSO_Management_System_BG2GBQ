@@ -3,7 +3,6 @@ import App from './App.vue'
 import router from './router'
 import store from './store'
 import axios from 'axios'
-
 //引入element-plus
 import ElementPlus from 'element-plus';
 import 'element-plus/dist/index.css';
@@ -32,6 +31,7 @@ const app = createApp(App)
 app.use(ElementPlus)
 app.use(store)
 app.use(router)
+
 //全局挂载axios
 app.config.globalProperties.$axios = axios
 app.mount('#app')

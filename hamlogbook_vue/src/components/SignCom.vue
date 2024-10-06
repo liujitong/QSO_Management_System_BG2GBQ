@@ -232,7 +232,6 @@ export default {
 
   methods: {
     getLog(){
-
       //axios请求数据
       this.$axios.get('/api/log/getById_and_Callsign?id='+this.$route.params.id+'&callsign='+this.callsign_input).then(res => {
         //如果呼号不匹配

@@ -23,6 +23,14 @@ const routes = [
     meta:{
       title:'签收系统'
     }
+  },  {
+    path:'/detail/:id',
+    name:'Detail',
+    component: () => import(/* webpackChunkName: "sign" */ '../components/Detail.vue'),
+    //设置标题
+    meta:{
+      title:'签收系统'
+    }
   },
 
 ]

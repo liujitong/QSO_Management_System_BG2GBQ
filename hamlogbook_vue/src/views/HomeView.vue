@@ -85,7 +85,10 @@
 </template>
 
 <script>
+import { Base64 } from 'js-base64';
+
 export default{
+  
   data() {
     return {
       log: [],
@@ -112,8 +115,9 @@ export default{
     },
     handleCallsignClick(idBase64)
     {
-      // 路由到/sign/:idBASE64
-      this.$router.push(`/sign/${idBase64}`)
+      // 路由到/detail/:idBASE64
+      idBase64 = Base64.encode(idBase64);
+      this.$router.push(`/detail/${idBase64}`)
     },
     handleDeviceClick(id) {
       //axios请求数据
