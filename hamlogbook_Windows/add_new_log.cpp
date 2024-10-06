@@ -136,7 +136,7 @@ void add_new_log::on_confirm_button_clicked()
         }
         else
         {
-            QMessageBox::warning(this, tr("添加失败"), tr("添加失败"));
+             QMessageBox::warning(this, tr("添加失败"), tr("添加失败"));
         }
     }
     else

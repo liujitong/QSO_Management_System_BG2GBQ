@@ -4,7 +4,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>xyz.mlxkj</groupId>
     <artifactId>hamlogbook_server</artifactId>
-    <version>0.0.1-SNAPSHOT</version>
+    <version>beta0.1</version>
     <name>hamlogbook_server</name>
     <description>hamlogbook_server</description>
     <properties>

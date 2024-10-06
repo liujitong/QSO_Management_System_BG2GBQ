@@ -6,6 +6,8 @@
     <h1>BG2GBQ的通联日志管理系统</h1>
   </nav>
   <router-view/>
+  <!-- 引入脚 -->
+  <FooterView/>
 </template>
 
 <style>
@@ -30,3 +32,12 @@ nav a.router-link-exact-active {
   color: #42b983;
 }
 </style>
+<script>
+  import FooterView from './views/FooterView.vue'
+  export default {
+    name: 'App',
+    components: {
+      FooterView
+    }
+  }
+</script>

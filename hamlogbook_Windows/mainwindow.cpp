@@ -21,6 +21,8 @@
 #include <QNetworkRequest>
 #include <QNetworkRequest>
 #include <QNetworkReply>
+#include <QFileDialog>
+#include <QInputDialog>
 #include <qdebug.h>
 
 // 引入的自定义的函数
@@ -417,6 +419,133 @@ void MainWindow::open_send_mannagement()
 void MainWindow::read_adi_sat()
 {
     //弹出文件对话框读取adi文件
+    QString fileName = QFileDialog::getOpenFileName(this, tr("打开adi文件"), "", tr("adi文件(*.adi)"));
+    if (fileName == "")
+    {
+        return;
+    }
+    QFile file(fileName);
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
+    {
+        QMessageBox::warning(this, "错误", "打开文件失败");
+        return;
+    }
+    QTextStream in(&file);
+    QString line = in.readLine();
+    while (!line.isNull()) {
+        if (line.startsWith("<CALL:")) {
+            QString callsign = line.mid(line.indexOf(">") + 1).trimmed();
+            line = in.readLine();
+            QString band = line.mid(line.indexOf(">") + 1).trimmed();
+            line = in.readLine();
+            QString mode = line.mid(line.indexOf(">") + 1).trimmed();
+            line = in.readLine();
+            QString qso_date = line.mid(line.indexOf(">") + 1).trimmed();
+            line = in.readLine();
+            QString time_on = line.mid(line.indexOf(">") + 1).trimmed();
+            line = in.readLine();
+            QString freq = line.mid(line.indexOf(">") + 1).trimmed();
+            line = in.readLine();
+            QString band_rx = line.mid(line.indexOf(">") + 1).trimmed();
+            line = in.readLine();
+            QString freq_rx = line.mid(line.indexOf(">") + 1).trimmed();
+            line = in.readLine();
+            QString prop_mode = line.mid(line.indexOf(">") + 1).trimmed();
+            line = in.readLine();
+            QString sat_name = line.mid(line.indexOf(">") + 1).trimmed();
+
+            //弹出确认框，每个数据都要展示，并询问使用哪个设备
+            QMessageBox msgBox;
+            msgBox.setText("呼号：" + callsign + "\n" +
+                "波段：" + band + "\n" +
+                "模式：" + mode + "\n" +
+                "QSO日期：" + qso_date + "\n" +
+                "时间：" + time_on + "\n" +
+                "频率：" + freq + "\n" +
+                "接收波段：" + band_rx + "\n" +
+                "接收频率：" + freq_rx + "\n" +
+                "传播模式：" + prop_mode + "\n" +
+                "卫星名称：" + sat_name + "\n");
+            msgBox.setStandardButtons(QMessageBox::Ok | QMessageBox::Cancel);
+            msgBox.setDefaultButton(QMessageBox::Ok);
+            int ret = msgBox.exec();
+            if (ret == QMessageBox::Cancel)
+            {
+                continue;
+            }
+            check_connect();
+            // 弹出设备/功率/天馈的输入选择框，放在一起
+            QSqlQuery query;
+            query.exec("select * from device");
+            QStringList device_list;
+            while (query.next())
+            {
+                device_list.append(query.value(0).toString() + " " + query.value(1).toString());
+            }
+            bool ok;
+            QString device = QInputDialog::getItem(this, "选择设备", "请选择设备", device_list, 0, false, &ok);
+            if (!ok)
+            {
+                continue;
+            }
+            QString watt = QInputDialog::getText(this, "输入功率", "请输入功率", QLineEdit::Normal, "", &ok);
+            if (!ok)
+            {
+                continue;
+            }
+            QString ant = QInputDialog::getText(this, "输入天馈", "请输入天馈", QLineEdit::Normal, "", &ok);
+            if (!ok)
+            {
+                continue;
+            }
+            check_connect();
+            //判定数据库freq表中是否存在此卫星名称
+            query.exec("select * from freq where name='" + sat_name + "'");
+            if (!query.next())
+            {
+                //不存在则插入
+                query.exec("insert into freq(name,freq_s,freq_r,Note) values('" + sat_name + "','" + freq + "','" + freq_rx + "','卫星')");
+                //重新查询
+                query.exec("select * from freq where name='" + sat_name + "'");
+                query.next();
+            }
+            check_connect();
+            //写入数据库前判定是否已经存在同一呼号/模式/时间/卫星名称的记录
+            query.exec("select * from log where Callsign='" + callsign + "' and mode='" + mode + "' and time_utc='" + qso_date + time_on + "' and freq='" + sat_name + "'");
+            if (query.next())
+            {
+                QMessageBox::warning(this, "错误", "已经存在相同记录，不再插入");
+                continue;
+            }
+            //插入数据库
+            //UTC时间转换成北京时间
+            QDateTime time = QDateTime::fromString(qso_date + time_on, "yyyyMMddhhmmss");
+            time = time.addSecs(28800);
+            QSqlQuery qsl;
+            check_connect();
+            qsl.prepare("INSERT INTO log (Callsign, freq, mode, device_self_id, ant_self, time_utc, time, RST_self, wat_self, Note) VALUES (:callsign, :freq, :mode, :device, :ant, :time_utc, :time, :rst, :watt, :remark);");
+            qsl.bindValue(":callsign", callsign);
+            qsl.bindValue(":freq", sat_name);
+            qsl.bindValue(":mode", mode);
+            qsl.bindValue(":device", device.split(" ")[0]); // Extract device ID
+            qsl.bindValue(":ant", ant);
+            qsl.bindValue(":time_utc", qso_date + time_on);
+            qsl.bindValue(":time", time.toString("yyyyMMddhhmmss")); // Convert QDateTime to string
+            qsl.bindValue(":rst", "59");
+            qsl.bindValue(":watt", watt);
+            qsl.bindValue(":remark", "卫星通信");
+            if(qsl.exec())
+            {
+                QMessageBox::information(this, tr("添加成功"), tr("添加成功"));
+            }
+            else
+            {
+                QMessageBox::warning(this, tr("添加失败"), tr("添加失败"));
+            }
+        }
+
+        line = in.readLine();
+    }
 
 }
 
@@ -431,7 +560,7 @@ void MainWindow::on_tableWidget_cellClicked(int row, int column)
     QString id = ui->tableWidget->item(row, 0)->text();
     // 查询在log表中的Note数据
     QSqlQuery query;
-    query.exec("select note from log where id=" + id);
+    query.exec("select Note from log where id=" + id);
     if (query.next())
     {
         ui->groupBox_4->setTitle("ID为" + id + "的备注");

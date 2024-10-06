@@ -23,6 +23,7 @@ private slots:
     void open_datebase_mannagement();
     void open_add_new_log();
     void open_send_mannagement();
+    void read_adi_sat();
 
     void on_tableWidget_cellClicked(int row, int column);
 
@@ -54,6 +55,8 @@ private slots:
 
     void on_clear_time_condition_clicked();
 
+
+
 private:
     Ui::MainWindow *ui;
     void init_datebase();
@@ -62,6 +65,6 @@ private:
     //设置带条件的查询，分别设置grid,device,time,freq,QSL_card_send，QSL_card_receive的条件
     void set_select_condition_database();
 
-    void _read_adi_sat(, void (*)(bool), MainWindow *, );
+
 };
 #endif // MAINWINDOW_H
