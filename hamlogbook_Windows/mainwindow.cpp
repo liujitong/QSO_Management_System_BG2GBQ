@@ -41,13 +41,16 @@ MainWindow::MainWindow(QWidget *parent)
     connect(ui->actionsend_mannagement, &QAction::triggered, this, &MainWindow::open_send_mannagement);
     connect(ui->actionadi_sat,&QAction::triggered,this,&MainWindow::read_adi_sat);
     init_datebase();
-    init_button();
-    init_table();
+
 }
 
 void MainWindow::init_datebase()
 {
-    database_connect_file();
+    if(database_connect_file())
+    {
+        init_button();
+        init_table();
+    }
 }
 
 void MainWindow::init_button()

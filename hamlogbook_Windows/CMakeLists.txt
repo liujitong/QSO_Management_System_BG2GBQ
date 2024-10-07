@@ -17,7 +17,9 @@ set(PROJECT_SOURCES
         main.cpp
         mainwindow.cpp
         mainwindow.h
-        mainwindow.ui
+        mainwindow.ui        
+        logo.rc
+
 )
 
 if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
@@ -31,6 +33,7 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
         db_man.h db_man.cpp db_man.ui
         add_new_log.h add_new_log.cpp add_new_log.ui
         mail_mannagement.h mail_mannagement.cpp mail_mannagement.ui
+        res.qrc
     )
 # Define target properties for Android with Qt 6 as:
 #    set_property(TARGET hamlogbook_Windows APPEND PROPERTY QT_ANDROID_PACKAGE_SOURCE_DIR

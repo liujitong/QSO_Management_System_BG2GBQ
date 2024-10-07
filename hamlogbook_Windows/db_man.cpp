@@ -23,7 +23,12 @@ void db_man::setupButton()
     //给ButtonBox的按钮文字设置
     ui->buttonBox->button(QDialogButtonBox::Ok)->setText("连接");
     ui->buttonBox->button(QDialogButtonBox::Cancel)->setText("取消");
+    // 如果数据库文件不存在，返回false
     QFile reader("databaseinfo.data");
+    if (!reader.exists())
+    {
+        return ;
+    }
     reader.open(QIODevice::ReadOnly);
     QString s = reader.readAll();//一次性读取全部文件
     QStringList sp=s.split("\n");

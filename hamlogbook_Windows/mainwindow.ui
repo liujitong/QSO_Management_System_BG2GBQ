@@ -428,7 +428,7 @@
   </action>
   <action name="actionadi_sat">
    <property name="text">
-    <string>adi_sat</string>
+    <string>导入ADI文件（卫星）</string>
    </property>
   </action>
  </widget>
