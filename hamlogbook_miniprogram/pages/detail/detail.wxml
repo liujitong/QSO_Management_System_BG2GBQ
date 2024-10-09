@@ -1,0 +1,7 @@
+<!-- detail 页面 -->
+<view class="container">
+  <view  class="title">欢迎使用BG2GBQ的通联日志管理系统</view>
+  <view class="log-callsign">
+    <text>呼号: {{log.callsign}}</text>
+  </view>
+</view>

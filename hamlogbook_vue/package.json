@@ -8,6 +8,7 @@
     "lint": "vue-cli-service lint"
   },
   "dependencies": {
+    "@amap/amap-jsapi-loader": "^1.0.1",
     "@element-plus/icons-vue": "^2.3.1",
     "axios": "^1.7.7",
     "core-js": "^3.8.3",
@@ -16,6 +17,7 @@
     "js-base64": "^3.7.7",
     "vue": "^3.2.13",
     "vue-router": "^4.0.3",
+    "vue3-baidu-map-gl": "^2.5.0",
     "vuex": "^4.0.0"
   },
   "devDependencies": {

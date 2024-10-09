@@ -375,7 +375,7 @@
    </widget>
    <widget class="QMenu" name="menu_3">
     <property name="title">
-     <string>邮寄管理</string>
+     <string>卡片收寄管理</string>
     </property>
     <addaction name="actionsend_mannagement"/>
     <addaction name="actionreceive_mannagement"/>

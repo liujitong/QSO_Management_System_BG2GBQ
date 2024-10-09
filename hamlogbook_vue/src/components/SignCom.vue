@@ -1,16 +1,15 @@
 <template>
-
   <!-- 一个表单：收集呼号 -->
   <div style="display: flex; justify-content: center;" v-if="this.loading===true">
     <!-- 提示语 -->
     <el-card shadow="hover" style="max-width: 500px; width: 100%;">
-      <span>确认您的呼号</span>
+      <span>确认您的呼号（字母全大写）</span>
       <el-form :model="callsign_input" label-width="80px">
         <el-form-item label="呼号确认">
           <el-input v-model="callsign_input" placeholder="请输入呼号"></el-input>
         </el-form-item>
       </el-form>
-      <el-button type="primary" @click="getLog">确定</el-button>
+      <el-button type="primary" @keyup.enter="getLog" @click="getLog">确定</el-button>
       <template #footer>请填写完整呼号，如果您在换卡时留存如/2的后缀，请一并加上</template>
     </el-card>
   </div>
@@ -51,7 +50,7 @@
     <el-table-column prop="watOthe" label="您的功率"></el-table-column>
     <el-table-column prop="deviceAntOther" label="您的设备"></el-table-column>
     <el-table-column prop="qthOtherJingwei" label="您的经纬度"></el-table-column>
-    <el-table-column prop="qthOtherMeideng" label="您的梅登海德坐标"></el-table-column>
+    <el-table-column prop="qthOtherMeideng" label="您的网格"></el-table-column>
         <!-- QSL状态（0无需卡片，1未发，2已发，3签收） -->
         <el-table-column prop="qslStatus" label="卡片状态">
           <template v-slot="scope">
@@ -80,8 +79,7 @@
             </el-button>
           </template>
         </el-table-column>
-
-        <el-table-column prop="qslMailTrack" label="卡片状态追踪"></el-table-column>
+        <!-- <el-table-column prop="qslMailTrack" label="卡片状态追踪"></el-table-column> -->
     <el-table-column prop="qslno" label="QSL卡片编号">
       <template v-slot="scope">
       <el-button type="text" @click="handleQslnoClick(scope.row.qslno)">
@@ -92,25 +90,25 @@
   </el-table>
 
   <div v-if="this.loading===false">
-  <el-result
+    <el-result
         icon="success"
         title="您已签收"
         v-if = "this.log.qslStatus==='3'"
-        sub-title="谢谢您的通联"
+        :sub-title= "formattedSubTitle_succ"
       >
       </el-result>
       <el-result
         icon="warning"
-        title="您还未签收，但已发出"
+        title="您还未签收，请注意查收"
         v-if = "this.log.qslStatus==='2'"
-        sub-title="请注意查收，如您已经收到，烦请填写表单并签收（表单内容如涉及隐私，可不填写，直接提交）"
+        :sub-title= "formattedSubTitle"
       >
       </el-result>
       <el-result
         icon="error"
         title="您的QSL卡片还未发出"
         v-if = "this.log.qslStatus==='1'"
-        sub-title="请耐心等待，如果您不需要QSL卡片，烦请填写表单并提交（表单内容如涉及隐私，可不填写，直接提交），我将不会寄出卡片"
+        sub-title="请耐心等待（如您确认收到此卡片，烦请联系管理员）"
       >
       </el-result>
       <el-result
@@ -124,7 +122,7 @@
       <!-- 如果卡片未发出，设置表格的同时，添加我不需要卡片这个选项 -->
 
       <div style="display: flex; justify-content: center;" v-if="this.loading===false">
-        <el-card shadow="hover" style="max-width: 600px; width: 100%;" v-if="this.log.qslStatus==='2'||this.log.qslStatus==='1'">
+        <el-card shadow="hover" style="max-width: 600px; width: 100%;" v-if="this.log.qslStatus==='2'">
           <el-form :model="form" label-width="auto">
         <el-form-item label="您使用的设备和天馈情况">
           <el-input v-model="log.deviceAntOther" placeholder="请输入设备名称"></el-input>
@@ -163,8 +161,7 @@
           <el-input v-model="log.note" placeholder="请输入备注"></el-input>
         </el-form-item>
           </el-form>
-          <el-button type="success" round v-if="this.log.qslStatus==='2'" @click="submitForm()">我已确定收到，签收</el-button>
-          <el-button type="info" round  v-if="this.log.qslStatus==='1'" @click="submit_no_card()">我确认通联，我不需要卡片</el-button>
+          <el-button type="success" round v-if="this.log.qslStatus==='2'||this.log.qslStatus==='1'" @click="submitForm()">我已确定收到，签收</el-button>
         </el-card>
       </div>
 
@@ -197,6 +194,14 @@ export default {
   name: 'SignCom',
   props: {
     msg: String
+  },
+  computed: {  
+    formattedSubTitle() {  
+      return `【${this.log.qslMailStatus}】 ${this.log.qslMailTrack} ，如您已收到，烦请填写表单签收,如您认为侵犯了您的隐私，可不填写任何内容提交，谢谢啦！`;  
+    },
+    formattedSubTitle_succ(){
+      return `${this.log.qslMailTrack} ，您已签收，谢谢！`;
+    }
   },
   data() {
     return {
@@ -394,6 +399,9 @@ export default {
 
     
     openMap(){
+      //先请求经纬度为默认位置
+      
+      //打开地图，选取坐标点作为经纬度取值
       //弹出消息，暂不支持
       this.$message({
         message: '暂不支持',
@@ -444,8 +452,15 @@ export default {
       }
       let code = this.log.qthOtherMeideng
       if(code.length != 6){
-        alert('梅登海德坐标长度不正确')
+        alert('请输入6位梅登海德')
         return
+      }
+      //如果第一或第二不是大写字母，大写转成小写字母
+      if(code[0].charCodeAt(0) < 'A'.charCodeAt(0)){
+        code = String.fromCharCode(code[0].charCodeAt(0)+32)+code.substring(1)
+      }
+      if(code[1].charCodeAt(0) < 'A'.charCodeAt(0)){
+        code = code[0]+String.fromCharCode(code[1].charCodeAt(0)+32)+code.substring(2)
       }
       //如果第五或者第六不是小写，大写转成小写字母
       if(code[4].charCodeAt(0) < 'a'.charCodeAt(0)){
@@ -516,40 +531,6 @@ export default {
       });
       console.log(this.log)
     },
-    submit_no_card(){
-    //提交表单
-    //弹出对话框
-    this.$confirm('确定您不需要QSL卡片吗', '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    }).then(
-      () => {
-        //如果确定，使用axios请求数据
-        //将QSL状态改为0
-        this.log.qslStatus = '0'
-        this.$axios.post('/api/log/update', this.log).then(res => {
-          //弹出提示
-          this.$message({
-            type: 'success',
-            message: '提交成功!'
-          });
-          //如果成功，刷新页面
-          if(res.data.code === "200"){
-            this.$router.go(0)
-          }
-          
-        })
-      }
-    ).catch(() => {
-      //弹出提示
-      this.$message({
-        type: 'info',
-        message: '已取消提交'
-      });
-    });
-    console.log(this.log)
-  },
   },
 
 }

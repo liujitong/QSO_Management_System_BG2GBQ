@@ -57,6 +57,7 @@ private slots:
 
 
 
+    void open_receive_mannagement();
 private:
     Ui::MainWindow *ui;
     void init_datebase();

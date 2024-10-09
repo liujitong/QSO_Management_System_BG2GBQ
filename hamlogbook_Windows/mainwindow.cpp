@@ -7,6 +7,7 @@
 #include "db_man.h"
 #include "add_new_log.h"
 #include "mail_mannagement.h"
+#include "rece_mannagement.h"
 // 引入Qt库
 #include <QMessageBox>
 #include <QString>
@@ -40,6 +41,7 @@ MainWindow::MainWindow(QWidget *parent)
     connect(ui->actionadd_log, &QAction::triggered, this, &MainWindow::open_add_new_log);
     connect(ui->actionsend_mannagement, &QAction::triggered, this, &MainWindow::open_send_mannagement);
     connect(ui->actionadi_sat,&QAction::triggered,this,&MainWindow::read_adi_sat);
+    connect(ui->actionreceive_mannagement,&QAction::triggered,this,&MainWindow::open_receive_mannagement);
     init_datebase();
 
 }
@@ -417,6 +419,13 @@ void MainWindow::open_send_mannagement()
 {
     mail_mannagement *NewWindow = new mail_mannagement;
     NewWindow->show();
+}
+
+void MainWindow::open_receive_mannagement()
+{
+    rece_mannagement *NewWindow = new rece_mannagement;
+    NewWindow->show();
+
 }
 
 void MainWindow::read_adi_sat()

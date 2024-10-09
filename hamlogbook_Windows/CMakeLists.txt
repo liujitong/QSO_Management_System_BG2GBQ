@@ -34,6 +34,7 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
         add_new_log.h add_new_log.cpp add_new_log.ui
         mail_mannagement.h mail_mannagement.cpp mail_mannagement.ui
         res.qrc
+        rece_mannagement.h rece_mannagement.cpp rece_mannagement.ui
     )
 # Define target properties for Android with Qt 6 as:
 #    set_property(TARGET hamlogbook_Windows APPEND PROPERTY QT_ANDROID_PACKAGE_SOURCE_DIR
