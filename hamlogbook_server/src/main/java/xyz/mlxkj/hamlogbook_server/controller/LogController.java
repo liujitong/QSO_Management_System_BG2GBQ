@@ -46,7 +46,11 @@ public class LogController {
     @RequestMapping("/getByTime")
     public Result getByTime(@RequestParam("start") String start, @RequestParam("end") String end){
         return logService.getByTime(start, end);
-
+    }
+    //根据呼号查询
+    @RequestMapping("/getByCallsign")
+    public Result getByCallsign(@RequestParam("callsign") String callsign){
+        return logService.getByCallsign(callsign);
     }
 }
 

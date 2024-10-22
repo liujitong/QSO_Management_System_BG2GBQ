@@ -18,6 +18,20 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class LogServiceImpl extends ServiceImpl<LogMapper, Log> implements ILogService {
+    //静态函数调用，判定是否查询到，并返回结果，以代码复用
+    public static Result isNull( java.util.List<Log> logs){
+        //判断是否查询到
+        if(logs == null || logs.isEmpty()){
+            return Result.fail("未查询到数据");
+        }
+        //对每个结果的id进行Base64编码
+        for(Log log:logs){
+            log.setIdBase64(java.util.Base64.getEncoder().encodeToString(log.getId().toString().getBytes()));
+            log.setId(-1);
+        }
+        //返回结果
+        return Result.success(logs);
+    }
         @Autowired
         private LogMapper logMapper;
         @Override
@@ -116,15 +130,19 @@ public class LogServiceImpl extends ServiceImpl<LogMapper, Log> implements ILogS
         //通过Mapper查询
         java.util.List<Log> logs = logMapper.selectByTime(start,end);
         //判断是否查询到
-        if(logs == null || logs.size() == 0){
-            return Result.fail("未查询到数据");
-        }
-        //对每个结果的id进行Base64编码
-        for(Log log:logs){
-            log.setIdBase64(java.util.Base64.getEncoder().encodeToString(log.getId().toString().getBytes()));
-            log.setId(-1);
-        }
-        //返回结果
-        return Result.success(logs);
+        return isNull(logs);
+    }
+
+    @Override
+    public Result getByCallsign(String callsign) {
+            //判断是否有数据
+            if(callsign == null || callsign.equals("")){
+                return Result.fail("呼号不能为空");
+            }
+            //通过Mapper查询
+            java.util.List<Log> logs = logMapper.selectByCallsign(callsign);
+            //判断是否查询到
+            return isNull(logs);
+
     }
 }

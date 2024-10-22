@@ -1,0 +1,6 @@
+node_modules
+miniprogram_npm
+.cloudbase
+project.config
+project.private.config
+sitemap.json

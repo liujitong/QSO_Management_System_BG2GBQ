@@ -28,7 +28,8 @@
     </el-table-column>
 
     <el-table-column prop="antSelf" label="我的天馈"></el-table-column>
-    <el-table-column prop="timeUtc" label="UTC时间"></el-table-column>
+    <!-- 国内版本不适用UTC时间 -->
+    <!-- <el-table-column prop="timeUtc" label="UTC时间"></el-table-column> -->
     <el-table-column prop="time" label="北京时间"></el-table-column>
     <el-table-column prop="rstSelf" label="我的信号报告"></el-table-column>
     <el-table-column prop="rstOthe" label="您的信号报告"></el-table-column>
@@ -37,37 +38,37 @@
     <el-table-column prop="deviceAntOther" label="您的设备"></el-table-column>
     <el-table-column prop="qthOtherJingwei" label="您的经纬度"></el-table-column>
     <el-table-column prop="qthOtherMeideng" label="您的网格"></el-table-column>
-        <!-- QSL状态（0无需卡片，1未发，2已发，3签收） -->
-        <el-table-column prop="qslStatus" label="卡片状态">
-          <template v-slot="scope">
-            <span v-if="scope.row.qslStatus === '0'">无需卡片</span>
-            <span v-else-if="scope.row.qslStatus === '1'">暂未发出</span>
-            <span v-else-if="scope.row.qslStatus === '2'">已发出</span>
-            <span v-else-if="scope.row.qslStatus === '3'">已签收</span>
-          </template>
-        </el-table-column>
+    <!-- QSL状态（0无需卡片，1未发，2已发，3签收）
+    <el-table-column prop="qslStatus" label="卡片状态">
+      <template v-slot="scope">
+        <span v-if="scope.row.qslStatus === '0'">无需卡片</span>
+        <span v-else-if="scope.row.qslStatus === '1'">暂未发出</span>
+        <span v-else-if="scope.row.qslStatus === '2'">已发出</span>
+        <span v-else-if="scope.row.qslStatus === '3'">已签收</span>
+      </template>
+    </el-table-column>
 
-        <!-- QSL状态（0未收到，1已收到） -->
-        <el-table-column prop="qslRecieveStatus" label="卡片接收状态">
-          <template v-slot="scope">
-            <span v-if="scope.row.qslRecieveStatus === '0'">未收到</span>
-            <span v-else-if="scope.row.qslRecieveStatus === '1'">已收到</span>
-          </template>
-        </el-table-column>
-        
-        <el-table-column prop="qslMailStatus" label="卡片邮寄状态">
-          <template v-slot="scope">
-            <span v-if="scope.row.qslMailStatus === '中国邮政平信' || scope.row.qslMailStatus === '卡片局'">
-              {{ scope.row.qslMailStatus }}
-            </span>
-            <el-button v-else type="text" @click="handleQslMailStatus(scope.row.qslMailStatus)">
-              {{ scope.row.qslMailStatus }}
-            </el-button>
-          </template>
-        </el-table-column>
+    QSL状态（0未收到，1已收到）
+    <el-table-column prop="qslRecieveStatus" label="卡片接收状态">
+      <template v-slot="scope">
+        <span v-if="scope.row.qslRecieveStatus === '0'">未收到</span>
+        <span v-else-if="scope.row.qslRecieveStatus === '1'">已收到</span>
+      </template>
+    </el-table-column>
 
-        <el-table-column prop="qslMailTrack" label="卡片状态追踪"></el-table-column>
-    <el-table-column prop="qslno" label="QSL卡片编号">
+    <el-table-column prop="qslMailTrack" label="卡片状态追踪"></el-table-column> -->
+    <el-table-column prop="qslMailStatus" label="卡片邮寄方式">
+      <template v-slot="scope">
+        <span v-if="scope.row.qslMailStatus === '中国邮政平信' || scope.row.qslMailStatus === '卡片局'">
+          {{ scope.row.qslMailStatus }}
+        </span>
+        <el-button v-else type="text" @click="handleQslMailStatus(scope.row.qslMailStatus)">
+          {{ scope.row.qslMailStatus }}
+        </el-button>
+      </template>
+    </el-table-column>
+
+    <el-table-column prop="qslno" label="QSL卡片">
       <template v-slot="scope">
       <el-button type="text" @click="handleQslnoClick(scope.row.qslno)">
         {{ scope.row.qslno }}
@@ -95,7 +96,6 @@
         icon="error"
         title="您的QSL卡片还未发出"
         v-if = "this.log.qslStatus==='1'"
-        
       >
       </el-result>
       <el-result
@@ -132,7 +132,7 @@
           <el-button type="primary" @click="meidengToJingwei">梅登海德转经纬度转换</el-button>
         </el-form-item>
         <el-form-item label="选取地图点">
-          <el-button type="primary" @click="openMap">打开地图</el-button>
+          <el-button type="primary" @click="openMap">打开地图（暂未支持）</el-button>
         </el-form-item>
         <!-- 梅登海德坐标 -->
         <el-form-item label="您的梅登海德坐标">
@@ -151,8 +151,6 @@
         </el-card>
       </div>
       
-  <!-- 地图调用对话框 -->
-  <GaodeMap/>
 
 </template>
 
@@ -174,13 +172,8 @@
   }
 </style>
 
-<script setup>
-import GaodeMap from './GaodeMap.vue';
-</script>
-
 <script>
 import { Base64 } from 'js-base64';
-
 
 export default {
   name: 'DetailCom',
@@ -242,7 +235,7 @@ export default {
       id: "",
       Note: "",
       idBase64: "",
-      Visible: false,
+
       }
     };
   },
@@ -289,7 +282,7 @@ export default {
         ).catch(() => {
           this.$message({
             type: 'info',
-            message: '关闭查看窗口'
+            message: '关闭查看窗口' 
           });
         }
         );
@@ -418,7 +411,11 @@ export default {
     console.log(this.log)
     },
     openMap(){
-      this.Visible=true
+            //弹出消息，暂不支持
+          this.$message({
+        message: '暂不支持',
+        type: 'warning'
+      });
     },
 
     jingweiToMeideng(){

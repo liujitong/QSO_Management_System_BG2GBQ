@@ -22,4 +22,6 @@ public interface ILogService extends IService<Log> {
     Result updateById_log(Log log);
 
     Result getByTime(String start, String end);
+
+    Result getByCallsign(String callsign);
 }

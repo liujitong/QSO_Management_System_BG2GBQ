@@ -1,7 +1,0 @@
-<!--index.wxml-->
-<view class="container">
-  <image src="/image/BG2GBQ.png" class="logo"></image>
-  <view  class="title">欢迎使用BG2GBQ的通联日志管理系统</view>
-  <navigator url="/pages/logs/logs" class="join">查看log</navigator>
-  <navigator url="/pages/detail/detail" class="join">获取通联日志</navigator>
-</view>

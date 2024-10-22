@@ -1,0 +1,19 @@
+{
+  "name": "mini_program_wx",
+  "lockfileVersion": 3,
+  "requires": true,
+  "packages": {},
+  "version": "1.0.0",
+  "description": "小程序",
+  "main": ".eslintrc.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "刘纪彤（BG2GBQ）",
+  "license": "ISC",
+  "dependencies": {
+    "@vant/weapp": "^1.11.7",
+    "mini_program_wx": "file:",
+    "weui-miniprogram": "^1.5.3"
+  }
+}

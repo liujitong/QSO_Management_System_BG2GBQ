@@ -22,4 +22,8 @@ public interface LogMapper extends BaseMapper<Log> {
     //根据时间查询
     @Select("select * from log where time between #{start} and #{end}")
     List<Log> selectByTime(@Param("start")String start, @Param("end") String end);
+
+    //根据呼号查询
+    @Select("select * from log where Callsign = #{callsign}")
+    List<Log> selectByCallsign(String callsign);
 }
