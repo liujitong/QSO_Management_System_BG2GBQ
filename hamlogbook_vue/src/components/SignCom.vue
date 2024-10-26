@@ -1,15 +1,16 @@
 <template>
+  <HeaderView></HeaderView>
   <!-- 一个表单：收集呼号 -->
   <div style="display: flex; justify-content: center;" v-if="this.loading===true">
     <!-- 提示语 -->
     <el-card shadow="hover" style="max-width: 500px; width: 100%;">
       <span>确认您的呼号（字母全大写）</span>
-      <el-form :model="callsign_input" label-width="80px">
+      <el-form :model="callsign_input" label-width="80px" @submit.prevent="handleSubmit">
         <el-form-item label="呼号确认">
-          <el-input v-model="callsign_input" placeholder="请输入呼号"></el-input>
+          <el-input v-model="callsign_input" placeholder="请输入呼号" ></el-input>
         </el-form-item>
       </el-form>
-      <el-button type="primary" @keyup.enter="getLog" @click="getLog">确定</el-button>
+      <el-button type="primary" @keyup.enter="getLog" @click="getLog" >确定</el-button>
       <template #footer>请填写完整呼号，如果您在换卡时留存如/2的后缀，请一并加上</template>
     </el-card>
   </div>
@@ -189,12 +190,15 @@
 </style>
 
 <script>
-
+import HeaderView from '../views/HeaderView.vue'
 export default {
   
   name: 'SignCom',
   props: {
     msg: String
+  },
+  components: {
+    HeaderView
   },
   computed: {  
     formattedSubTitle() {  
@@ -235,9 +239,20 @@ export default {
   created() {
 
     },
-
+  mounted() {
+    },
   methods: {
+    handleSubmit() {
+      this.getLog();
+    },
     getLog(){
+      //callsign_input为空，弹出提示
+      if(this.callsign_input === ""){
+        this.$message.error('呼号不能为空')
+        return
+      }
+      //将呼号小写转成大写
+      this.callsign_input = this.callsign_input.toUpperCase()
       //axios请求数据
       this.$axios.get('/api/log/getById_and_Callsign?id='+this.$route.params.id+'&callsign='+this.callsign_input).then(res => {
         //如果呼号不匹配
