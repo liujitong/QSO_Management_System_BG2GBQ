@@ -58,6 +58,8 @@ private slots:
 
 
     void open_receive_mannagement();
+    void on_del_button_clicked();
+
 private:
     Ui::MainWindow *ui;
     void init_datebase();

@@ -40,15 +40,14 @@ MainWindow::MainWindow(QWidget *parent)
     connect(ui->actionopen_db, &QAction::triggered, this, &MainWindow::open_datebase_mannagement);
     connect(ui->actionadd_log, &QAction::triggered, this, &MainWindow::open_add_new_log);
     connect(ui->actionsend_mannagement, &QAction::triggered, this, &MainWindow::open_send_mannagement);
-    connect(ui->actionadi_sat,&QAction::triggered,this,&MainWindow::read_adi_sat);
-    connect(ui->actionreceive_mannagement,&QAction::triggered,this,&MainWindow::open_receive_mannagement);
+    connect(ui->actionadi_sat, &QAction::triggered, this, &MainWindow::read_adi_sat);
+    connect(ui->actionreceive_mannagement, &QAction::triggered, this, &MainWindow::open_receive_mannagement);
     init_datebase();
-
 }
 
 void MainWindow::init_datebase()
 {
-    if(database_connect_file())
+    if (database_connect_file())
     {
         init_button();
         init_table();
@@ -201,7 +200,7 @@ void MainWindow::init_table()
     }
 }
 
-static bool time_condition = false;//时间筛选条件是否开启
+static bool time_condition = false; // 时间筛选条件是否开启
 
 void MainWindow::set_select_condition_database()
 {
@@ -214,28 +213,27 @@ void MainWindow::set_select_condition_database()
     QString qsl_send = "";
     QString qsl_receive = "";
 
-    if(time_condition)
+    if (time_condition)
     {
-        //判断时间是否合法
-        if(ui->select_time_begin->dateTime()>ui->select_time_end->dateTime())
+        // 判断时间是否合法
+        if (ui->select_time_begin->dateTime() > ui->select_time_end->dateTime())
         {
-            QMessageBox::warning(this,"错误","开始时间不能大于结束时间。");
+            QMessageBox::warning(this, "错误", "开始时间不能大于结束时间。");
             return;
         }
         time_begin = ui->select_time_begin->dateTime().toString("yyyyMMddhhmmss");
         time_end = ui->select_time_end->dateTime().toString("yyyyMMddhhmmss");
-        //选择UTC时间或者北京时间
-        if(ui->rd_time_utc->isChecked())
+        // 选择UTC时间或者北京时间
+        if (ui->rd_time_utc->isChecked())
         {
             time_begin = ui->select_time_begin->dateTime().toString("yyyyMMddhhmmss");
             time_end = ui->select_time_end->dateTime().toString("yyyyMMddhhmmss");
         }
         else
         {
-            //北京时间转UTC时间
+            // 北京时间转UTC时间
             time_begin = ui->select_time_begin->dateTime().addSecs(-28800).toString("yyyyMMddhhmmss");
             time_end = ui->select_time_end->dateTime().addSecs(-28800).toString("yyyyMMddhhmmss");
-            
         }
     }
 
@@ -425,12 +423,36 @@ void MainWindow::open_receive_mannagement()
 {
     rece_mannagement *NewWindow = new rece_mannagement;
     NewWindow->show();
-
 }
 
 void MainWindow::read_adi_sat()
 {
-    //弹出文件对话框读取adi文件
+    // 弹出设备/功率/天馈的输入选择框，放在一起
+    QSqlQuery query;
+    query.exec("select * from device");
+    QStringList device_list;
+    while (query.next())
+    {
+        device_list.append(query.value(0).toString() + " " + query.value(1).toString());
+    }
+    bool ok;
+    QString device = QInputDialog::getItem(this, "选择设备", "请选择设备", device_list, 0, false, &ok);
+    if (!ok)
+    {
+        return;
+    }
+    QString watt = QInputDialog::getText(this, "输入功率", "请输入功率", QLineEdit::Normal, "", &ok);
+    if (!ok)
+    {
+        return;
+    }
+    QString ant = QInputDialog::getText(this, "输入天馈", "请输入天馈", QLineEdit::Normal, "", &ok);
+    if (!ok)
+    {
+        return;
+    }
+
+    // 弹出文件对话框读取adi文件
     QString fileName = QFileDialog::getOpenFileName(this, tr("打开adi文件"), "", tr("adi文件(*.adi)"));
     if (fileName == "")
     {
@@ -444,8 +466,10 @@ void MainWindow::read_adi_sat()
     }
     QTextStream in(&file);
     QString line = in.readLine();
-    while (!line.isNull()) {
-        if (line.startsWith("<CALL:")) {
+    while (!line.isNull())
+    {
+        if (line.startsWith("<CALL:"))
+        {
             QString callsign = line.mid(line.indexOf(">") + 1).trimmed();
             line = in.readLine();
             QString band = line.mid(line.indexOf(">") + 1).trimmed();
@@ -465,72 +489,35 @@ void MainWindow::read_adi_sat()
             QString prop_mode = line.mid(line.indexOf(">") + 1).trimmed();
             line = in.readLine();
             QString sat_name = line.mid(line.indexOf(">") + 1).trimmed();
-
-            //弹出确认框，每个数据都要展示，并询问使用哪个设备
-            QMessageBox msgBox;
-            msgBox.setText("呼号：" + callsign + "\n" +
-                "波段：" + band + "\n" +
-                "模式：" + mode + "\n" +
-                "QSO日期：" + qso_date + "\n" +
-                "时间：" + time_on + "\n" +
-                "频率：" + freq + "\n" +
-                "接收波段：" + band_rx + "\n" +
-                "接收频率：" + freq_rx + "\n" +
-                "传播模式：" + prop_mode + "\n" +
-                "卫星名称：" + sat_name + "\n");
-            msgBox.setStandardButtons(QMessageBox::Ok | QMessageBox::Cancel);
-            msgBox.setDefaultButton(QMessageBox::Ok);
-            int ret = msgBox.exec();
-            if (ret == QMessageBox::Cancel)
+            // 弹窗确认信息
+            QMessageBox::StandardButton reply;
+            reply = QMessageBox::question(this, "确认", "呼号：" + callsign + "\n频率：" + freq + "\n模式：" + mode + "\n时间：" + qso_date + time_on + "\n卫星：" + sat_name + "\n是否确认插入？", QMessageBox::Yes | QMessageBox::No);
+            if (reply == QMessageBox::No)
             {
                 continue;
             }
+            // 检查数据库是否连接
             check_connect();
-            // 弹出设备/功率/天馈的输入选择框，放在一起
-            QSqlQuery query;
-            query.exec("select * from device");
-            QStringList device_list;
-            while (query.next())
-            {
-                device_list.append(query.value(0).toString() + " " + query.value(1).toString());
-            }
-            bool ok;
-            QString device = QInputDialog::getItem(this, "选择设备", "请选择设备", device_list, 0, false, &ok);
-            if (!ok)
-            {
-                continue;
-            }
-            QString watt = QInputDialog::getText(this, "输入功率", "请输入功率", QLineEdit::Normal, "", &ok);
-            if (!ok)
-            {
-                continue;
-            }
-            QString ant = QInputDialog::getText(this, "输入天馈", "请输入天馈", QLineEdit::Normal, "", &ok);
-            if (!ok)
-            {
-                continue;
-            }
-            check_connect();
-            //判定数据库freq表中是否存在此卫星名称
+            // 判定数据库freq表中是否存在此卫星名称
             query.exec("select * from freq where name='" + sat_name + "'");
             if (!query.next())
             {
-                //不存在则插入
+                // 不存在则插入
                 query.exec("insert into freq(name,freq_s,freq_r,Note) values('" + sat_name + "','" + freq + "','" + freq_rx + "','卫星')");
-                //重新查询
+                // 重新查询
                 query.exec("select * from freq where name='" + sat_name + "'");
                 query.next();
             }
             check_connect();
-            //写入数据库前判定是否已经存在同一呼号/模式/时间/卫星名称的记录
+            // 写入数据库前判定是否已经存在同一呼号/模式/时间/卫星名称的记录
             query.exec("select * from log where Callsign='" + callsign + "' and mode='" + mode + "' and time_utc='" + qso_date + time_on + "' and freq='" + sat_name + "'");
             if (query.next())
             {
                 QMessageBox::warning(this, "错误", "已经存在相同记录，不再插入");
                 continue;
             }
-            //插入数据库
-            //UTC时间转换成北京时间
+            // 插入数据库
+            // UTC时间转换成北京时间
             QDateTime time = QDateTime::fromString(qso_date + time_on, "yyyyMMddhhmmss");
             time = time.addSecs(28800);
             QSqlQuery qsl;
@@ -546,7 +533,7 @@ void MainWindow::read_adi_sat()
             qsl.bindValue(":rst", "59");
             qsl.bindValue(":watt", watt);
             qsl.bindValue(":remark", "卫星通信");
-            if(qsl.exec())
+            if (qsl.exec())
             {
                 QMessageBox::information(this, tr("添加成功"), tr("添加成功"));
             }
@@ -558,7 +545,6 @@ void MainWindow::read_adi_sat()
 
         line = in.readLine();
     }
-
 }
 
 void MainWindow::on_tableWidget_cellClicked(int row, int column)
@@ -573,33 +559,67 @@ void MainWindow::on_tableWidget_cellClicked(int row, int column)
     // 查询在log表中的Note数据
     QSqlQuery query;
     query.exec("select Note from log where id=" + id);
+    QString remark;
     if (query.next())
     {
-        ui->groupBox_4->setTitle("ID为" + id + "的备注");
         ui->Note_show->setPlainText(query.value(0).toString());
+        remark = query.value(0).toString();
     }
     else
     {
-        ui->groupBox_4->setTitle("ID为" + id + "的备注");
         ui->Note_show->setPlainText("无备注");
     }
-
-
     // 对id计算Base64编码
     QByteArray id_base64 = id.toUtf8().toBase64();
     // 输出到sign_adrress上
     ui->sign_address->setPlainText("https://ham.mlxkj.xyz/sign/" + id_base64);
-
-    //  追踪
-    if(ui->tableWidget->item(row, 15)->text() == "无需卡片" || ui->tableWidget->item(row, 15)->text() == "未发")
+    // 管理QSO的窗口
+    ui->ID_edit->setText(id);
+    ui->callsign_edit->setText(ui->tableWidget->item(row, 1)->text());
+    ui->freq_edit->setText(ui->tableWidget->item(row, 2)->text());
+    ui->mode_edit->setText(ui->tableWidget->item(row, 3)->text());
+    // 将设备置于首位并且选中
+    ui->device_edit->clear();
+    ui->device_edit->addItem(ui->tableWidget->item(row, 4)->text());
+    // 查询表中除了首位的设备的信息
+    query.exec("select * from device");
+    while (query.next())
     {
-        ui->groupBox_5->setTitle("ID为" + id + "的邮件追踪");
+        if (query.value(0).toString() != ui->tableWidget->item(row, 4)->text().split(" ")[0])
+        {
+            ui->device_edit->addItem(query.value(0).toString() + " " + query.value(1).toString());
+        }
+    }
+    ui->ant_edit->setText(ui->tableWidget->item(row, 5)->text());
+    ui->time_edit->setDateTime(QDateTime::fromString(ui->tableWidget->item(row, 7)->text(), "yyyy-MM-ddThh:mm:ss.zzz"));
+    ui->rst_edit->setText(ui->tableWidget->item(row, 8)->text());
+    ui->watt_edit->setText(ui->tableWidget->item(row, 10)->text());
+    ui->remark_edit->setPlainText(remark);
+    // 卡片状态
+    if (ui->tableWidget->item(row, 15)->text() == "无需卡片")
+    {
+        ui->rd_qsl_no_card_mana->setChecked(true);
+    }
+    if (ui->tableWidget->item(row, 15)->text() == "未发")
+    {
+        ui->rd_qsl_not_send_mana->setChecked(true);
+    }
+    if (ui->tableWidget->item(row, 15)->text() == "已发")
+    {
+        ui->rd_qsl_has_sent_mana->setChecked(true);
+    }
+    if (ui->tableWidget->item(row, 15)->text() == "签收")
+    {
+        ui->rd_qsl_has_receive_mana->setChecked(true);
+    }
+    //  追踪
+    if (ui->tableWidget->item(row, 15)->text() == "无需卡片" || ui->tableWidget->item(row, 15)->text() == "未发")
+    {
         ui->mail_trace->setPlainText("无需卡片或未发，无需追踪");
         return;
     }
     if (ui->tableWidget->item(row, 15)->text() == "签收")
     {
-        ui->groupBox_5->setTitle("ID为" + id + "的邮件追踪");
         query.exec("select QSL_mail_track from log where id=" + id);
         if (query.next())
         {
@@ -610,13 +630,12 @@ void MainWindow::on_tableWidget_cellClicked(int row, int column)
     if (ui->tableWidget->item(row, 15)->text() == "已发")
     {
         // 如果此栏是中国邮政平信，输出平信无法查询
-        if (ui->tableWidget->item(row, 17)->text().split(" ")[0] == "中国邮政平信")
+        if (ui->tableWidget->item(row, 17)->text().split(" ")[0] == "中国邮政平信" || ui->tableWidget->item(row, 17)->text().split(" ")[0] == "卡片局")
         {
             query.exec("select QSL_mail_track from log where id=" + id);
             if (query.next())
             {
-                ui->groupBox_5->setTitle("ID为" + id + "的邮件追踪");
-                ui->mail_trace->setPlainText("【系统生成】\n" + query.value(0).toString().replace("\\n", "\n") + "\n 平信不提供实时查询");
+                ui->mail_trace->setPlainText("【系统生成】\n" + query.value(0).toString().replace("\\n", "\n") + "\n 平信/卡片局不提供实时查询");
             }
             return;
         }
@@ -665,7 +684,7 @@ void MainWindow::on_tableWidget_cellClicked(int row, int column)
         {
             mail_track = query.value(0).toString().replace("\\n", "\n");
         }
-        ui->groupBox_5->setTitle("ID为" + id + "的邮件追踪");
+
         ui->mail_trace->setPlainText("【系统生成】\n" + mail_track + "\n" + "【实时追踪】\n" + mail_trace);
     }
 }
@@ -699,13 +718,34 @@ void MainWindow::on_clear_select_condition_clicked()
     ui->rd_self_not_receive->setAutoExclusive(true);
     ui->rd_time_utc->setAutoExclusive(true);
     ui->rd_time_bjt->setAutoExclusive(true);
-    
+
     ui->select_grid->clear();
     ui->select_device->clear();
     // 重新初始化表格
     init_table();
     // 初始化按钮
     init_button();
+}
+
+void MainWindow::on_del_button_clicked()
+{
+    // 删除一个QSO
+    QString id = ui->ID_edit->text();
+    QSqlQuery query;
+    // 弹窗确认
+    QMessageBox::StandardButton reply;
+    reply = QMessageBox::question(this, "确认", "是否确认删除ID为" + id + "的QSO？", QMessageBox::Yes | QMessageBox::No);
+    query.exec("delete from log where id=" + id);
+    if (query.numRowsAffected() > 0)
+    {
+        QMessageBox::information(this, "删除成功", "删除成功");
+        set_select_condition_database();
+    }
+    else
+    {
+        QMessageBox::warning(this, "删除失败", "删除失败");
+    }
+    set_select_condition_database();
 }
 
 void MainWindow::on_select_grid_currentTextChanged(const QString &arg1)
@@ -763,18 +803,14 @@ void MainWindow::on_refresh_but_clicked()
     set_select_condition_database();
 }
 
-
-
 void MainWindow::on_confirm_time_condition_clicked()
 {
-    time_condition=true;
+    time_condition = true;
     set_select_condition_database();
 }
-
 
 void MainWindow::on_clear_time_condition_clicked()
 {
-    time_condition=false;
+    time_condition = false;
     set_select_condition_database();
 }
-
