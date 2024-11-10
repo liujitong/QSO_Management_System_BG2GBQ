@@ -76,6 +76,23 @@ void rece_mannagement::init_datatable()
         ui->tableWidget->setItem(i,2,new QTableWidgetItem(query.value(2).toString()));
         //QSL状态
         ui->tableWidget->setItem(i,3,new QTableWidgetItem("未发送"));
+        // QSL发送状态，（0无需卡片，1未发，2已发，3签收）
+        if (query.value(3).toInt() == 0)
+        {
+            ui->tableWidget->setItem(i, 3, new QTableWidgetItem("无需卡片"));
+        }
+        else if (query.value(3).toInt() == 1)
+        {
+            ui->tableWidget->setItem(i, 3, new QTableWidgetItem("未发"));
+        }
+        else if (query.value(3).toInt() == 2)
+        {
+            ui->tableWidget->setItem(i, 3, new QTableWidgetItem("已发"));
+        }
+        else if (query.value(3).toInt() == 3)
+        {
+            ui->tableWidget->setItem(i, 3, new QTableWidgetItem("签收"));
+        }
         //QSL编号
         ui->tableWidget->setItem(i,4,new QTableWidgetItem(query.value(4).toString()));
         // QSL接收状态（0未收到，1已收到）

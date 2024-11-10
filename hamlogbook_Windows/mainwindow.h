@@ -58,6 +58,7 @@ private slots:
 
 
     void open_receive_mannagement();
+    void open_card_mannagement();
     void on_del_button_clicked();
 
 private:
@@ -67,7 +68,8 @@ private:
     void init_table();
     //设置带条件的查询，分别设置grid,device,time,freq,QSL_card_send，QSL_card_receive的条件
     void set_select_condition_database();
-
+    
+    
 
 };
 #endif // MAINWINDOW_H

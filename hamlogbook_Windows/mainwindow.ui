@@ -614,6 +614,7 @@
     </property>
     <addaction name="actionsend_mannagement"/>
     <addaction name="actionreceive_mannagement"/>
+    <addaction name="actioncard_mannagement"/>
    </widget>
    <addaction name="datebase_man"/>
    <addaction name="menu"/>
@@ -664,6 +665,11 @@
   <action name="actionadi_sat">
    <property name="text">
     <string>导入ADI文件（卫星批量）</string>
+   </property>
+  </action>
+  <action name="actioncard_mannagement">
+   <property name="text">
+    <string>卡片管理</string>
    </property>
   </action>
  </widget>

@@ -156,4 +156,9 @@ public class Log implements Serializable {
     @TableField(exist = false)
     private String idBase64;
 
+    /**
+     * 通过呼号获取的国别简拼
+     */
+    @TableField(exist = false)
+    private String region;
 }

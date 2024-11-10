@@ -8,6 +8,7 @@
 #include "add_new_log.h"
 #include "mail_mannagement.h"
 #include "rece_mannagement.h"
+#include "card_management.h"
 // 引入Qt库
 #include <QMessageBox>
 #include <QString>
@@ -42,6 +43,8 @@ MainWindow::MainWindow(QWidget *parent)
     connect(ui->actionsend_mannagement, &QAction::triggered, this, &MainWindow::open_send_mannagement);
     connect(ui->actionadi_sat, &QAction::triggered, this, &MainWindow::read_adi_sat);
     connect(ui->actionreceive_mannagement, &QAction::triggered, this, &MainWindow::open_receive_mannagement);
+    connect(ui->actioncard_mannagement, &QAction::triggered, this, &MainWindow::open_card_mannagement);
+
     init_datebase();
 }
 
@@ -183,6 +186,10 @@ void MainWindow::init_table()
         {
             ui->tableWidget->setItem(i, 15, new QTableWidgetItem("签收"));
         }
+        else if (query.value(15).toInt() == 4)
+        {
+            ui->tableWidget->setItem(i, 15, new QTableWidgetItem("先前已发"));
+        }
         // QSL接收状态（0未收到，1已收到）
         if (query.value(16).toInt() == 0)
         {
@@ -191,6 +198,10 @@ void MainWindow::init_table()
         else if (query.value(16).toInt() == 1)
         {
             ui->tableWidget->setItem(i, 16, new QTableWidgetItem("已收到"));
+        }
+        else if (query.value(16).toInt() == 2)
+        {
+            ui->tableWidget->setItem(i, 16, new QTableWidgetItem("先前已收"));
         }
         // 邮寄状态
         ui->tableWidget->setItem(i, 17, new QTableWidgetItem(query.value(17).toString()));
@@ -345,7 +356,6 @@ void MainWindow::set_select_condition_database()
         // 对方所处网格
         ui->tableWidget->setItem(i, 14, new QTableWidgetItem(query.value(14).toString()));
         // QSL发送状态，（0无需卡片，1未发，2已发，3签收）
-
         if (query.value(15).toInt() == 0)
         {
             ui->tableWidget->setItem(i, 15, new QTableWidgetItem("无需卡片"));
@@ -362,6 +372,10 @@ void MainWindow::set_select_condition_database()
         {
             ui->tableWidget->setItem(i, 15, new QTableWidgetItem("签收"));
         }
+        else if (query.value(15).toInt() == 4)
+        {
+            ui->tableWidget->setItem(i, 15, new QTableWidgetItem("先前已发"));
+        }
         // QSL接收状态（0未收到，1已收到）
         if (query.value(16).toInt() == 0)
         {
@@ -370,6 +384,10 @@ void MainWindow::set_select_condition_database()
         else if (query.value(16).toInt() == 1)
         {
             ui->tableWidget->setItem(i, 16, new QTableWidgetItem("已收到"));
+        }
+        else if (query.value(16).toInt() == 2)
+        {
+            ui->tableWidget->setItem(i, 16, new QTableWidgetItem("先前已收"));
         }
         // 发送追踪
         ui->tableWidget->setItem(i, 17, new QTableWidgetItem(query.value(17).toString()));
@@ -422,6 +440,12 @@ void MainWindow::open_send_mannagement()
 void MainWindow::open_receive_mannagement()
 {
     rece_mannagement *NewWindow = new rece_mannagement;
+    NewWindow->show();
+}
+
+void MainWindow::open_card_mannagement()
+{
+    card_management *NewWindow = new card_management;
     NewWindow->show();
 }
 

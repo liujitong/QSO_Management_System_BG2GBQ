@@ -24,4 +24,6 @@ public interface ILogService extends IService<Log> {
     Result getByTime(String start, String end);
 
     Result getByCallsign(String callsign);
+
+    Result getList(Integer page, Integer size, String callsign, String start, String end);
 }

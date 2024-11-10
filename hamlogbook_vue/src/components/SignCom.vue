@@ -18,6 +18,9 @@
   <el-table :data="[log]"
   style="width: 100%"
   v-loading="loading"
+  empty-text="暂无数据"
+       :cell-style="{ textAlign: 'center' }"
+       :header-cell-style="{ 'text-align': 'center' }"
   >
     <el-table-column v-if="this.loading===true" prop="callsign" label="呼号">****</el-table-column>
     <el-table-column v-else prop="callsign" label="呼号"></el-table-column>
@@ -53,24 +56,6 @@
     <el-table-column prop="deviceAntOther" label="您的设备"></el-table-column>
     <el-table-column prop="qthOtherJingwei" label="您的经纬度"></el-table-column>
     <el-table-column prop="qthOtherMeideng" label="您的网格"></el-table-column>
-    <!-- QSL状态（0无需卡片，1未发，2已发，3签收）
-    <el-table-column prop="qslStatus" label="卡片状态">
-      <template v-slot="scope">
-        <span v-if="scope.row.qslStatus === '0'">无需卡片</span>
-        <span v-else-if="scope.row.qslStatus === '1'">暂未发出</span>
-        <span v-else-if="scope.row.qslStatus === '2'">已发出</span>
-        <span v-else-if="scope.row.qslStatus === '3'">已签收</span>
-      </template>
-    </el-table-column> -->
-
-    <!-- QSL状态（0未收到，1已收到）
-    <el-table-column prop="qslRecieveStatus" label="卡片接收状态">
-      <template v-slot="scope">
-        <span v-if="scope.row.qslRecieveStatus === '0'">未收到</span>
-        <span v-else-if="scope.row.qslRecieveStatus === '1'">已收到</span>
-      </template>
-    </el-table-column> -->
-        
     <el-table-column prop="qslMailStatus" label="卡片邮寄方式">
       <template v-slot="scope">
         <span v-if="scope.row.qslMailStatus === '中国邮政平信' || scope.row.qslMailStatus === '卡片局'">
@@ -171,8 +156,6 @@
 </template>
 
 <style scoped>
-
-
   .demo-border .text {
     width: 15%;
   }
@@ -192,7 +175,6 @@
 <script>
 import HeaderView from '../views/HeaderView.vue'
 export default {
-  
   name: 'SignCom',
   props: {
     msg: String

@@ -1,5 +1,4 @@
 <template>
-
   <router-view/>
   <!-- 引入脚 -->
   <FooterView/>

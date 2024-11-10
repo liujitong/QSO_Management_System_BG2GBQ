@@ -26,4 +26,6 @@ public interface LogMapper extends BaseMapper<Log> {
     //根据呼号查询
     @Select("select * from log where Callsign = #{callsign}")
     List<Log> selectByCallsign(String callsign);
+
+
 }
