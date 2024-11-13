@@ -78,6 +78,10 @@ public class LogServiceImpl extends ServiceImpl<LogMapper, Log> implements ILogS
         }
         //利用Base64进行解码
         id = new String(java.util.Base64.getDecoder().decode(id));
+        //如果解码不是数字或者解码失败
+        if (!id.matches("[0-9]+")) {
+            return Result.fail("id不合法");
+        }
         int id_int = Integer.parseInt(id);
         //通过Mapper查询
         Log log = logMapper.selectById(id_int);

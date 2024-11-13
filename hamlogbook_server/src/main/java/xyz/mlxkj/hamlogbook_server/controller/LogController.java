@@ -34,6 +34,7 @@ public class LogController {
     //加入呼号验证
     @RequestMapping("/getById_and_Callsign")
     public Result getById(@RequestParam("id") String id , @RequestParam("callsign") String callsign){
+        System.out.println(id+' '+callsign);
         return logService.getById(id,callsign);
     }
 

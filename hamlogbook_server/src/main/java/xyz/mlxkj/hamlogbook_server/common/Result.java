@@ -21,6 +21,13 @@ public class Result implements Serializable{
         result.setData(data);
         return result;
     }
+    //带message的成功返回
+    public static Result success(String message) {
+        Result result = new Result();
+        result.setCode("200");
+        result.setMessage(message);
+        return result;
+    }
     //失败返回
     public static Result fail(String code, String message) {
         Result result = new Result();

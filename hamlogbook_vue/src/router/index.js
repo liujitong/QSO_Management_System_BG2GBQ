@@ -24,7 +24,15 @@ const routes = [
       title:'签收系统'
     }
   },
-
+  {
+    path:'/confirm/:id',
+    name:'Confirm',
+    component: () => import(/* webpackChunkName: "sign" */ '../components/ConfirmCom.vue'),
+    //设置标题
+    meta:{
+      title:'确认系统'
+    }
+  },
 ]
 
 const router = createRouter({
