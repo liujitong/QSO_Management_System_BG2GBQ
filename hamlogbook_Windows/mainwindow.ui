@@ -178,13 +178,6 @@
             <string>QSL卡片状态(对方)</string>
            </property>
            <layout class="QFormLayout" name="formLayout">
-            <item row="0" column="0">
-             <widget class="QRadioButton" name="rd_qsl_not_send">
-              <property name="text">
-               <string>未发</string>
-              </property>
-             </widget>
-            </item>
             <item row="1" column="0">
              <widget class="QRadioButton" name="rd_qsl_has_sent">
               <property name="text">
@@ -192,17 +185,31 @@
               </property>
              </widget>
             </item>
-            <item row="2" column="0">
+            <item row="3" column="0">
              <widget class="QRadioButton" name="rd_qsl_has_receive">
               <property name="text">
                <string>对方已收</string>
               </property>
              </widget>
             </item>
-            <item row="3" column="0">
+            <item row="2" column="0">
              <widget class="QRadioButton" name="rd_qsl_no_card">
               <property name="text">
                <string>无需卡片</string>
+              </property>
+             </widget>
+            </item>
+            <item row="4" column="0">
+             <widget class="QRadioButton" name="rd_before_qsl_has_sent">
+              <property name="text">
+               <string>先前已发</string>
+              </property>
+             </widget>
+            </item>
+            <item row="5" column="0">
+             <widget class="QRadioButton" name="rd_qsl_not_send">
+              <property name="text">
+               <string>未发</string>
               </property>
              </widget>
             </item>
@@ -322,10 +329,17 @@
               </property>
              </widget>
             </item>
-            <item row="1" column="0">
+            <item row="2" column="0">
              <widget class="QRadioButton" name="rd_self_not_receive">
               <property name="text">
                <string>己方未收</string>
+              </property>
+             </widget>
+            </item>
+            <item row="1" column="0">
+             <widget class="QRadioButton" name="rd_before_self_recieve">
+              <property name="text">
+               <string>先前已收</string>
               </property>
              </widget>
             </item>
@@ -343,6 +357,13 @@
           <widget class="QPushButton" name="refresh_but">
            <property name="text">
             <string>刷新</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="Export_excel">
+           <property name="text">
+            <string>导出Excel</string>
            </property>
           </widget>
          </item>
@@ -567,6 +588,13 @@
               </property>
              </widget>
             </item>
+            <item row="4" column="0">
+             <widget class="QRadioButton" name="rd_qsl_before_has_sent_mana">
+              <property name="text">
+               <string>先前已发</string>
+              </property>
+             </widget>
+            </item>
            </layout>
           </widget>
          </item>
@@ -676,7 +704,6 @@
  <tabstops>
   <tabstop>select_freq</tabstop>
   <tabstop>select_device</tabstop>
-  <tabstop>rd_qsl_not_send</tabstop>
   <tabstop>rd_qsl_has_sent</tabstop>
   <tabstop>tableWidget</tabstop>
   <tabstop>Note_show</tabstop>
@@ -686,7 +713,6 @@
   <tabstop>select_time_end</tabstop>
   <tabstop>confirm_time_condition</tabstop>
   <tabstop>clear_time_condition</tabstop>
-  <tabstop>rd_qsl_no_card</tabstop>
   <tabstop>rd_self_has_receive</tabstop>
   <tabstop>rd_self_not_receive</tabstop>
   <tabstop>clear_select_condition</tabstop>

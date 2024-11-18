@@ -6,11 +6,11 @@
       <el-card shadow="hover" style="max-width: 500px; width: 100%;">
         <span>确认您的呼号（字母全大写）</span>
         <el-form :model="callsign_input" label-width="80px" @submit.prevent="handleSubmit">
-          <el-form-item label="呼号确认">
+          <el-form-item label="呼号确认" style="margin-top:20px">
             <el-input v-model="callsign_input" placeholder="请输入呼号" ></el-input>
           </el-form-item>
         </el-form>
-        <el-button type="primary" @keyup.enter="getLog" @click="getLog" >确定</el-button>
+        <el-button type="primary" @keyup.enter="handleSubmit" @click="handleSubmit" >确定</el-button>
         <template #footer>请填写完整呼号，如果您在换卡时留存如/2的后缀，请一并加上</template>
       </el-card>
     </div>
@@ -64,33 +64,17 @@
     <el-table-column prop="deviceAntOther" label="您的设备和天馈" width="200"></el-table-column>
     <el-table-column prop="qthOtherJingwei" label="您的经纬度" width="150"></el-table-column>
     <el-table-column prop="qthOtherMeideng" label="您的网格" width="100"></el-table-column>
-    <!-- <el-table-column prop="qslMailStatus" label="卡片邮寄方式">
-      <template v-slot="scope">
-        <span v-if="scope.row.qslMailStatus === '中国邮政平信' || scope.row.qslMailStatus === '卡片局'">
-          {{ scope.row.qslMailStatus }}
-        </span>
-        <el-button v-else type="text" @click="handleQslMailStatus(scope.row.qslMailStatus)">
-          {{ scope.row.qslMailStatus }}
-        </el-button>
-      </template>
-    </el-table-column>
-    <el-table-column prop="qslno" label="QSL卡片">
-      <template v-slot="scope">
-      <el-button type="text" @click="handleQslnoClick(scope.row.qslno)">
-        {{ scope.row.qslno }}
-      </el-button>
-      </template>
-    </el-table-column> -->
   </el-table>
 
   <div class="step"  v-if="this.loading===false">
-    <el-steps style="max-width: 100%; width:90%;" :active="ac" finish-status="success" align-center>
+    <el-steps style="max-width: 100%; width:90%;" :active="step" finish-status="success" align-center>
       <el-step title="确认通联" description="Confirm our QSO" />
       <el-step title="填写卡片需求" description="告知我您是否需要QSL卡片" />
       <el-step title="填写地址" description="填写邮寄方式或者是否通过卡片局" />
     </el-steps>
   </div>
-  <div style="display: flex; justify-content: center;" v-if="this.loading===false">
+  <!-- 这是通联确认表单 -->
+  <div style="display: flex; justify-content: center;" v-if="this.loading===false && step===0">
         <el-card shadow="hover" style="max-width: 600px; width: 100%;" >
           <el-form :model="form" label-width="auto">
         <el-form-item label="您使用的设备和天馈情况">
@@ -133,6 +117,23 @@
           <el-button type="success" round @click="submitForm()">确认通联</el-button>
         </el-card>
       </div>
+  <!-- 这是卡片需求表单 -->
+   <div style="display: flex; justify-content: center;">
+    <!-- 放入四个单选框，分别写明，无需卡片，需要卡片 -->
+    <el-card v-if="this.step===1">
+      <span>请告知我您是否需要QSL卡片</span>
+      <br>
+      <el-radio-group v-model="this.cardNeed">
+        <el-radio label="0">无需卡片</el-radio>
+        <el-radio label="1">需要卡片</el-radio>
+        <el-radio label="2">之前已经换过了</el-radio>
+      </el-radio-group>
+      <!-- 另起一行 -->
+     <br>
+      <el-button type="primary" @click="submitCardNeed()">提交</el-button>
+    </el-card>
+   </div>
+   
 </template>
 
 <style>
@@ -164,7 +165,8 @@ export default {
       visible: false,
       loading: true,
       callsign_input: '',
-      ac: 0,
+      step: -1,
+      cardNeed: -1,//卡片需求
       log:{
       callsign: "",
       freq: "",
@@ -222,7 +224,23 @@ export default {
         this.log = res.data.data
         //将loading设置为false
         this.loading = false
+        this.getConfirmStatus()
       })
+    },
+    getConfirmStatus(){
+      if(this.loading===false){
+        this.$axios.get('/api/confirm/IsConfirm?id='+this.$route.params.id).then(res => {
+          if(res.data.message=="isConfirm"){
+            this.step = 1
+          }
+          else if(res.data.message=="NotConfirm"){ 
+            this.step = 0
+          }
+          else if(res.data.message=="CardConfirm"){
+            this.step = 2
+          }
+        })
+      }
     },
     handleDeviceClick(id) {
       //axios请求数据
@@ -310,15 +328,7 @@ export default {
         }
       })
     },
-    handleQslMailStatus(status) {
-        //调用express_api：/express_api
-        //Header:X-APISpace-Token=truto4n01l117j28g70bk70na76qlina
-        //Content-Type=application/json
-        //请求方式：POST
-        //参数cpCode：EMS
-        //参数cpNo：status以空格分割的第二个
-        //请求
-
+    handleQslMailStatus(status){
         //axios请求数据
         this.$axios.post('https://eolink.o.apispace.com/wlgj1/paidtobuy_api/trace_search',{
           cpCode: 'EMS',
@@ -361,7 +371,6 @@ export default {
         })
     },
 
-    
     openMap(){
       //弹出消息，暂不支持
       this.$message({
@@ -383,17 +392,14 @@ export default {
         let jingwei = this.log.qthOtherJingwei.split(',');  
         var lon = parseFloat(jingwei[0]); // 转换为浮点数以确保精度  
         var lat = parseFloat(jingwei[1]);  
-          
         // 计算场(field)  
         let field1 = String.fromCharCode('A'.charCodeAt(0) + Math.floor((lon + 180) / 20));  
         let field2 = String.fromCharCode('A'.charCodeAt(0) + Math.floor((lat + 90) / 10));  
         let Field = field1 + field2;  
-          
         // 计算方(square)  
         let square1 = Math.floor(((lon + 180) % 20) / 2);  
         let square2 = Math.floor((lat + 90) % 10);  
         let code = Field + square1.toString() + square2.toString();  
-          
         // 计算块(subsquare)  
         let subsquare1 = Math.floor(((lon + 180) % 2) * 12);  
         let subsquare2 = Math.floor(((lat + 90) % 1) * 24);  
@@ -457,38 +463,71 @@ export default {
       }
     },
     submitForm() {
-      //提交表单
-      //弹出对话框
-      this.$confirm('确认通联吗', '提示', {
+      //弹出二次确认
+      this.$confirm('确定提交通联确认吗？', '提示', {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
         type: 'warning'
-      }).then(
-        () => {
-          //如果确定，使用axios请求数据
-          //将QSL状态改为3
-            //并且写入最后一次追踪记录
-          this.$axios.post('/api/confirm/1', this.log).then(res => {
-            //弹出提示
+      }).then(() => {
+        //提交通联确认
+        //提交表单
+        this.$axios.post('/api/confirm/log',this.log).then(res => {
+          //如果提交成功，弹出提示
+          if(res.data.message=="successfully"){
             this.$message({
-              type: 'success',
-              message: '提交成功!'
+              message: '提交成功',
+              type: 'success'
             });
-            //如果成功，刷新页面
-            if(res.data.code === "200"){
-              this.$router.go(0)
-            }
-            
-          })
-        }
-      ).catch(() => {
-        //弹出提示
+            //确定通联后，step+1
+            this.getConfirmStatus()
+
+          }
+          //如果提交失败，弹出提示
+          else{
+            this.$message.error('提交失败')
+          }
+        })
+        }).catch(() => {
+          this.$message({
+            type: 'info',
+            message: '已取消提交'
+          });
+        });
+      },
+    submitCardNeed(){
+      //弹出提示
+      if(this.cardNeed==-1){
+        this.$message.error('请选择是否需要卡片')
+        return
+      }
+      //弹出二次确认
+      this.$confirm('确定提交卡片需求吗？', '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }).then(() => {
+        //提交卡片需求
+        this.$axios.post('/api/confirm/cardNeed?id='+this.$route.params.id+'&cardNeed='+this.cardNeed).then(res => {
+          //如果提交成功，弹出提示
+          if(res.data.message=="successfully"){
+            this.$message({
+              message: '提交成功',
+              type: 'success'
+            });
+            //提交成功后，step+1
+            this.getConfirmStatus()
+          }
+          //如果提交失败，弹出提示
+          else{
+            this.$message.error('提交失败')
+          }
+        })
+      }).catch(() => {
         this.$message({
           type: 'info',
           message: '已取消提交'
         });
       });
-      console.log(this.log)
     },
   },
 }

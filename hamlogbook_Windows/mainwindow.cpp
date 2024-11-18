@@ -26,7 +26,7 @@
 #include <QFileDialog>
 #include <QInputDialog>
 #include <qdebug.h>
-
+#include <QAxObject>
 // 引入的自定义的函数
 #include "database.h" //公共数据库类
 
@@ -264,6 +264,10 @@ void MainWindow::set_select_condition_database()
     {
         qsl_send = "0";
     }
+    if(ui->rd_before_qsl_has_sent->isChecked())
+    {
+        qsl_send = "4";
+    }
     if (ui->rd_self_has_receive->isChecked())
     {
         qsl_receive = "1";
@@ -272,6 +276,11 @@ void MainWindow::set_select_condition_database()
     {
         qsl_receive = "0";
     }
+    if(ui->rd_before_self_recieve->isChecked())
+    {
+        qsl_receive = "2";
+    }
+
     // 检查数据库是否连接
     if (!check_connect())
     {
@@ -636,6 +645,11 @@ void MainWindow::on_tableWidget_cellClicked(int row, int column)
     {
         ui->rd_qsl_has_receive_mana->setChecked(true);
     }
+    if (ui->tableWidget->item(row, 15)->text() == "先前已发")
+    {
+        ui->rd_qsl_before_has_sent_mana->setChecked(true);
+    }
+    
     //  追踪
     if (ui->tableWidget->item(row, 15)->text() == "无需卡片" || ui->tableWidget->item(row, 15)->text() == "未发")
     {
@@ -722,8 +736,8 @@ void MainWindow::on_clear_select_condition_clicked()
     ui->rd_qsl_no_card->setAutoExclusive(false);
     ui->rd_self_has_receive->setAutoExclusive(false);
     ui->rd_self_not_receive->setAutoExclusive(false);
-    ui->rd_time_utc->setChecked(false);
-    ui->rd_time_bjt->setChecked(false);
+    ui->rd_before_qsl_has_sent->setAutoExclusive(false);
+    ui->rd_before_self_recieve->setAutoExclusive(false);
 
     ui->rd_qsl_has_receive->setChecked(false);
     ui->rd_qsl_has_sent->setChecked(false);
@@ -733,6 +747,8 @@ void MainWindow::on_clear_select_condition_clicked()
     ui->rd_self_not_receive->setChecked(false);
     ui->rd_time_utc->setChecked(false);
     ui->rd_time_bjt->setChecked(false);
+    ui->rd_before_qsl_has_sent->setChecked(false);
+    ui->rd_before_self_recieve->setChecked(false);
 
     ui->rd_qsl_has_receive->setAutoExclusive(true);
     ui->rd_qsl_has_sent->setAutoExclusive(true);
@@ -742,6 +758,8 @@ void MainWindow::on_clear_select_condition_clicked()
     ui->rd_self_not_receive->setAutoExclusive(true);
     ui->rd_time_utc->setAutoExclusive(true);
     ui->rd_time_bjt->setAutoExclusive(true);
+    ui->rd_before_qsl_has_sent->setAutoExclusive(true);
+    ui->rd_before_self_recieve->setAutoExclusive(true);
 
     ui->select_grid->clear();
     ui->select_device->clear();
@@ -770,6 +788,46 @@ void MainWindow::on_del_button_clicked()
         QMessageBox::warning(this, "删除失败", "删除失败");
     }
     set_select_condition_database();
+}
+
+void MainWindow::on_Export_excel_clicked()
+{
+    // 导出table到excel
+    QString fileName = QFileDialog::getSaveFileName(this, tr("保存文件"), "", tr("Excel文件(*.xls)"));
+    if (fileName == "")
+    {
+        return;
+    }
+    // 创建一个excel文件
+    QAxObject *excel = new QAxObject("Excel.Application");
+    excel->dynamicCall("SetVisible(bool)", false);
+    excel->setProperty("DisplayAlerts", false);
+    QAxObject *workbooks = excel->querySubObject("WorkBooks");
+    workbooks->dynamicCall("Add");
+    QAxObject *workbook = excel->querySubObject("ActiveWorkBook");
+    QAxObject *worksheet = workbook->querySubObject("Worksheets(int)", 1);
+    // 设置表头
+    for (int i = 0; i < ui->tableWidget->columnCount(); i++)
+    {
+        QAxObject *cell = worksheet->querySubObject("Cells(int,int)", 1, i + 1);
+        cell->dynamicCall("SetValue(const QString&)", ui->tableWidget->horizontalHeaderItem(i)->text());
+    }
+    // 设置表格内容
+    for (int i = 0; i < ui->tableWidget->rowCount(); i++)
+    {
+        for (int j = 0; j < ui->tableWidget->columnCount(); j++)
+        {
+            QAxObject *cell = worksheet->querySubObject("Cells(int,int)", i + 2, j + 1);
+            cell->dynamicCall("SetValue(const QString&)", ui->tableWidget->item(i, j)->text());
+        }
+    }
+    // 保存文件
+    workbook->dynamicCall("SaveAs(const QString&)", QDir::toNativeSeparators(fileName));
+    workbook->dynamicCall("Close()");
+    excel->dynamicCall("Quit()");
+    delete excel;
+    QMessageBox::information(this, "导出成功", "导出成功");
+
 }
 
 void MainWindow::on_select_grid_currentTextChanged(const QString &arg1)
@@ -812,6 +870,18 @@ void MainWindow::on_rd_self_has_receive_clicked(bool checked)
     set_select_condition_database();
 }
 
+void MainWindow::on_rd_before_self_recieve_clicked(bool checked)
+{
+    set_select_condition_database();
+}
+
+
+void MainWindow::on_rd_before_qsl_has_sent_clicked()
+{
+    set_select_condition_database();
+}
+
+
 void MainWindow::on_select_qsl_card_currentTextChanged(const QString &arg1)
 {
     set_select_condition_database();
@@ -838,3 +908,8 @@ void MainWindow::on_clear_time_condition_clicked()
     time_condition = false;
     set_select_condition_database();
 }
+
+
+
+
+

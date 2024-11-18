@@ -1,5 +1,6 @@
 package xyz.mlxkj.hamlogbook_server.service;
 
+import xyz.mlxkj.hamlogbook_server.common.Result;
 import xyz.mlxkj.hamlogbook_server.model.Card;
 import com.baomidou.mybatisplus.extension.service.IService;
 
@@ -12,5 +13,7 @@ import com.baomidou.mybatisplus.extension.service.IService;
  * @since 2024-11-10
  */
 public interface ICardService extends IService<Card> {
+
+    Result send_a_card(String id, String mailWay, String mailNo, String qslCardNo);
 
 }

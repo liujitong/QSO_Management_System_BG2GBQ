@@ -6,7 +6,7 @@
     <el-card shadow="hover" style="max-width: 500px; width: 100%;">
       <span>确认您的呼号（字母全大写）</span>
       <el-form :model="callsign_input" label-width="80px" @submit.prevent="handleSubmit">
-        <el-form-item label="呼号确认">
+        <el-form-item label="呼号确认" style="margin-top:20px">
           <el-input v-model="callsign_input" placeholder="请输入呼号" ></el-input>
         </el-form-item>
       </el-form>

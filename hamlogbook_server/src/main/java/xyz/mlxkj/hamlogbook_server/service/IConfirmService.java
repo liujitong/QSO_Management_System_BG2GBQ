@@ -18,4 +18,6 @@ public interface IConfirmService extends IService<Confirm> {
     Result log(Log editLog);
 
     Result IsConfirm(String id);
+
+    Result cardNeed(String id, String cardNeedStatus);
 }

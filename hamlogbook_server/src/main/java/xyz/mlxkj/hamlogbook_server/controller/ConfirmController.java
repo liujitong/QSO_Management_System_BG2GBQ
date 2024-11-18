@@ -25,11 +25,16 @@ public class ConfirmController {
     private IConfirmService confirmService;
 
     @RequestMapping("/log")
-    public Result log(@RequestBody @Validated Log editLog){
-        return confirmService.log(editLog);
+    public Result log(@RequestBody @Validated Log log){
+        return confirmService.log(log);
     }
     @RequestMapping("/IsConfirm")
     public Result IsConfirm(@RequestParam("id") String id){
         return confirmService.IsConfirm(id);
+    }
+    @RequestMapping("/cardNeed")
+    public Result cardNeed(@RequestParam("id") String id , @RequestParam("cardNeed") String cardNeedStatus){
+        System.out.println(id);
+        return confirmService.cardNeed(id,cardNeedStatus);
     }
 }

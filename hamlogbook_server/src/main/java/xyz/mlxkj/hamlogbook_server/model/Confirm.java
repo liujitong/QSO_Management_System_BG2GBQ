@@ -44,4 +44,13 @@ public class Confirm implements Serializable {
     public Confirm(Integer id) {
         this.logid = id;
     }
+    public Confirm(Integer id,LocalDateTime time) {
+        this.logid = id;
+        this.confirmTime = time;
+    }
+    public Confirm(Integer id, LocalDateTime time, String cardNeed) {
+    this.logid = id;
+    this.confirmTime = time;
+    this.cardNeed = cardNeed;
+    }
 }

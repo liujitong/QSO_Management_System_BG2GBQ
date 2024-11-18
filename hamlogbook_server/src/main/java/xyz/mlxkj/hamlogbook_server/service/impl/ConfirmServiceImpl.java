@@ -12,6 +12,8 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 import xyz.mlxkj.hamlogbook_server.service.ILogService;
 
+import java.time.LocalDateTime;
+
 /**
  * <p>
  *  服务实现类
@@ -26,19 +28,25 @@ public class ConfirmServiceImpl extends ServiceImpl<ConfirmMapper, Confirm> impl
     private ILogService logService;
     @Autowired
     private ConfirmMapper confirmMapper;
+
     @Override
     public Result log(Log editLog) {
+        //对editLog的id进行base64解码
+        byte[] bytes = java.util.Base64.getDecoder().decode(editLog.getIdBase64());
+        editLog.setId(Integer.parseInt(new String(bytes)));
         //判断是否已经确认
-        if(IsConfirm(editLog.getId().toString()).getCode()=="200"){
+        if (confirmMapper.selectById(editLog.getId()) != null) {
             return Result.fail("已经确认");
         }
         //调用LogServiceImpl的updateById方法
         Result result = logService.updateById_log(editLog);
-        if(result.getCode().equals("200")){
+        if (result.getCode().equals("200")) {
             //调用ConfirmMapper的insert方法
-            confirmMapper.insert(new Confirm(editLog.getId()));
-            return Result.success("确认成功");
-        }else{
+            //获取当前时间
+            LocalDateTime now = LocalDateTime.now();
+            confirmMapper.insert(new Confirm(editLog.getId(), now));
+            return Result.success("successfully");
+        } else {
             return result;
         }
     }
@@ -46,7 +54,7 @@ public class ConfirmServiceImpl extends ServiceImpl<ConfirmMapper, Confirm> impl
     @Override
     public Result IsConfirm(String id) {
         //判断id是否为空
-        if(id==null||id.equals("")){
+        if (id == null || id.equals("")) {
             return Result.fail("id不能为空");
         }
         //对id进行base64解码
@@ -55,10 +63,47 @@ public class ConfirmServiceImpl extends ServiceImpl<ConfirmMapper, Confirm> impl
         //通过ConfirmMapper查询
         Confirm confirm = confirmMapper.selectById(id);
         //如果查询到
-        if(confirm!=null){
+        if (confirm != null) {
+            //查询corfirm表里面的card
+            if (confirm.getCardNeed()!=null) {
+                return Result.success("CardConfirm");
+            }
             return Result.success("isConfirm");
-        }else{
+        } else {
             return Result.success("NotConfirm");
         }
+    }
+
+    @Override
+    public Result cardNeed(String id, String cardNeedStatus) {
+        //判断id是否为空
+        if (id == null || id.equals("")) {
+            return Result.fail("id不能为空");
+        }
+        //对id进行base64解码
+        byte[] bytes = java.util.Base64.getDecoder().decode(id);
+        id = new String(bytes);
+        //判断cardNeedStatus是否为空
+        if (cardNeedStatus == null || cardNeedStatus.equals("")) {
+            return Result.fail("cardNeedStatus不能为空");
+        }
+        //如果提交的cardNeedStatus是-1，返回失败
+        if (cardNeedStatus.equals("-1")) {
+            return Result.fail("cardNeedStatus不能为-1");
+        }
+        //通过ConfirmMapper查询
+        Confirm confirm = confirmMapper.selectById(id);
+        //如果查询到
+        if (confirm != null) {
+            //更新cardNeed
+            int updateCardNeed = confirmMapper.updateCardNeed(id, cardNeedStatus);
+            if (updateCardNeed == 0) {
+                return Result.fail("更新失败");
+            }
+            return Result.success("successfully");
+        }
+        //如果未查询到
+        return Result.fail("未查询到数据");
+
     }
 }

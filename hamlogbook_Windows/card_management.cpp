@@ -143,8 +143,6 @@ void card_management::on_serach_card_condition_clicked()
         //如果不含有该呼号，弹窗提示，无先前通联
         QMessageBox::warning(this, tr("错误"), tr("无先前通联卡片"));
     }
-
-
 }
 
 

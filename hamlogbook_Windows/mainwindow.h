@@ -61,6 +61,12 @@ private slots:
     void open_card_mannagement();
     void on_del_button_clicked();
 
+    void on_Export_excel_clicked();
+
+    void on_rd_before_self_recieve_clicked(bool checked);
+
+    void on_rd_before_qsl_has_sent_clicked();
+
 private:
     Ui::MainWindow *ui;
     void init_datebase();
