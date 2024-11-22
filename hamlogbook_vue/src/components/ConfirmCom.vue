@@ -70,7 +70,7 @@
     <el-steps style="max-width: 100%; width:90%;" :active="step" finish-status="success" align-center>
       <el-step title="确认通联" description="Confirm our QSO" />
       <el-step title="填写卡片需求" description="告知我您是否需要QSL卡片" />
-      <el-step title="填写地址" description="填写邮寄方式或者是否通过卡片局" />
+      <el-step title="耐心等待吧!这不会消耗太长时间" description="Waiting~ It will not be a long time" />
     </el-steps>
   </div>
   <!-- 这是通联确认表单 -->
@@ -126,13 +126,32 @@
       <el-radio-group v-model="this.cardNeed">
         <el-radio label="0">无需卡片</el-radio>
         <el-radio label="1">需要卡片</el-radio>
-        <el-radio label="2">之前已经换过了</el-radio>
+        <el-radio label="2">之前已交换</el-radio>
       </el-radio-group>
       <!-- 另起一行 -->
      <br>
       <el-button type="primary" @click="submitCardNeed()">提交</el-button>
     </el-card>
    </div>
+
+   <!--这里是地址表单-->
+
+   <!-- 这是不需要卡片的确认状态 -->
+   <el-result
+        icon="info"
+        title="您无需QSL卡片"
+        v-if = "this.log.qslStatus==='0'&&this.step===4"
+        sub-title="谢谢您的通联"
+      >
+    </el-result>
+    <!-- 以前已经交换过 -->
+    <el-result
+        icon="success"
+        title="已经发过卡片"
+        v-if = "this.log.qslStatus==='4'&&this.step===4"
+        sub-title="Has been sended"
+      > 
+    </el-result>
    
 </template>
 
@@ -192,53 +211,60 @@ export default {
     }
   },
   methods: {
-    handleSubmit() {
-      this.getLog()
+    handleSubmit: async function() {
+      await this.getLog()
+      this.getConfirmStatus()
     },
-    getLog(){
-      //callsign_input为空，弹出提示
-      if(this.callsign_input === ""){
-        this.$message.error('呼号不能为空')
-        return
-      }
-      //将呼号小写转成大写
-      this.callsign_input = this.callsign_input.toUpperCase()
-      //axios请求数据
-      this.$axios.get('/api/log/getById_and_Callsign?id='+this.$route.params.id+'&callsign='+this.callsign_input).then(res => {
-        //如果呼号不匹配
-        if(res.data.message=="呼号不匹配"){
+    getLog() {
+      return new Promise((resolve, reject) => {
+        if(this.callsign_input === ""){
+          this.$message.error('呼号不能为空')
+          reject()
+          return
+        }
+        this.callsign_input = this.callsign_input.toUpperCase()
+        this.$axios.get('/api/log/getById_and_Callsign?id='+this.$route.params.id+'&callsign='+this.callsign_input).then(res => {
+          if(res.data.message === "呼号不匹配"){
             this.$message.error('呼号数据不匹配')
-          return
-        }
-        //如果未查询到数据，弹出提示
-        if(!res.data.data){
-          this.$message.error('未查询到通联日志')
-          return
-        }
-        //弹出提示
-        this.$message({
-          message: '查询成功',
-          type: 'success'
-        });
-        //如果查询到数据，将数据赋值给log
-        this.log = res.data.data
-        //将loading设置为false
-        this.loading = false
-        this.getConfirmStatus()
+            reject()
+            return
+          }
+          if(!res.data.data){
+            this.$message.error('未查询到通联日志')
+            reject()
+            return
+          }
+          //如果有callsign有值
+          if(this.log.callsign !== ""){
+            this.$message({
+            message: '查询成功',
+            type: 'success'
+          });
+          }
+          this.log = res.data.data
+          this.loading = false
+          resolve()
+        }).catch(() => {
+          this.$message.error('获取日志失败')
+          reject()
+        })
       })
     },
     getConfirmStatus(){
-      if(this.loading===false){
+      if(this.loading === false){
         this.$axios.get('/api/confirm/IsConfirm?id='+this.$route.params.id).then(res => {
-          if(res.data.message=="isConfirm"){
+          if(res.data.message === "isConfirm"){
             this.step = 1
           }
-          else if(res.data.message=="NotConfirm"){ 
+          else if(res.data.message === "NotConfirm"){ 
             this.step = 0
           }
-          else if(res.data.message=="CardConfirm"){
+          else if(res.data.message === "CardConfirm"){
             this.step = 2
+            this.getAddr()
           }
+        }).catch(() => {
+          this.$message.error('获取确认状态失败')
         })
       }
     },
@@ -516,6 +542,8 @@ export default {
             });
             //提交成功后，step+1
             this.getConfirmStatus()
+            //提交过后需要对内容进行判断
+            this.getAddr()
           }
           //如果提交失败，弹出提示
           else{
@@ -529,6 +557,17 @@ export default {
         });
       });
     },
+    getAddr(){
+      this.getLog()
+      //如果this.log.qslStatus为0
+      if(this.log.qslStatus==='0'){
+        this.step = 4
+      }
+      //如果this.log.qslStatus为4
+      else if(this.log.qslStatus==='4'){
+        this.step = 4
+      }
+    }
   },
 }
 </script>

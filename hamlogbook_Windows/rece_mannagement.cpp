@@ -3,6 +3,15 @@
 #include "database.h"
 
 #include <QMessageBox>
+#include <QJsonObject>
+#include <QJsonDocument>
+#include <QJsonArray>
+#include <QNetworkAccessManager>
+#include <QNetworkRequest>
+#include <QNetworkRequest>
+#include <QNetworkReply>
+#include <QUrl>
+#include <QUrlQuery>
 
 rece_mannagement::rece_mannagement(QWidget *parent)
     : QDialog(parent)
@@ -29,18 +38,75 @@ void rece_mannagement::on_confirm_but_clicked()
     {
         return;
     }
+    //后端接口localhost:8089/card/receive_a_card
+    //参数：@RequestParam("id") String id
+    //调用接口
+    QNetworkAccessManager *manager = new QNetworkAccessManager(this);
+    QNetworkRequest request;
+    request.setUrl(QUrl("http://localhost:8089/card/receive_a_card"));
+    request.setHeader(QNetworkRequest::ContentTypeHeader,"application/x-www-form-urlencoded");
 
-    //更新QSL接收状态
-    QSqlQuery query;
-    query.exec("update log set QSL_recieve_status=1 where id="+ui->id_show->text());
+    QUrlQuery params;
+    params.addQueryItem("id",ui->id_show->text());
+
+    QNetworkReply *reply = manager->post(request,params.query(QUrl::FullyEncoded).toUtf8());
+
+    while(!reply->isFinished())
+    {
+        qApp->processEvents();
+    }
+
+    //获取返回值
+    QJsonDocument doc = QJsonDocument::fromJson(reply->readAll());
+    QJsonObject obj2 = doc.object();
+    if(obj2.value("message").toString()=="successfully")
+    {
+        QMessageBox::information(this,"成功","确认成功");
+        receive_all_other_qsl(ui->callsign_show->text());
+    }
+    else
+    {
+        QMessageBox::warning(this,"失败","确认失败"+obj2.value("message").toString());
+    }
     //更新表格
     init_datatable();
     //清空callsign_show和id_show
     ui->callsign_show->clear();
     ui->id_show->clear();
-
 }
 
+void rece_mannagement::receive_all_other_qsl(QString callsign){
+    //检查数据库是否连接
+    if(!check_connect())
+    {
+        this->close();
+    }
+    //查询该呼号下所有未收到的QSL卡片
+    QSqlQuery query;
+    query.exec("select id,Callsign,time,freq from log where Callsign='"+callsign+"' and QSL_recieve_status=0");
+    while (query.next())
+    {
+        //弹窗提示（ID、呼号、时间、频率）
+        int select = QMessageBox::question(this,"提示","呼号"+query.value(1).toString()+"在"+query.value(2).toString()+" "+query.value(3).toString()+" "+"的QSL卡片还未收到，是否一并收到？",QMessageBox::Yes|QMessageBox::No);
+        //确认收到
+        if(select==QMessageBox::Yes)
+        {
+            //将该id下的QSL收到状态改为2
+            QSqlQuery query2;
+            query2.exec("update log set QSL_recieve_status=2 where id="+query.value(0).toString());
+            //判断是否成功
+            if(query2.numRowsAffected()==1)
+            {
+                QMessageBox::information(this,"成功","确认成功");
+            }
+            else
+            {
+                QMessageBox::warning(this,"失败","确认失败");
+            }
+        }
+    }
+    
+}
 
 void rece_mannagement::on_refresh_but_clicked()
 {

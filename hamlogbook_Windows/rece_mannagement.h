@@ -25,6 +25,7 @@ private slots:
 private:
     Ui::rece_mannagement *ui;
     void init_datatable();
+    void receive_all_other_qsl(QString);
 };
 
 #endif // RECE_MANNAGEMENT_H

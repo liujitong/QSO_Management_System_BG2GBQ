@@ -10,6 +10,9 @@ import xyz.mlxkj.hamlogbook_server.service.ICardService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 
+import java.text.SimpleDateFormat;
+import java.util.Date;
+
 /**
  * <p>
  *  服务实现类
@@ -34,9 +37,16 @@ public class CardServiceImpl extends ServiceImpl<CardMapper, Card> implements IC
         if(logMapper.selectById(Integer.parseInt(id))==null){
             return Result.fail("未查询到该id");
         }
-        //查询该id下的QSL_status是否为1或0
-        if(!logMapper.selectById(Integer.parseInt(id)).getQslStatus().equals("2")&&!logMapper.selectById(Integer.parseInt(id)).getQslStatus().equals("0")){
-            return Result.fail("先前此ID已办理QSL发送请求，此请求被禁止了哦");
+        //根据id查询该id的QSL_status，如果不为空
+        if(logMapper.selectById(Integer.parseInt(id)).getQslStatus()!=null){
+            //如果该id下的QSL_status不为1，返回错误
+            if(!logMapper.selectById(Integer.parseInt(id)).getQslStatus().equals("1")){
+                return Result.fail("QSL状态错误");
+            }
+            //如果该id下的QSL_status为0，返回错误
+            if(logMapper.selectById(Integer.parseInt(id)).getQslStatus().equals("0")){
+                return Result.fail("对方无需卡片，请检查");
+            }
         }
         //根据id查询该id的呼号
         String call = logMapper.selectById(Integer.parseInt(id)).getCallsign();
@@ -81,7 +91,47 @@ public class CardServiceImpl extends ServiceImpl<CardMapper, Card> implements IC
                 return Result.fail("Card表更新失败");
             }
         }
+        //给log表中的QSL_mail_track 加上时间 已发送
+        String time = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date());
+        int updateQslMailTrack = logMapper.updateQSLMailTrack(id, time+" 已发送");
+        if (updateQslMailTrack == 0) {
+            return Result.fail("QSL_mail_track更新失败");
+        }
         //如果以上流程均成功，返回成功
+        return Result.success("successfully");
+    }
+
+    @Override
+    public Result receive_a_card(String id) {
+        //根据id查询log表中是否有该id
+        //首先将id转换成为int类型
+        if (logMapper.selectById(Integer.parseInt(id)) == null) {
+            return Result.fail("未查询到该id");
+        }
+        //根据id查询该id的呼号
+        String call = logMapper.selectById(Integer.parseInt(id)).getCallsign();
+        //查询card表中是否有该call的记录
+        if (cardMapper.selectById(call) == null) {
+            //插入一个新的记录
+            cardMapper.insert(new Card(call, "1", "0"));
+        }
+        //如果有，将receive字段设置位1，其他字段不变
+        int updateReceive_status = cardMapper.updateReceive(call, "1");
+        //如果更新失败
+        if (updateReceive_status == 0) {
+            return Result.fail("Card表更新失败");
+        }
+        //QSL_recieve_status设置为1
+        int updateQslStatus = logMapper.updateRecieveQslStatus(id, "1");
+        if (updateQslStatus == 0) {
+            return Result.fail("QSL状态更新失败");
+        }
+        //给Card表中的number字段加1
+        int updateNumber = cardMapper.updateNumber(call);
+        if (updateNumber == 0) {
+            return Result.fail("Card表更新失败");
+        }
+        //返回成功
         return Result.success("successfully");
     }
 

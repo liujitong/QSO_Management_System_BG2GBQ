@@ -34,15 +34,16 @@ public class LogController {
     //加入呼号验证
     @RequestMapping("/getById_and_Callsign")
     public Result getById(@RequestParam("id") String id , @RequestParam("callsign") String callsign){
-        System.out.println(id+' '+callsign);
         return logService.getById(id,callsign);
     }
 
+    //根据id查询
     @RequestMapping("/getById_int")
     public Result getById(@RequestParam("id") Integer id){
         return logService.getById(id);
     }
 
+    //更新
     @RequestMapping("/update")
     public Result update(@RequestBody @Validated Log log){
         return logService.updateById_log(log);
@@ -65,7 +66,6 @@ public class LogController {
                        @RequestParam(value = "callsign", required = false) String callsign,
                        @RequestParam(value = "start", required = false) String start,
                        @RequestParam(value = "end", required = false) String end) {
-        System.out.println(page+' '+size+' '+callsign+' '+start+' '+end);
         return logService.getList(page, size, callsign, start, end);
     }
 }

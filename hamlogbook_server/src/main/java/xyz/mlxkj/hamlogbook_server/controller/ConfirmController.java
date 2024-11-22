@@ -34,7 +34,6 @@ public class ConfirmController {
     }
     @RequestMapping("/cardNeed")
     public Result cardNeed(@RequestParam("id") String id , @RequestParam("cardNeed") String cardNeedStatus){
-        System.out.println(id);
         return confirmService.cardNeed(id,cardNeedStatus);
     }
 }

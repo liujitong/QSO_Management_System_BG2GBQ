@@ -28,6 +28,8 @@ public class ConfirmServiceImpl extends ServiceImpl<ConfirmMapper, Confirm> impl
     private ILogService logService;
     @Autowired
     private ConfirmMapper confirmMapper;
+    @Autowired
+    private LogMapper logMapper;
 
     @Override
     public Result log(Log editLog) {
@@ -97,9 +99,19 @@ public class ConfirmServiceImpl extends ServiceImpl<ConfirmMapper, Confirm> impl
         if (confirm != null) {
             //更新cardNeed
             int updateCardNeed = confirmMapper.updateCardNeed(id, cardNeedStatus);
+            //如果更新失败
             if (updateCardNeed == 0) {
                 return Result.fail("更新失败");
             }
+            //如果cardNeedStatus==1，更新log表中的QSL_status更新为0
+            if (cardNeedStatus.equals("0")) {
+                logMapper.updateQSL_status(id, "0");
+            }
+            //如果cardNeedStatus==2，更新log表中的QSL_status更新为4
+            if (cardNeedStatus.equals("2")) {
+                logMapper.updateQSL_status(id, "4");
+            }
+            //返回成功
             return Result.success("successfully");
         }
         //如果未查询到

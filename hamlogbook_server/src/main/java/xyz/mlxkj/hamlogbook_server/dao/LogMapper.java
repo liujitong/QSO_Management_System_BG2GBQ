@@ -37,4 +37,13 @@ public interface LogMapper extends BaseMapper<Log> {
 
     @Update("update log set QSL_status = #{number} where id = #{id}")
     int updateQslStatus(@Param("id") String id, @Param("number") String number);
+
+    @Update("update log set QSL_status = #{number} where id = #{id}")
+    void updateQSL_status(@Param("id")String id,@Param("number") String number);
+
+    @Update("update log set QSL_recieve_status = #{number} where id = #{id}")
+    int updateRecieveQslStatus(@Param("id")String id,@Param("number") String number);
+
+    @Update("update log set QSL_mail_track = #{s} where id = #{id}")
+    int updateQSLMailTrack(@Param("id") String id,@Param("s")  String s);
 }

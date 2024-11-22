@@ -26,5 +26,8 @@ public class CardController {
     public Result send_a_card(@RequestParam("id") String id, @RequestParam("mail_way") String mail_way, @RequestParam("MailNo") String mail_no, @RequestParam("QSL_card_no") String qsl_card_no){
         return cardService.send_a_card(id,mail_way,mail_no,qsl_card_no);
     }
-
+    @RequestMapping("/receive_a_card")
+    public Result receive_a_card(@RequestParam("id") String id){
+        return cardService.receive_a_card(id);
+    }
 }
