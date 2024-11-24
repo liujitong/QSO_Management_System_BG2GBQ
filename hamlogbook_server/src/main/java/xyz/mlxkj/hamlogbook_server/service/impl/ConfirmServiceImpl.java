@@ -66,7 +66,7 @@ public class ConfirmServiceImpl extends ServiceImpl<ConfirmMapper, Confirm> impl
         Confirm confirm = confirmMapper.selectById(id);
         //如果查询到
         if (confirm != null) {
-            //查询corfirm表里面的card
+            //查询confirm表里面的card
             if (confirm.getCardNeed()!=null) {
                     return Result.success("CardConfirm");
             }

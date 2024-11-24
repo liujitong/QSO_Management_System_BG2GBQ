@@ -15,4 +15,6 @@ import com.baomidou.mybatisplus.extension.service.IService;
 public interface IAddrService extends IService<Addr> {
 
     Result getAddr(String callsign);
+
+    Result setAddr(Addr addr);
 }

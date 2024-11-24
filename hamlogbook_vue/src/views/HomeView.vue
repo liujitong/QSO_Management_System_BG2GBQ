@@ -21,7 +21,10 @@
       >
         <el-table-column prop="callsign" label="呼号" width="90" >
         </el-table-column>
-        <el-table-column prop="time" label="北京时间（UTC+08:00）" width="180" >
+        <el-table-column prop="time" label="北京时间（UTC+08:00）" width="180">
+        <template v-slot="scope">
+          {{ new Date(scope.row.time).toLocaleString("zh-CN", { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }) }}
+        </template>
         </el-table-column>
         <el-table-column prop="freq" label="频率" width="90">
           <template v-slot="scope">

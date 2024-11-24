@@ -793,7 +793,7 @@ void MainWindow::on_del_button_clicked()
 void MainWindow::on_Export_excel_clicked()
 {
     // 导出table到excel
-    QString fileName = QFileDialog::getSaveFileName(this, tr("保存文件"), "", tr("Excel文件(*.xls)"));
+    QString fileName = QFileDialog::getSaveFileName(this, tr("保存文件"), "", tr("Excel文件(*.xlsx)"));
     if (fileName == "")
     {
         return;

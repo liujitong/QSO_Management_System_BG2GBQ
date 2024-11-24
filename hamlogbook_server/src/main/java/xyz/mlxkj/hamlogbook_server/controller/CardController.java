@@ -1,7 +1,6 @@
 package xyz.mlxkj.hamlogbook_server.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -29,5 +28,10 @@ public class CardController {
     @RequestMapping("/receive_a_card")
     public Result receive_a_card(@RequestParam("id") String id){
         return cardService.receive_a_card(id);
+    }
+    //签收卡片
+    @RequestMapping("/sign_a_card")
+    public Result sign_a_card(@RequestParam("id") String id){
+        return cardService.sign_a_card(id);
     }
 }

@@ -135,4 +135,44 @@ public class CardServiceImpl extends ServiceImpl<CardMapper, Card> implements IC
         return Result.success("successfully");
     }
 
+    @Override
+    public Result sign_a_card(String id) {
+        //根据id查询log表中是否有该id
+        //对id进行base64解码
+        byte[] bytes = java.util.Base64.getDecoder().decode(id);
+        id = new String(bytes);
+        //首先将id转换成为int类型
+        if (logMapper.selectById(Integer.parseInt(id)) == null) {
+            return Result.fail("未查询到该id");
+        }
+        //根据id查询该id的呼号
+        String call = logMapper.selectById(Integer.parseInt(id)).getCallsign();
+        //查询card表中是否有该call的记录
+        if (cardMapper.selectById(call) == null) {
+            //插入一个新的记录
+            cardMapper.insert(new Card(call, "1", "0"));
+        }
+        //如果有，将send字段设置位1，其他字段不变
+        int updateSign_status = cardMapper.updateSend(call, "1");
+        //如果更新失败
+        if (updateSign_status == 0) {
+            return Result.fail("Card表更新失败");
+        }
+        //QSL_status设置为3
+        int updateQslStatus = logMapper.updateQslStatus(id, "3");
+        if (updateQslStatus == 0) {
+            return Result.fail("QSL状态更新失败");
+        }
+        //给log表中的QSL_mail_track 加上时间 已签收
+        String time = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date());
+        //先查询QSL_mail_track 的数据
+        String s = logMapper.selectById(Integer.parseInt(id)).getQslMailTrack();
+        int updateQslMailTrack = logMapper.updateQSLMailTrack(id, s+"\n"+ time + " 已签收");
+        if (updateQslMailTrack == 0) {
+            return Result.fail("QSL_mail_track更新失败");
+        }
+        //返回成功
+        return Result.success("successfully");
+    }
+
 }

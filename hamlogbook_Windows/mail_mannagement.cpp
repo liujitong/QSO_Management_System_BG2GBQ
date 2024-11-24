@@ -112,7 +112,7 @@ void mail_mannagement::on_confirm_but_clicked()
     // 调用接口
     QNetworkAccessManager *manager = new QNetworkAccessManager(this);
     QNetworkRequest request;
-    request.setUrl(QUrl("http://localhost:8089/card/send_a_card"));
+    request.setUrl(QUrl("https://ham.mlxkj.xyz/api/card/send_a_card"));
     request.setHeader(QNetworkRequest::ContentTypeHeader, "application/x-www-form-urlencoded");
 
     QUrlQuery params;

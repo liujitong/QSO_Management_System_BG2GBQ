@@ -17,4 +17,6 @@ public interface ICardService extends IService<Card> {
     Result send_a_card(String id, String mailWay, String mailNo, String qslCardNo);
 
     Result receive_a_card(String id);
+
+    Result sign_a_card(String id);
 }

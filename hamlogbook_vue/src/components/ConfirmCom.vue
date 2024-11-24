@@ -22,8 +22,8 @@
        :cell-style="{ textAlign: 'center' }"
        :header-cell-style="{ 'text-align': 'center' }"
   >
-    <el-table-column v-if="this.loading===true" prop="callsign" label="呼号">****</el-table-column>
-    <el-table-column v-else prop="callsign" label="呼号"></el-table-column>
+    <el-table-column v-if="this.loading===true" prop="callsign" label="呼号" width="150">****</el-table-column>
+    <el-table-column v-else prop="callsign" label="呼号" width="120"></el-table-column>
     <el-table-column prop="freq" label="频率"  width="110">
       <template v-slot="scope">
       <template v-if="isNaN(scope.row.freq)">
@@ -48,7 +48,11 @@
     <el-table-column prop="antSelf" label="我的天馈"></el-table-column>
     <!-- 国内不适用UTC时间 -->
     <!-- <el-table-column prop="timeUtc" label="UTC时间"></el-table-column> -->
-    <el-table-column prop="time" label="北京时间（UTC+08:00）" width="180"></el-table-column>
+    <el-table-column prop="time" label="北京时间（UTC+08:00）" width="180">
+      <template v-slot="scope">
+        {{ new Date(scope.row.time).toLocaleString("zh-CN", { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }) }}
+      </template>
+    </el-table-column>
     <!-- 将信号报告合并成一个 -->
     <el-table-column label="信号报告（我/您）" width="100">
       <template v-slot="scope">
@@ -187,6 +191,8 @@
           </el-form-item>
         </el-form>
         <el-button type="success" round @click="submitAddr()">提交</el-button>
+        <!-- 提示语 -->
+        <template #footer>如您在本系统中填写过地址信息，将会自动展示，如需更改，可直接提交</template>
       </el-card>
     </div>
 
@@ -285,22 +291,19 @@ export default {
       this.getConfirmStatus()
     },
     getLog() {
-      return new Promise((resolve, reject) => {
+      return new Promise((resolve,) => {
         if(this.callsign_input === ""){
           this.$message.error('呼号不能为空')
-          reject()
           return
         }
         this.callsign_input = this.callsign_input.toUpperCase()
         this.$axios.get('/api/log/getById_and_Callsign?id='+this.$route.params.id+'&callsign='+this.callsign_input).then(res => {
           if(res.data.message === "呼号不匹配"){
             this.$message.error('呼号数据不匹配')
-            reject()
             return
           }
           if(!res.data.data){
             this.$message.error('未查询到通联日志')
-            reject()
             return
           }
           //如果有callsign有值
@@ -315,13 +318,24 @@ export default {
           resolve()
         }).catch(() => {
           this.$message.error('获取日志失败')
-          reject()
         })
       })
     },
     getConfirmStatus(){
       if(this.loading === false){
         this.$axios.get('/api/confirm/IsConfirm?id='+this.$route.params.id).then(res => {
+          if(this.log.qslStatus==='3'){
+              this.step = 4
+              return
+          }
+          if(this.log.qslStatus==='4'){
+              this.step = 4
+              return
+          }
+          if(this.log.qslStatus==='0'){
+              this.step = 4
+              return
+          }
           if(res.data.message === "isConfirm"){
             this.step = 1
           }
@@ -330,9 +344,6 @@ export default {
           }
           else if(res.data.message === "CardConfirm"){
             this.step = 2
-            if(this.log.qslStatus==='3'){
-              this.step = 4
-            }
             this.getAddr()
           }
         }).catch(() => {
@@ -592,7 +603,9 @@ export default {
           else{
             this.$message.error('提交失败')
           }
-        })
+        }).catch(() => {
+          this.$message.error('提交失败')
+        });
         }).catch(() => {
           this.$message({
             type: 'info',
@@ -638,13 +651,44 @@ export default {
       });
     },
     submitAddr(){
-
+      //弹出二次确认
+      this.$confirm('确定提交地址信息吗？', '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }).then(() => {
+        //将呼号赋值给addr里的callsign
+        this.addr.callsign = this.log.callsign
+        //提交地址信息
+        this.$axios.post('/api/addr/setAddr',this.addr).then(res => {
+          //如果提交成功，弹出提示
+          if(res.data.message=="successfully"){
+            this.$message({
+              message: '提交成功',
+              type: 'success'
+            });
+            //提交成功后，step+1
+            this.step = 2
+          }
+          //如果提交失败，弹出提示
+          else{
+            this.$message.error('提交失败')
+          }
+        })
+      }).catch(() => {
+        this.$message({
+          type: 'info',
+          message: '已取消提交'
+        });
+      });
     },
     getAddr(){
       this.getLog()
       //如果this.log.qslStatus为0
       if(this.log.qslStatus==='0'){
+        //不查询地址信息
         this.step = 4
+        return
       }
       //如果this.log.qslStatus为4
       else if(this.log.qslStatus==='4'){
@@ -675,7 +719,7 @@ export default {
           type: 'success'
         });
       })
-    }
+    },
   },
 }
 </script>

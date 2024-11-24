@@ -22,8 +22,8 @@
        :cell-style="{ textAlign: 'center' }"
        :header-cell-style="{ 'text-align': 'center' }"
   >
-    <el-table-column v-if="this.loading===true" prop="callsign" label="呼号">****</el-table-column>
-    <el-table-column v-else prop="callsign" label="呼号"></el-table-column>
+    <el-table-column v-if="this.loading===true" prop="callsign" label="呼号" width="200">****</el-table-column>
+    <el-table-column v-else prop="callsign" label="呼号" width="120"></el-table-column>
     <el-table-column prop="freq" label="频率"  width="110">
       <template v-slot="scope">
       <template v-if="isNaN(scope.row.freq)">
@@ -48,7 +48,11 @@
     <el-table-column prop="antSelf" label="我的天馈"></el-table-column>
     <!-- 国内不适用UTC时间 -->
     <!-- <el-table-column prop="timeUtc" label="UTC时间"></el-table-column> -->
-    <el-table-column prop="time" label="北京时间（UTC+08:00）" width="180"></el-table-column>
+    <el-table-column prop="time" label="北京时间（UTC+08:00）" width="180">
+      <template v-slot="scope">
+        {{ new Date(scope.row.time).toLocaleString("zh-CN", { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }) }}
+      </template>
+    </el-table-column>
     <!-- 将信号报告合并成一个 -->
     <el-table-column label="信号报告（我/您）" width="100">
       <template v-slot="scope">
@@ -64,6 +68,23 @@
     <el-table-column prop="deviceAntOther" label="您的设备和天馈" width="200"></el-table-column>
     <el-table-column prop="qthOtherJingwei" label="您的经纬度" width="150"></el-table-column>
     <el-table-column prop="qthOtherMeideng" label="您的网格" width="100"></el-table-column>
+    <!-- 卡片 -->
+    <el-table-column prop="qslno" label="QSL卡片编号" width="120">
+      <template v-slot="scope">
+        <el-button type="text" @click="handleQslnoClick(scope.row.qslno)">
+          {{ scope.row.qslno }}
+        </el-button>
+      </template>
+    </el-table-column>
+    <!-- 邮寄状态 -->
+    <el-table-column prop="qslMailStatus" label="邮寄状态" width="100">
+      <template v-slot="scope">
+      <el-button type="text" @click="handleQslRecieveStatusClick(scope.row.qslMailStatus)">
+        {{ scope.row.qslMailStatus }}
+      </el-button>
+      </template>
+    </el-table-column>
+    <el-table-column prop="note" label="备注" width="200"></el-table-column>
   </el-table>
   <!-- 分步进行 -->
   <div class="step"  v-if="this.loading===false">
@@ -139,6 +160,13 @@
           <el-button type="success" round @click="submitForm()">确认通联</el-button>
         </el-card>
       </div>
+      <!-- 签收按钮 -->
+      <div style="display: flex; justify-content: center;" v-if="this.loading===false && step===1 ">
+        <el-card shadow="hover" style="max-width: 500px; width: 100%;">
+          <el-button type="success" round @click="submitConfirm()">签收卡片</el-button>
+        </el-card>
+
+      </div>
 </template>
 
 <style scoped>
@@ -176,12 +204,9 @@ export default {
   components: {
     HeaderView
   },
-  computed: {  
-    formattedSubTitle() {  
-      return `【${this.log.qslMailStatus}】 ${this.log.qslMailTrack} `;  
-    },
+  computed: { 
     formattedSubTitle_succ(){
-      return `${this.log.qslMailTrack} ，您已签收，谢谢！`;
+      return `您已签收，谢谢！`;
     }
   },
   data() {
@@ -227,19 +252,18 @@ export default {
       return new Promise((resolve, reject) => {
         if(this.callsign_input === ""){
           this.$message.error('呼号不能为空')
-          reject()
+
           return
         }
         this.callsign_input = this.callsign_input.toUpperCase()
         this.$axios.get('/api/log/getById_and_Callsign?id='+this.$route.params.id+'&callsign='+this.callsign_input).then(res => {
           if(res.data.message === "呼号不匹配"){
             this.$message.error('呼号数据不匹配')
-            reject()
+            reject(new Error('Error'))
             return
           }
           if(!res.data.data){
             this.$message.error('未查询到通联日志')
-            reject()
             return
           }
           //如果有callsign有值
@@ -254,13 +278,17 @@ export default {
           resolve()
         }).catch(() => {
           this.$message.error('获取日志失败')
-          reject()
         })
       })
     },
     getConfirmStatus(){
       if(this.loading === false){
         this.$axios.get('/api/confirm/IsConfirm?id='+this.$route.params.id).then(res => {
+          //如果log.qslStatus为3，说明不需要QSL卡片
+          if(this.log.qslStatus === "3"){
+            this.step = 3
+            return;
+          }
           if(res.data.message === "isConfirm"){
             this.step = 1
           }
@@ -270,10 +298,7 @@ export default {
           else if(res.data.message === "CardConfirm"){
             this.step = 1
           }
-          //如果log.qslStatus为3，说明不需要QSL卡片
-          if(this.log.qslStatus === "3"){
-            this.step = 4
-          }
+
         }).catch(() => {
           this.$message.error('获取确认状态失败')
         })
@@ -364,7 +389,18 @@ export default {
         );
         }
       })
-    },  
+    },
+    handleQslRecieveStatusClick(status) {
+      this.$alert(
+        '邮寄方式：' + status + '<br/>' + '邮寄追踪：' + this.log.qslMailTrack,
+        '邮寄状态',
+        {
+          confirmButtonText: '确定',
+          dangerouslyUseHTMLString: true,
+          
+        }
+      );
+    },
     openMap(){
       //弹出消息，暂不支持
       this.$message({
@@ -460,42 +496,68 @@ export default {
       }
     },
     submitForm() {
-      //提交表单
-      //弹出对话框
-      this.$confirm('确定您已签收此卡片了吗', '提示', {
+        //确认通联信息
+        //弹出二次确认
+        this.$confirm('确定提交通联确认吗？', '提示', {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
         type: 'warning'
-      }).then(
-        () => {
-          //如果确定，使用axios请求数据
-          //将QSL状态改为3
-            //并且写入最后一次追踪记录
-          this.log.qslStatus = '3'
-          this.log.qslMailTrack += '\n' + new Date().toLocaleString() + ': 已签收'
-          this.$axios.post('/api/log/update', this.log).then(res => {
-            //弹出提示
+      }).then(() => {
+        //提交通联确认
+        //提交表单
+        this.$axios.post('/api/confirm/log',this.log).then(res => {
+          //如果提交成功，弹出提示
+          if(res.data.message=="successfully"){
             this.$message({
-              type: 'success',
-              message: '提交成功!'
+              message: '提交成功',
+              type: 'success'
             });
-            //如果成功，刷新页面
-            if(res.data.code === "200"){
-              this.$router.go(0)
-            }
-            
-          })
-        }
-      ).catch(() => {
-        //弹出提示
-        this.$message({
-          type: 'info',
-          message: '已取消提交'
+            //确定通联后，step+1
+            this.getConfirmStatus()
+          }
+          //如果提交失败，弹出提示
+          else{
+            this.$message.error('提交失败')
+          }
+        }).catch(() => {
+          this.$message.error('提交失败')
         });
-      });
-      console.log(this.log)
+        }).catch(() => {
+          this.$message({
+            type: 'info',
+            message: '已取消提交'
+          });
+        });
     },
+    submitConfirm(){
+    //签收卡片
+    //弹出二次确认
+    this.$confirm('确定签收卡片吗？', '提示', {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning'
+    }).then(() => {
+      //请求/api/card/sign_a_card
+      this.$axios.post('/api/card/sign_a_card?id='+this.$route.params.id).then(res => {
+        //如果签收成功，弹出提示
+        if(res.data.message=="successfully"){
+          this.$message({
+            message: '签收成功',
+            type: 'success'
+          });
+          //签收成功后，step+1
+          this.handleSubmit()
+        }
+        //如果签收失败，弹出提示
+        else{
+          this.$message.error('签收失败')
+        }}).catch(() => {
+          this.$message.error('签收失败')
+        });
+      })
+  }
   },
+
 
 }
 

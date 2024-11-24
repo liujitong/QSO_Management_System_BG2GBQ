@@ -31,4 +31,20 @@ public class AddrServiceImpl extends ServiceImpl<AddrMapper, Addr> implements IA
         return Result.success(addr);
 
     }
+
+    @Override
+    public Result setAddr(Addr addr) {
+        //查询是否有Addr的呼号字段是否有值，没有返回fail
+        if(addr.getCallsign() == null || addr.getCallsign().equals("")){
+            return Result.fail("呼号不能为空");
+        }
+        //根据呼号查询是否有地址，如果有则修改，没有则新建
+        Addr addr1 = addrMapper.selectById(addr.getCallsign());
+        if(addr1 == null){
+            addrMapper.insert(addr);
+        }else{
+            addrMapper.updateById(addr);
+        }
+        return Result.success("successfully");
+    }
 }

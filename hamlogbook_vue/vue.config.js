@@ -13,7 +13,7 @@ module.exports = {
     //比如 /api/login就是yourip:8089/login
     proxy: {
       '/api': {
-        target: 'http://localhost:8089',
+        target: 'https://ham.mlxkj.xyz/api',
         changeOrigin: true,
         pathRewrite: {
           '^/api': ''
