@@ -10,7 +10,7 @@
           <el-input v-model="callsign_input" placeholder="请输入呼号" ></el-input>
         </el-form-item>
       </el-form>
-      <el-button type="primary" @keyup.enter="getLog" @click="getLog" >确定</el-button>
+      <el-button type="primary" @keyup.enter="handleSubmit" @click="handleSubmit" >确定</el-button>
       <template #footer>请填写完整呼号，如果您在换卡时留存如/2的后缀，请一并加上</template>
     </el-card>
   </div>
@@ -61,28 +61,17 @@
         {{ scope.row.watSelf }}/{{ scope.row.watOthe }}
       </template>
     </el-table-column>
-    <el-table-column prop="deviceAntOther" label="您的设备和天馈"></el-table-column>
-    <el-table-column prop="qthOtherJingwei" label="您的经纬度"></el-table-column>
-    <el-table-column prop="qthOtherMeideng" label="您的网格"></el-table-column>
-    <el-table-column prop="qslMailStatus" label="卡片邮寄方式">
-      <template v-slot="scope">
-        <span v-if="scope.row.qslMailStatus === '中国邮政平信' || scope.row.qslMailStatus === '卡片局'">
-          {{ scope.row.qslMailStatus }}
-        </span>
-        <el-button v-else type="text" @click="handleQslMailStatus(scope.row.qslMailStatus)">
-          {{ scope.row.qslMailStatus }}
-        </el-button>
-      </template>
-    </el-table-column>
-    <el-table-column prop="qslno" label="QSL卡片">
-      <template v-slot="scope">
-      <el-button type="text" @click="handleQslnoClick(scope.row.qslno)">
-        {{ scope.row.qslno }}
-      </el-button>
-      </template>
-    </el-table-column>
+    <el-table-column prop="deviceAntOther" label="您的设备和天馈" width="200"></el-table-column>
+    <el-table-column prop="qthOtherJingwei" label="您的经纬度" width="150"></el-table-column>
+    <el-table-column prop="qthOtherMeideng" label="您的网格" width="100"></el-table-column>
   </el-table>
-
+  <!-- 分步进行 -->
+  <div class="step"  v-if="this.loading===false">
+    <el-steps style="max-width: 100%; width:90%;" :active="step" finish-status="success" align-center>
+      <el-step title="确认通联" description="Confirm our QSO" />
+      <el-step title="签收卡片" description="Sign the card" />
+    </el-steps>
+  </div>
   <div v-if="this.loading===false">
     <el-result
         icon="success"
@@ -99,13 +88,6 @@
       >
       </el-result>
       <el-result
-        icon="error"
-        title="您的QSL卡片还未发出"
-        v-if = "this.log.qslStatus==='1'"
-        sub-title="请耐心等待（如您确认收到此卡片，烦请联系管理员）"
-      >
-      </el-result>
-      <el-result
         icon="info"
         title="您无需QSL卡片"
         v-if = "this.log.qslStatus==='0'"
@@ -113,10 +95,9 @@
       >
     </el-result>
   </div>
-      <!-- 如果卡片未发出，设置表格的同时，添加我不需要卡片这个选项 -->
-
-      <div style="display: flex; justify-content: center;" v-if="this.loading===false">
-        <el-card shadow="hover" style="max-width: 600px; width: 100%;" v-if="this.log.qslStatus==='2'">
+    <!-- 这是通联确认表单 -->
+    <div style="display: flex; justify-content: center;" v-if="this.loading===false && step===0">
+        <el-card shadow="hover" style="max-width: 600px; width: 100%;" >
           <el-form :model="form" label-width="auto">
         <el-form-item label="您使用的设备和天馈情况">
           <el-input v-model="log.deviceAntOther" placeholder="请输入设备名称"></el-input>
@@ -155,7 +136,7 @@
           <el-input v-model="log.note" placeholder="请输入备注"></el-input>
         </el-form-item>
           </el-form>
-          <el-button type="success" round v-if="this.log.qslStatus==='2'||this.log.qslStatus==='1'" @click="submitForm()">我已确定收到，签收</el-button>
+          <el-button type="success" round @click="submitForm()">确认通联</el-button>
         </el-card>
       </div>
 </template>
@@ -175,6 +156,14 @@
   .demo-border .line .dashed {
     border-top: 2px dashed var(--el-border-color);
   }
+  .step {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  margin-top: 30px;
+  margin-bottom: 30px;
+}
 </style>
 
 <script>
@@ -189,7 +178,7 @@ export default {
   },
   computed: {  
     formattedSubTitle() {  
-      return `【${this.log.qslMailStatus}】 ${this.log.qslMailTrack} ，如您已收到，烦请填写表单签收,如您认为侵犯了您的隐私，可不填写任何内容提交，谢谢啦！`;  
+      return `【${this.log.qslMailStatus}】 ${this.log.qslMailTrack} `;  
     },
     formattedSubTitle_succ(){
       return `${this.log.qslMailTrack} ，您已签收，谢谢！`;
@@ -199,6 +188,7 @@ export default {
     return {
       callsign_input:"",
       loading: true,
+      step: -1,
       log:{
       callsign: "",
       freq: "",
@@ -229,39 +219,65 @@ export default {
   mounted() {
     },
   methods: {
-    handleSubmit() {
-      this.getLog();
+    handleSubmit: async function() {
+      await this.getLog()
+      this.getConfirmStatus()
     },
-    getLog(){
-      //callsign_input为空，弹出提示
-      if(this.callsign_input === ""){
-        this.$message.error('呼号不能为空')
-        return
-      }
-      //将呼号小写转成大写
-      this.callsign_input = this.callsign_input.toUpperCase()
-      //axios请求数据
-      this.$axios.get('/api/log/getById_and_Callsign?id='+this.$route.params.id+'&callsign='+this.callsign_input).then(res => {
-        //如果呼号不匹配
-        if(res.data.message=="呼号不匹配"){
+    getLog() {
+      return new Promise((resolve, reject) => {
+        if(this.callsign_input === ""){
+          this.$message.error('呼号不能为空')
+          reject()
+          return
+        }
+        this.callsign_input = this.callsign_input.toUpperCase()
+        this.$axios.get('/api/log/getById_and_Callsign?id='+this.$route.params.id+'&callsign='+this.callsign_input).then(res => {
+          if(res.data.message === "呼号不匹配"){
             this.$message.error('呼号数据不匹配')
-          return
-        }
-        //如果未查询到数据，弹出提示
-        if(!res.data.data){
-          this.$message.error('未查询到通联日志')
-          return
-        }
-        //弹出提示
-        this.$message({
-          message: '查询成功',
-          type: 'success'
-        });
-        //如果查询到数据，将数据赋值给log
-        this.log = res.data.data
-        //将loading设置为false
-        this.loading = false
+            reject()
+            return
+          }
+          if(!res.data.data){
+            this.$message.error('未查询到通联日志')
+            reject()
+            return
+          }
+          //如果有callsign有值
+          if(this.log.callsign !== ""){
+            this.$message({
+            message: '查询成功',
+            type: 'success'
+          });
+          }
+          this.log = res.data.data
+          this.loading = false
+          resolve()
+        }).catch(() => {
+          this.$message.error('获取日志失败')
+          reject()
+        })
       })
+    },
+    getConfirmStatus(){
+      if(this.loading === false){
+        this.$axios.get('/api/confirm/IsConfirm?id='+this.$route.params.id).then(res => {
+          if(res.data.message === "isConfirm"){
+            this.step = 1
+          }
+          else if(res.data.message === "NotConfirm"){ 
+            this.step = 0
+          }
+          else if(res.data.message === "CardConfirm"){
+            this.step = 1
+          }
+          //如果log.qslStatus为3，说明不需要QSL卡片
+          if(this.log.qslStatus === "3"){
+            this.step = 4
+          }
+        }).catch(() => {
+          this.$message.error('获取确认状态失败')
+        })
+      }
     },
     handleDeviceClick(id) {
       //axios请求数据
@@ -348,61 +364,8 @@ export default {
         );
         }
       })
-    },
-    handleQslMailStatus(status) {
-        //调用express_api：/express_api
-        //Header:X-APISpace-Token=truto4n01l117j28g70bk70na76qlina
-        //Content-Type=application/json
-        //请求方式：POST
-        //参数cpCode：EMS
-        //参数cpNo：status以空格分割的第二个
-        //请求
-
-        //axios请求数据
-        this.$axios.post('https://eolink.o.apispace.com/wlgj1/paidtobuy_api/trace_search',{
-          cpCode: 'EMS',
-          mailNo: status.split(' ')[1]
-        },{
-          headers: {
-          'X-APISpace-Token': 'truto4n01l117j28g70bk70na76qlina',
-          'Content-Type': 'application/json'
-        }
-      }).then(res => {
-        console.log(res.data)
-          //如果未查询到数据，弹出提示
-          if(!res.data){
-            this.$message.error('未查询到快递信息')
-            return
-          }
-          //弹出对话框
-          let logisticsDetails = res.data.logisticsTrace.logisticsTraceDetailList.map(detail => 
-            `<p>【 ${detail.areaName} 】 ${detail.desc}</p>`
-          ).join('');
-          this.$alert(
-            '快递公司: ' + res.data.logisticsTrace.logisticsCompanyName + '<br>' +
-            '快递单号: ' + res.data.logisticsTrace.mailNo + '<br>' +
-            '快递状态: ' + res.data.logisticsTrace.theLastMessage + '<br>' +
-            '快递详情: ' + res.data.logisticsTrace.logisticsStatusDesc+ '<br>' +
-            '快递时间: ' + res.data.logisticsTrace.theLastTime + '<br>' +
-            '快递追踪：' + logisticsDetails,
-            '快递信息',
-            {
-              confirmButtonText: '确定',
-              dangerouslyUseHTMLString: true
-            }
-          ).catch(() => {
-            this.$message({
-              type: 'info',
-              message: '关闭查看窗口'
-            });
-          }
-          );
-        })
-    },
-
-    
+    },  
     openMap(){
-
       //弹出消息，暂不支持
       this.$message({
         message: '暂不支持',

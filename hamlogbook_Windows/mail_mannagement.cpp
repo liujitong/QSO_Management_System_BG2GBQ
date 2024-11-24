@@ -133,6 +133,17 @@ void mail_mannagement::on_confirm_but_clicked()
     if (obj2.value("message").toString() == "successfully")
     {
         QMessageBox::information(this, "成功", "邮寄成功");
+        //查询该呼号下所有未发送的QSL卡片
+        QSqlQuery query;
+        query.exec("select id,Callsign,time,freq from log where Callsign='" + ui->callsign_show->text() + "' and QSL_status=1");
+        while(query.next())
+        {
+            //询问是否将其他卡片也标记为先前已邮寄
+            if (QMessageBox::question(this, "确认", "呼号"+query.value(1).toString()+"在"+query.value(2).toString()+" "+query.value(3).toString()+" "+"的QSL卡片还寄出，是否标记为先前已发送") == QMessageBox::Yes)
+            {
+                query.exec("update log set QSL_status='4' where id=" + query.value(0).toString());
+            }
+        }
     }
     else
     {

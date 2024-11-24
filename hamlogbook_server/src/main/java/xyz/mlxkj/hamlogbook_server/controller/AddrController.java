@@ -1,7 +1,11 @@
 package xyz.mlxkj.hamlogbook_server.controller;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import xyz.mlxkj.hamlogbook_server.common.Result;
+import xyz.mlxkj.hamlogbook_server.service.IAddrService;
 
 /**
  * <p>
@@ -14,5 +18,11 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/addr")
 public class AddrController {
+    @Autowired
+    private IAddrService addrService;
+    @RequestMapping("/getAddr")
+    Result getAddr(@RequestParam("callsign") String callsign){
+        return addrService.getAddr(callsign);
+    }
 
 }

@@ -134,7 +134,61 @@
     </el-card>
    </div>
 
-   <!--这里是地址表单-->
+   <!-- 发送情况卡片 -->
+    <div style="display: flex; justify-content: center;" v-if="this.step===2">
+      <el-card shadow="hover" style="max-width: 600px; width: 100%;">
+        <!-- 根据QSL_status展示一个result -->
+        <el-result
+          icon="warning"
+          title="还未发出"
+          v-if = "this.log.qslStatus==='1'"
+          sub-title="谢谢您的通联">
+        </el-result>
+        <el-result
+          icon="success"
+          title="已经发出"
+          v-if = "this.log.qslStatus==='2'"
+          sub-title="Has been mailed"
+        >
+        </el-result>
+          <el-form :model="log" label-width="auto">
+          <el-form-item label="QSL卡片编号"  v-if = "this.log.qslStatus==='2'">
+          <el-button type="text" @click="handleQslnoClick(log.qslno)">{{ log.qslno }}</el-button>
+          </el-form-item>
+          <el-form-item label="QSL卡片寄出方式"  v-if = "this.log.qslStatus==='2'">
+            <span>{{ log.qslMailStatus }}</span>
+          </el-form-item>
+          <el-form-item label="邮寄状态查询"  v-if = "this.log.qslStatus==='2'">
+            <el-button type="primary" @click="handleQslMailStatus(log.qslMailStatus)">查看</el-button>
+          </el-form-item>
+          <el-form-item label="邮寄状态（日志系统自动生成）" v-if = "this.log.qslStatus==='2'">
+            <span>{{ log.qslMailTrack }}</span>
+          </el-form-item>         
+        </el-form>
+      </el-card>
+    </div>
+   <!--这里是地址表单收集地址，电话，姓名，邮政编码-->
+    <div style="display: flex; justify-content: center;" v-if="this.step===2&&this.log.qslStatus!=='2'">
+      <el-card shadow="hover" style="max-width: 600px; width: 100%;" >
+        <!-- 提示语 -->
+        <span style="margin-bottom: 10px; ">请填写您的地址信息</span>
+        <el-form :model="addr" label-width="auto" style="margin-top: 10px">
+          <el-form-item label="您的姓名">
+            <el-input v-model="addr.name" placeholder="请输入姓名"></el-input>
+          </el-form-item>
+          <el-form-item label="您的电话">
+            <el-input v-model="addr.telephone" placeholder="请输入电话"></el-input>
+          </el-form-item>
+          <el-form-item label="您的地址">
+            <el-input v-model="addr.address" placeholder="请输入地址"></el-input>
+          </el-form-item>
+          <el-form-item label="您的邮政编码">
+            <el-input v-model="addr.zipCode" placeholder="请输入邮政编码"></el-input>
+          </el-form-item>
+        </el-form>
+        <el-button type="success" round @click="submitAddr()">提交</el-button>
+      </el-card>
+    </div>
 
    <!-- 这是不需要卡片的确认状态 -->
    <el-result
@@ -151,6 +205,14 @@
         v-if = "this.log.qslStatus==='4'&&this.step===4"
         sub-title="Has been sended"
       > 
+    </el-result>
+    <!-- 已经签收 -->
+    <el-result
+        icon="success"
+        title="已经签收"
+        v-if = "this.log.qslStatus==='3'&&this.step===4"
+        sub-title="Has been signed"
+      >
     </el-result>
    
 </template>
@@ -208,6 +270,13 @@ export default {
       note: "",
       qslno: ""
       },
+      addr:{
+        name: "",
+        telephone: "",
+        address: "",
+        zipCode: "",
+        callsign: ""
+      }
     }
   },
   methods: {
@@ -261,6 +330,9 @@ export default {
           }
           else if(res.data.message === "CardConfirm"){
             this.step = 2
+            if(this.log.qslStatus==='3'){
+              this.step = 4
+            }
             this.getAddr()
           }
         }).catch(() => {
@@ -355,6 +427,14 @@ export default {
       })
     },
     handleQslMailStatus(status){
+        //如果为中国邮政平信或者卡片局，弹出提示
+        if(status === '中国邮政平信' || status === '卡片局'){
+          this.$message({
+            message: '平信/卡片局暂不支持查询',
+            type: 'warning'
+          });
+          return
+        }
         //axios请求数据
         this.$axios.post('https://eolink.o.apispace.com/wlgj1/paidtobuy_api/trace_search',{
           cpCode: 'EMS',
@@ -557,6 +637,9 @@ export default {
         });
       });
     },
+    submitAddr(){
+
+    },
     getAddr(){
       this.getLog()
       //如果this.log.qslStatus为0
@@ -567,6 +650,31 @@ export default {
       else if(this.log.qslStatus==='4'){
         this.step = 4
       }
+      //如果this.log.qslStatus为3
+      else if(this.log.qslStatus==='3'){
+        this.step = 4
+      }
+      //如果this.log.qslStatus为2
+      else if(this.log.qslStatus==='2'){
+        this.step = 2
+        //不查询地址信息
+        return
+      }
+      //获取地址信息
+      this.$axios.get('/api/addr/getAddr?callsign='+this.log.callsign).then(res => {
+        //如果未查询到数据，弹出提示
+        if(!res.data.data){
+          this.$message.error('未查询到地址信息')
+          return
+        }
+        //如果查询到数据，弹出对话框
+        this.addr = res.data.data
+        //弹出提示
+        this.$message({
+          message: '获取地址成功',
+          type: 'success'
+        });
+      })
     }
   },
 }

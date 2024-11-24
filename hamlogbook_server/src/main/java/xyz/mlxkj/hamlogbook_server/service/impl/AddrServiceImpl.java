@@ -1,5 +1,7 @@
 package xyz.mlxkj.hamlogbook_server.service.impl;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import xyz.mlxkj.hamlogbook_server.common.Result;
 import xyz.mlxkj.hamlogbook_server.model.Addr;
 import xyz.mlxkj.hamlogbook_server.dao.AddrMapper;
 import xyz.mlxkj.hamlogbook_server.service.IAddrService;
@@ -17,4 +19,16 @@ import org.springframework.stereotype.Service;
 @Service
 public class AddrServiceImpl extends ServiceImpl<AddrMapper, Addr> implements IAddrService {
 
+    @Autowired
+    private AddrMapper addrMapper;
+    @Override
+    public Result getAddr(String callsign) {
+        //根据callsign查询addr
+        Addr addr = addrMapper.selectById(callsign);
+        if(addr == null){
+            return Result.fail("无此地址");
+        }
+        return Result.success(addr);
+
+    }
 }
