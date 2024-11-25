@@ -92,7 +92,7 @@
         :size="size"
         :disabled="disabled"
         :background="background"
-        layout="total, sizes, prev, pager, next, jumper"
+        :layout="computedLayout"
         :total="Number(total)"
         @size-change="handleSizeChange"
         @current-change="handleCurrentChange"
@@ -115,7 +115,8 @@
     margin: 20px;
     display: flex;
     justify-content: center;
-  }
+    width:100%;
+    }
 }
 /* 对于大于1050px的设备 */
 @media screen and (min-width: 1050px) {
@@ -131,7 +132,6 @@
 }
 .pagination {
   margin: 20px;
-
   justify-content: center;
   display: flex;
 }
@@ -160,6 +160,22 @@ export default {
   created() {
     this.getLog(5,1)
   },
+  computed: {
+    computedLayout() {
+      const isSmallScreen = window.innerWidth < 1050;
+      return isSmallScreen
+        ? 'prev, pager, next' // 不包含 'sizes'
+        : 'total, sizes, prev, pager, next, jumper'; // 包含 'sizes'
+    }
+  },
+  mounted() {
+    // 添加事件监听器，以便在窗口大小变化时更新 layout
+    window.addEventListener('resize', this.updateLayout);
+  },
+  beforeUnmount() {
+    // 移除事件监听器
+    window.removeEventListener('resize', this.updateLayout);
+  },
   methods: {
     getLog(size, page) {
       this.$axios.get('/api/log/getList',{
@@ -181,6 +197,7 @@ export default {
     handleCurrentChange(val) {
       this.getLog(this.pageSize, val)
     },
+    
     handleDeviceClick(id) {
       //axios请求数据
       this.$axios.get('/api/device/getById?id='+id).then(res => {
@@ -266,6 +283,12 @@ export default {
         );
         }
       })
+    },
+    updateLayout() {
+      // 由于 computed 属性会自动更新，这里实际上不需要手动做任何事情。
+      // 但如果你想在 layout 变化时执行其他逻辑，可以在这里添加代码。
+      // 例如，你可以打印一条消息来调试。
+      console.log('Window resized, layout may have changed.');
     },
   }
 }
