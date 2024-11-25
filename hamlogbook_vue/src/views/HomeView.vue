@@ -103,7 +103,23 @@
 </el-watermark>
 </template>
 <style scoped>
-.show {
+
+/* 对于小于1050px设备 */
+@media screen and (max-width: 1050px) {
+  .el-table {
+    width: 100%;
+    display: flex;
+    overflow: auto;
+  }
+  .pagination {
+    margin: 20px;
+    display: flex;
+    justify-content: center;
+  }
+}
+/* 对于大于1050px的设备 */
+@media screen and (min-width: 1050px) {
+  .show {
   margin: 20px;
   align-self: center;
 }
@@ -118,6 +134,7 @@
 
   justify-content: center;
   display: flex;
+}
 }
 </style>
 
