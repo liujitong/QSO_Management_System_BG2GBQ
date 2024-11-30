@@ -18,9 +18,13 @@ public:
 private slots:
     void on_tableWidget_cellPressed(int row, int column);
 
-    void on_serach_card_condition_clicked();
-
     void on_refresh_clicked();
+
+    void on_No_need_Card_clicked();
+
+    void on_serach_card_condition_send_clicked();
+
+    void on_serach_card_condition_rec_clicked();
 
 private:
     Ui::card_management *ui;
