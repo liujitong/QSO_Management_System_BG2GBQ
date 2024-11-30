@@ -106,7 +106,7 @@ void card_management::on_No_need_Card_clicked()
     if(query.exec("update log set QSL_status='0' where callsign='"+callsign+"'")) QMessageBox::information(this, "提示", "已将"+callsign+"的QSL发送状态设置为不需要发送");
     else QMessageBox::information(this, "提示", "设置失败");
     //将card表中的send字段设置为2
-    if(query.exec("update card set send='2' where id='"+id+"'")) QMessageBox::information(this, "提示", "已将"+callsign+"的QSL发送状态设置为不需要发送");
+    if(query.exec("update card set send='2' where callsign='"+callsign+"'")) QMessageBox::information(this, "提示", "已将"+callsign+"的QSL发送状态设置为不需要发送");
     else QMessageBox::information(this, "提示", "设置失败");
 
     init_table();
