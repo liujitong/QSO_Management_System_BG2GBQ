@@ -1,7 +1,0 @@
-<!--index.wxml-->
-<scroll-view class="scrollarea" scroll-y type="list">
-  <view class="container">
-      <!-- 添加底部导航栏 -->
-
-  </view>
-</scroll-view>
