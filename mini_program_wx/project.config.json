@@ -1,5 +1,4 @@
 {
-  "appid": "wxcde34fd5a2aefb82",
   "compileType": "miniprogram",
   "libVersion": "trial",
   "packOptions": {
@@ -13,13 +12,7 @@
     "minified": true,
     "enhance": true,
     "showShadowRootInWxmlPanel": true,
-    "packNpmManually": true,
-    "packNpmRelationList": [
-      {
-        "packageJsonPath": "./package.json",
-        "miniprogramNpmDistDir": "./"
-      }
-    ],
+    "packNpmRelationList": [],
     "babelSetting": {
       "ignore": [],
       "disablePlugins": [],
@@ -30,5 +23,6 @@
   "editorSetting": {
     "tabIndent": "auto",
     "tabSize": 2
-  }
+  },
+  "appid": "wxcde34fd5a2aefb82"
 }

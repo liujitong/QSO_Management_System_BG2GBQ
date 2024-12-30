@@ -161,39 +161,44 @@ public class LogServiceImpl extends ServiceImpl<LogMapper, Log> implements ILogS
 
     @Override
     public Result getList(Integer page, Integer size, String callsign, String start, String end) {
-        //分页查询
-        Page pageList = new Page(page, size);
-        //判断是否有呼号
-        if (callsign == null || callsign.equals("")) {
-            //判断是否有时间
-            if (start == null || end == null || start.equals("") || end.equals("")) {
-                //查询所有,并按照时间最近至最远排序
-                IPage<Log> logsData = logMapper.selectPage(pageList, new QueryWrapper<Log>().orderByDesc("time"));
-                //判断是否查询到
-                if (logsData == null || logsData.getRecords().isEmpty()) {
-                    return Result.fail("未查询到数据");
-                }
-                //只返回呼号/时间/频率/模式/QSL状态/国家/自身天线系统/自身设备id/设备功率
-                for (Log log : logsData.getRecords()) {
-                    log.setId(-1);
-                    log.setRstOthe(null);
-                    log.setRstSelf(null);
-                    log.setDeviceAntOther(null);
-                    log.setQthOtherMeideng(null);
-                    log.setNote(null);
-                    log.setQslMailStatus(null);
-                    log.setQslMailTrack(null);
-                    log.setRegion(Callsign_to_region.Callsign_to_region_function(log.getCallsign()));
-                }
+        // 分页查询
+        Page<Log> pageList = new Page<>(page, size);
+        QueryWrapper<Log> queryWrapper = new QueryWrapper<>();
 
-
-                return Result.success(pageList);
-            } else {
-                //根据时间查询
-                pageList = logMapper.selectPage(pageList, null);
-                return Result.success(pageList);
-            }
+        // 判断是否有呼号
+        if (callsign != null && !callsign.equals("")) {
+            queryWrapper.eq("callsign", callsign);
         }
-        return Result.fail("未查询到数据");
+
+        // 判断是否有时间
+        if (start != null && !start.equals("") && end != null && !end.equals("")) {
+            queryWrapper.between("time", start, end);
+        }
+
+        // 按时间最近至最远排序
+        queryWrapper.orderByDesc("time");
+
+        // 查询
+        IPage<Log> logsData = logMapper.selectPage(pageList, queryWrapper);
+
+        // 判断是否查询到
+        if (logsData == null || logsData.getRecords().isEmpty()) {
+            return Result.fail("未查询到数据");
+        }
+
+        // 只返回呼号/时间/频率/模式/QSL状态/国家/自身天线系统/自身设备id/设备功率
+        for (Log log : logsData.getRecords()) {
+            log.setId(-1);
+            log.setRstOthe(null);
+            log.setRstSelf(null);
+            log.setDeviceAntOther(null);
+            log.setQthOtherMeideng(null);
+            log.setNote(null);
+            log.setQslMailStatus(null);
+            log.setQslMailTrack(null);
+            log.setRegion(Callsign_to_region.Callsign_to_region_function(log.getCallsign()));
+        }
+
+        return Result.success(pageList);
     }
 }

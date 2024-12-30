@@ -1,0 +1,28 @@
+<!-- pages/log_show/log_show.wxml -->
+<!-- 对每一个logs里的元素设置一个卡片展示出来 -->
+<scroll-view class="scrollarea" scroll-y type="list">
+  <block wx:for="{{logs}}" wx:key="index">
+    <view class="container">
+      <view class="card">
+        <view class="card-header">
+          <view class="card-title">{{item.callsign}}</view>
+          <view class="card-subtitle">{{item.time}}</view>
+        </view>
+        <view class="card-content">
+          <view class="card-text">频率：{{item.freq}}</view>
+          <view class="card-text">模式：{{item.mode}}</view>
+          <view class="card-text">设备：{{item.deviceSelfId}}</view>
+          <view class="card-text">天线：{{item.antSelf}}</view>
+          <!-- https://flagsapi.com/CN/flat/16.png 换成地区旗帜 -->
+          <view class="card-text">
+            地区：
+            <image src="https://flagsapi.com/{{item.region}}/flat/64.png" alt="{{item.region}} flag" style="width: 2.88em; height:1.92em" />
+          </view>
+          <view class="card-text">QSL状态：{{item.qslStatus}}</view>
+          <view class="card-text">QSL接收状态：{{item.qslRecieveStatus}}</view>
+          <view class="card-text">功率：{{item.watSelf}}</view>
+        </view>
+      </view>
+    </view>
+  </block>
+</scroll-view>
