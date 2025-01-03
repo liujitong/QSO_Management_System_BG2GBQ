@@ -8,7 +8,7 @@ public class CodeGenerator {
      * mybatisPlus工具
      */
     public static void main(String[] args) {
-        FastAutoGenerator.create("jdbc:mysql://:3306/logbook?useUnicode=true&useSSL=false&characterEncoding=utf8&serverTimezone=Asia/Shanghai", "logbook", "rrwR5JPjDsryk8BC")
+        FastAutoGenerator.create("jdbc:mysql://111.229.170.185:3306/logbook?useUnicode=true&useSSL=false&characterEncoding=utf8&serverTimezone=Asia/Shanghai", "logbook", "rrwR5JPjDsryk8BC")
                 .globalConfig(builder -> {
                     builder.author("刘纪彤") // 设置作者
                             .outputDir("src\\main\\java"); // 输出目录
