@@ -1,5 +1,6 @@
 package xyz.mlxkj.hamlogbook_server.service;
 
+import xyz.mlxkj.hamlogbook_server.common.Result;
 import xyz.mlxkj.hamlogbook_server.model.User;
 import com.baomidou.mybatisplus.extension.service.IService;
 
@@ -13,4 +14,11 @@ import com.baomidou.mybatisplus.extension.service.IService;
  */
 public interface IUserService extends IService<User> {
 
+    Result getEmailCode(String email);
+
+    Result register(String username,String email, String password, String code, String nickname);
+
+    Result getPublicKey();
+
+    Result login(String username, String password);
 }

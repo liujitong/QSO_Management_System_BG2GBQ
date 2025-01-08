@@ -1,5 +1,6 @@
 package xyz.mlxkj.hamlogbook_server.dao;
 
+import org.apache.ibatis.annotations.Select;
 import xyz.mlxkj.hamlogbook_server.model.Device;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 
@@ -13,4 +14,7 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
  */
 public interface DeviceMapper extends BaseMapper<Device> {
 
+    //获取最大的dno
+    @Select("select max(dno) from device")
+    String getMaxId();
 }

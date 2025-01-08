@@ -1,5 +1,10 @@
 package xyz.mlxkj.hamlogbook_server.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import org.springframework.beans.factory.annotation.Autowired;
+import xyz.mlxkj.hamlogbook_server.common.Result;
 import xyz.mlxkj.hamlogbook_server.model.Freq;
 import xyz.mlxkj.hamlogbook_server.dao.FreqMapper;
 import xyz.mlxkj.hamlogbook_server.service.IFreqService;
@@ -8,7 +13,7 @@ import org.springframework.stereotype.Service;
 
 /**
  * <p>
- *  服务实现类
+ * 服务实现类
  * </p>
  *
  * @author 刘纪彤
@@ -17,4 +22,26 @@ import org.springframework.stereotype.Service;
 @Service
 public class FreqServiceImpl extends ServiceImpl<FreqMapper, Freq> implements IFreqService {
 
+    @Autowired
+    private FreqMapper freqMapper;
+
+    @Override
+    public Result getList(Integer currentPage, Integer pageSize, String name) {
+        Page<Freq> page = new Page<>(currentPage, pageSize);
+        //查询条件
+        QueryWrapper<Freq> queryWrapper = new QueryWrapper<>();
+        // 判断是否有名称
+        if (name != null && !name.equals("")) {
+            queryWrapper.like("name", name);
+        }
+        //按名称排序
+        queryWrapper.orderByAsc("name");
+        //查询
+        IPage<Freq> freqData = freqMapper.selectPage(page, queryWrapper);
+        //判断是否查询到
+        if (page == null || page.getRecords().isEmpty()) {
+            return Result.fail("NoData");
+        }
+        return Result.success(freqData);
+    }
 }

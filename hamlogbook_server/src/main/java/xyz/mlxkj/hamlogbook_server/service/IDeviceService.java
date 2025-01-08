@@ -1,5 +1,6 @@
 package xyz.mlxkj.hamlogbook_server.service;
 
+import xyz.mlxkj.hamlogbook_server.common.Result;
 import xyz.mlxkj.hamlogbook_server.model.Device;
 import com.baomidou.mybatisplus.extension.service.IService;
 
@@ -13,4 +14,7 @@ import com.baomidou.mybatisplus.extension.service.IService;
  */
 public interface IDeviceService extends IService<Device> {
 
+    Result getList(Integer currentPage, Integer pageSize, String dno, String deviceName);
+
+    String getMaxId();
 }

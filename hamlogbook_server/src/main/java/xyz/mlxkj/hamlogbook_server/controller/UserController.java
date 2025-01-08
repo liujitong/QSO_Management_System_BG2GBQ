@@ -1,13 +1,9 @@
 package xyz.mlxkj.hamlogbook_server.controller;
 
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
 import xyz.mlxkj.hamlogbook_server.common.Result;
-import xyz.mlxkj.hamlogbook_server.util.JwtUtil;
-
-import java.util.HashMap;
+import xyz.mlxkj.hamlogbook_server.service.IUserService;
 
 /**
  * <p>
@@ -20,11 +16,27 @@ import java.util.HashMap;
 @RestController
 @RequestMapping("/user")
 public class UserController {
-    @GetMapping("/getToken")
-    public Result getToken() {
-        return Result.success(JwtUtil.createToken(new HashMap<String, String>() {{
-            put("username", "admin");
-            put("group", "0");
-        }}));
+    @Autowired
+    private IUserService userService;
+    //获取RSA公钥
+    @GetMapping("/getPublicKey")
+    public Result getPublicKey(){
+        return userService.getPublicKey();
+    }
+    //获取邮箱验证码
+    @PostMapping("/getEmailCode")
+    public Result getEmailCode(@RequestParam("email") String email){
+        System.out.println(email);
+        return userService.getEmailCode(email);
+    }
+    //注册
+    @PostMapping("/register")
+    public Result register(@RequestParam("username") String username, @RequestParam("email") String email, @RequestParam("password") String password, @RequestParam("code") String code, @RequestParam("nickname") String nickname) {
+        return userService.register(username, email, password, code, nickname);
+    }
+    //登录
+    @PostMapping("/login")
+    public Result login(@RequestParam("username") String username, @RequestParam("password") String password){
+        return userService.login(username, password);
     }
 }

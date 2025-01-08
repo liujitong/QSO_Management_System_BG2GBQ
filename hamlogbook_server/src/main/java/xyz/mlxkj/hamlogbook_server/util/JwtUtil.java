@@ -27,6 +27,7 @@ public class JwtUtil {
                 .sign(com.auth0.jwt.algorithms.Algorithm.HMAC256(JwtSignature));
         return token;
     }
+
     //解析token
     public static HashMap<String, String> parseToken(String token) {
        JWT.require(com.auth0.jwt.algorithms.Algorithm.HMAC256(JwtSignature)).build().verify(token);
@@ -36,5 +37,14 @@ public class JwtUtil {
             map.put(k, v.asString());
         });
         return map;
+    }
+    //验证token
+    public static boolean verifyToken(String token) {
+        try {
+            JWT.require(com.auth0.jwt.algorithms.Algorithm.HMAC256(JwtSignature)).build().verify(token);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
     }
 }

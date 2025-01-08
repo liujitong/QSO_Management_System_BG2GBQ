@@ -5,6 +5,8 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import java.io.Serializable;
+import java.util.HashMap;
+
 import lombok.Getter;
 import lombok.Setter;
 
@@ -58,4 +60,15 @@ public class User implements Serializable {
      */
     @TableField("group")
     private String group;
+
+    //根据User生成TO HASHMAP
+    public HashMap<String, String> toHashMap() {
+        HashMap<String, String> map = new HashMap<>();
+        map.put("userid", userid.toString());
+        map.put("username", username);
+        map.put("nickname", nickname);
+        map.put("email", email);
+        map.put("group", group);
+        return map;
+    }
 }

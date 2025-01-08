@@ -1,7 +1,10 @@
 package xyz.mlxkj.hamlogbook_server.config;
 
 import org.springframework.beans.factory.annotation.Autowired;
+
 import org.springframework.context.annotation.Configuration;
+
+
 import xyz.mlxkj.hamlogbook_server.Interceptor.LoginInterceptor;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
@@ -18,4 +21,5 @@ public class WebConfig implements WebMvcConfigurer {
                 .addPathPatterns("/**")//拦截所有请求
                 .excludePathPatterns();
     }
+
 }

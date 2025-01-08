@@ -1,5 +1,11 @@
 package xyz.mlxkj.hamlogbook_server.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import org.springframework.beans.factory.annotation.Autowired;
+import xyz.mlxkj.hamlogbook_server.common.Result;
+
 import xyz.mlxkj.hamlogbook_server.model.Station;
 import xyz.mlxkj.hamlogbook_server.dao.StationMapper;
 import xyz.mlxkj.hamlogbook_server.service.IStationService;
@@ -17,4 +23,31 @@ import org.springframework.stereotype.Service;
 @Service
 public class StationServiceImpl extends ServiceImpl<StationMapper, Station> implements IStationService {
 
+    @Autowired
+    private StationMapper stationMapper;
+
+    @Override
+    public Result getList(Integer currentPage, Integer pageSize, Integer stationId, String stationName) {
+        //分页查询
+        Page<Station> page = new Page<>(currentPage, pageSize);
+        //查询条件
+        QueryWrapper<Station> queryWrapper = new QueryWrapper<>();
+        // 判断是否有台站ID
+        if (stationId != null) {
+            queryWrapper.eq("stationid", stationId);
+        }
+        // 判断是否有台站名称
+        if (stationName != null && !stationName.equals("")) {
+            queryWrapper.like("stationname", stationName);
+        }
+        //按台站ID排序
+        queryWrapper.orderByAsc("stationid");
+        //查询
+        IPage<Station> stationData = stationMapper.selectPage(page, queryWrapper);
+        //判断是否查询到
+        if (page == null || page.getRecords().isEmpty()) {
+            return Result.fail("NoData");
+        }
+        return Result.success(stationData);
+    }
 }

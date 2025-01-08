@@ -1,5 +1,6 @@
 package xyz.mlxkj.hamlogbook_server.service;
 
+import xyz.mlxkj.hamlogbook_server.common.Result;
 import xyz.mlxkj.hamlogbook_server.model.Freq;
 import com.baomidou.mybatisplus.extension.service.IService;
 
@@ -13,4 +14,5 @@ import com.baomidou.mybatisplus.extension.service.IService;
  */
 public interface IFreqService extends IService<Freq> {
 
+    Result getList(Integer currentPage, Integer pageSize, String name);
 }

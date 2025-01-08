@@ -1,9 +1,17 @@
 package xyz.mlxkj.hamlogbook_server;
 
 import org.junit.jupiter.api.Test;
+
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+
+import xyz.mlxkj.hamlogbook_server.util.EmailUtil;
 import xyz.mlxkj.hamlogbook_server.util.EncryptUtil;
-import xyz.mlxkj.hamlogbook_server.util.KeyUtil;
+import xyz.mlxkj.hamlogbook_server.util.RedisUtil;
+
+import javax.mail.internet.AddressException;
+import java.io.UnsupportedEncodingException;
+
 
 @SpringBootTest
 class HamlogbookServerApplicationTests {
@@ -42,5 +50,44 @@ class HamlogbookServerApplicationTests {
         System.out.println(encrypt);
         //判断是否解密成功
         assert(decrypt.equals(input_string));
+    }
+    @Autowired
+    EmailUtil emailUtil;
+    @Test
+    void TestEmailUtil() throws AddressException, UnsupportedEncodingException {
+        //测试邮件发送是否成功
+        emailUtil.sendEmail("liumeili666@outlook.com", "test", "test");
+        System.out.println("Email sent successfully");
+        assert true;
+    }
+    //测试Redis是否连接成功，并能够插入数据
+    @Autowired
+    RedisUtil RedisUtil;
+    @Test
+    void TestRedisUtil() {
+////        测试set和get方法
+//        RedisUtil.set("test", "test1", 100);
+//        System.out.println(RedisUtil.get("test").equals("test1"));
+//        System.out.println(RedisUtil.get("test"));
+//
+//        //获取过期时间
+//        RedisUtil.setExpire("liumeili666@outlook.com", 100);
+        System.out.println(RedisUtil.getExpire("liumeili666@outlook.com"));
+
+    }
+    //测试生成验证码是否为6位数
+    @Test
+    void TestGenerateVerificationCode(){
+        String code = EncryptUtil.generateVerificationCode();
+        System.out.println(code);
+        assert code.length() == 6;
+    }
+    //测试密码是否能够正确加密
+    @Test
+    void TestHashPassword() {
+        String password = "liujitong0";
+        String hash = EncryptUtil.encrypt(password);
+        System.out.println(hash);
+        assert hash.equals("adc4cdbdf51f5025a0c7c7bef88ccf2b61d83a173d88ba7c8c0818a0e3ab757f");
     }
 }

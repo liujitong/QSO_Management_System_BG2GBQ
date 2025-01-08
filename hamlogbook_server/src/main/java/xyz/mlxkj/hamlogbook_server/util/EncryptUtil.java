@@ -3,6 +3,8 @@ package xyz.mlxkj.hamlogbook_server.util;
 import cn.hutool.crypto.asymmetric.KeyType;
 import cn.hutool.crypto.asymmetric.RSA;
 
+import java.nio.charset.Charset;
+
 public class EncryptUtil {
     //实现SHA-256加密算法
     public static String encrypt(String input_string){
@@ -26,7 +28,7 @@ public class EncryptUtil {
         String publicKey = KeyUtil.getRsaPublicKey();
         //使用公钥加密
         RSA rsa= new RSA(null,publicKey);
-        return rsa.encryptBase64(input_string, KeyType.PublicKey);
+        return rsa.encryptBase64(input_string,Charset.forName("UTF-8"), KeyType.PublicKey);
     }
     //基于RSA算法的解密（公钥加密，私钥解密），使用hutool工具包
     public static String DecryptByRSA(String input_string){
@@ -34,6 +36,10 @@ public class EncryptUtil {
         String privateKey = KeyUtil.getRsaPrivateKey();
         //使用私钥解密
         RSA rsa= new RSA(privateKey,null);
-        return rsa.decryptStr(input_string, KeyType.PrivateKey);
+        return rsa.decryptStr(input_string, KeyType.PrivateKey, Charset.forName("UTF-8"));
+    }
+    //生成随机的6位数验证码
+    public static String generateVerificationCode(){
+        return String.valueOf((int)((Math.random()*9+1)*100000));
     }
 }

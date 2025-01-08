@@ -48,12 +48,9 @@ public class LogServiceImpl extends ServiceImpl<LogMapper, Log> implements ILogS
             queryWrapper.between("time", startTime, endTime);
         }
 
-
         // 按时间最近至最远排序
         queryWrapper.orderByDesc("time");
 
-        //打印查询语句
-        System.out.println("Query SQL: " + queryWrapper.getSqlSegment());
         // 查询
         IPage<Log> logsData = logMapper.selectPage(page, queryWrapper);
 
