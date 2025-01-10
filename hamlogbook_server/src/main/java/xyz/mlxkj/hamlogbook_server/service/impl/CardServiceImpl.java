@@ -1,5 +1,10 @@
 package xyz.mlxkj.hamlogbook_server.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import org.springframework.beans.factory.annotation.Autowired;
+import xyz.mlxkj.hamlogbook_server.common.Result;
 import xyz.mlxkj.hamlogbook_server.model.Card;
 import xyz.mlxkj.hamlogbook_server.dao.CardMapper;
 import xyz.mlxkj.hamlogbook_server.service.ICardService;
@@ -17,4 +22,27 @@ import org.springframework.stereotype.Service;
 @Service
 public class CardServiceImpl extends ServiceImpl<CardMapper, Card> implements ICardService {
 
+    @Autowired
+    private CardMapper cardMapper;
+    @Override
+    public Result getList(Integer currentPage, Integer pageSize, String callsign) {
+       //分页
+        Page<Card> page = new Page<>(currentPage, pageSize);
+        //查询条件
+        QueryWrapper<Card> queryWrapper = new QueryWrapper<>();
+        // 判断是否有呼号
+        if (callsign != null && !callsign.equals("")) {
+            queryWrapper.eq("callsign", callsign);
+        }
+        //按照update_time倒序
+        queryWrapper.orderByDesc("update_time");
+        //查询
+        IPage<Card> cardData = cardMapper.selectPage(page, queryWrapper);
+        //判断是否查询到
+        if (cardData == null || cardData.getRecords().isEmpty()) {
+            return Result.fail("NoData");
+        }
+        return Result.success(cardData);
+
+    }
 }

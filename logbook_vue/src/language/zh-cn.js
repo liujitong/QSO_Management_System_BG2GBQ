@@ -37,6 +37,7 @@ export default {
     register_fail_msg_network: "网络错误，请重试",
     register_fail_msg_server: "服务器错误，请重试",
     email_registered:"该邮箱已注册",
+    has_sent:"已发送验证码，请勿重复发送",
     send_error:"发送失败，请检查邮箱是否正确，或联系管理员",
     send_successfully:"发送成功，请查看邮箱，并检查垃圾箱",
     verificationCode_error:"验证码错误或已过期，请重试",
@@ -47,8 +48,10 @@ export default {
     email_tip:"请输入正确的邮箱",
     password_tip:"密码长度为6-20位",
     password_confirm_tip:"两次密码不一致",
-    email_code_tip:"验证码为6位数字"
-
+    email_code_tip:"验证码为6位数字",
+    waiting:"请等候",
+    register_success_tip:"注册成功，欢迎注册BG2GBQ通联日志管理系统",
+    confirm:"确定",
   },
   //时间
   times:{
@@ -73,4 +76,52 @@ export default {
     usernameOrPasswordError:"用户名或密码错误",
     
   },
+  userInfo:{
+    loginFist:"请先登录",
+    title:"个人信息",
+    username:"用户名",
+    nickname:"昵称",
+    email:"邮箱",
+    userId:"用户ID",
+    group:"用户组",
+    admin:"管理员",
+    normalUser:"普通用户",
+    unkown:"未知"
+  },
+  user:{
+    home:"首页",
+    dashboard:"数据看板",
+    infoMaintenance:'用户信息维护',
+    cardExchange:'卡片交换管理',
+    editInfo:'编辑信息',
+    addressMaintenance:'地址信息维护',
+    callsignManagement:'呼号绑定管理',
+
+    logout:"退出登录",
+  },
+  userAddr:{
+    title:"地址信息",
+    EditTitle: "编辑地址信息",
+    UserID: "用户ID",
+    Name: "姓名",
+    TelephoneNumber: "电话号码",
+    Addr: "地址",
+    Zipcode: "邮编",
+    Recipient: "收件人",
+    EnterRecipientName: "请输入收件人姓名",
+    ContactNumber: "联系电话",
+    EnterContactNumber: "请输入联系电话",
+    Address: "地址",
+    EnterAddress: "请输入地址",
+    ZipCode: "邮编",
+    EnterZipCode: "请输入邮编",
+    Cancel: "取消",
+    Confirm: "确定",
+    NoData: "无数据",
+    FetchSuccess: "获取成功",
+    EditSuccess: "编辑成功",
+    confirmEditTips: "确认要修改地址信息吗？",
+    tips: "提示",
+    CancelEdit: "取消编辑"
+  }
 }

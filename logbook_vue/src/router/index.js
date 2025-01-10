@@ -14,6 +14,7 @@ const routes = [
     name:'LoginView',
     component: () => import('../views/LoginView.vue')
   },
+
   {
     path:'/admin',
     name:'AdminView',
@@ -41,12 +42,70 @@ const routes = [
         component:() => import('../views/admin/DeviceManageView.vue')
       },
       {
+        path:'/admin/userInfo',
+        name:'Userinfo',
+        component: () => import('../views/UserInfo.vue')
+      },
+      {
         path:'/admin/freq',
         name:'FreqManageView',
         component:() => import('../views/admin/FreqManageView.vue')
+      },
+      {
+        path:'/admin/userAddr',
+        name:'UserAddrManageView',
+        component:() => import('../views/admin/UserAddrManageView.vue')
+      },
+      {
+        path:'/admin/userInfoManagement',
+        name:'UserInfoManageView',
+        component:() => import('../views/admin/UserInfoManageView.vue')
+      },
+      {
+        path:'/admin/callsignLink',
+        name:'CallsignLinkManageView',
+        component:() => import('../views/admin/UserCallsignLinkManageView.vue')
+      },
+      {
+        path:'/admin/qslcardChange',
+        name:'CardChangeAdminView.vue',
+        component:() => import('../views/admin/CardChangeAdminView.vue')
       }
     ]
+  },
+  {
+    path:'/user',
+    name:'UserView',
+    component:() => import('../views/UserView.vue'),
+    meta: { requiresAuth: true },
+    children: [
+      {
+        path:'/user/',
+        name:'UserHome',
+        component:() => import('../views/user/UserHomeView.vue')
+      },
+      {
+        path:'/user/userInfo',
+        name:'UserInfo',
+        component: () => import('../views/UserInfo.vue')
+      },
+      {
+        path:'/user/userAddr',
+        name:'UserAddrView',
+        component:() => import('../views/user/UserAddr.vue')
+      },
+      {
+        path:'/user/callsignLink',
+        name:'UserCallsignLinkView',
+        component:() => import('../views/user/UserCallsignLink.vue')
+      },
+      {
+        path:'/user/qslCardChange',
+        name:'CardChangeView',
+        component:() => import('../views/user/UserCardExchangeView.vue')
+      }
 
+    ]
   },
 ]
 

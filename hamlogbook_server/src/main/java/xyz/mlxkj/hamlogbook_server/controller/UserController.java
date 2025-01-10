@@ -3,6 +3,7 @@ package xyz.mlxkj.hamlogbook_server.controller;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import xyz.mlxkj.hamlogbook_server.common.Result;
+import xyz.mlxkj.hamlogbook_server.model.User;
 import xyz.mlxkj.hamlogbook_server.service.IUserService;
 
 /**
@@ -39,4 +40,38 @@ public class UserController {
     public Result login(@RequestParam("username") String username, @RequestParam("password") String password){
         return userService.login(username, password);
     }
+
+    //getList
+    @GetMapping("/getList")
+    public Result getList(@RequestParam(value = "currentPage", defaultValue = "1", required = false) Integer currentPage,
+                          @RequestParam(value = "pageSize", defaultValue = "3", required = false) Integer pageSize,
+                          @RequestParam(value = "userId", required = false) String userId){
+        return userService.getList(currentPage, pageSize, userId);
+    }
+    //修改用户信息
+    @PostMapping("/update")
+    public Result update(@RequestBody User user){
+        return userService.update(user);
+    }
+    //删除用户
+    @PostMapping("/delete")
+    public Result delete(@RequestParam("userId") String userId){
+        return userService.removeById(userId) ? Result.success("删除成功") : Result.fail("删除失败");
+    }
+    //添加用户
+    @PostMapping("/add")
+    public Result add(@RequestBody User user){
+        return userService.add(user);
+    }
+    //getAlluser(只返回userid和nickname)
+    @GetMapping("/getAllUser")
+    public Result getAllUser(){
+        return userService.getAllUser();
+    }
+    //获取groupid为1的普通用户
+    @GetMapping("/getNormalUser")
+    public Result getNormalUser(){
+        return userService.getNormalUser();
+    }
+
 }

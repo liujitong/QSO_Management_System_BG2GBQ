@@ -42,7 +42,7 @@ public class DeviceServiceImpl extends ServiceImpl<DeviceMapper, Device> impleme
         //查询
         IPage<Device> deviceData = deviceMapper.selectPage(page, queryWrapper);
         //判断是否查询到
-        if (page == null || page.getRecords().isEmpty()) {
+        if(deviceData == null || deviceData.getRecords().isEmpty()){
             return Result.fail("NoData");
         }
         return Result.success(deviceData);

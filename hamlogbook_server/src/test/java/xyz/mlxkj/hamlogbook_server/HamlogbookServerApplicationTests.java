@@ -72,8 +72,10 @@ class HamlogbookServerApplicationTests {
 //
 //        //获取过期时间
 //        RedisUtil.setExpire("liumeili666@outlook.com", 100);
-        System.out.println(RedisUtil.getExpire("liumeili666@outlook.com"));
+//        System.out.println(RedisUtil.getExpire("liumeili666@outlook.com"));
 
+        //测试delete方法
+        RedisUtil.delete("ycljt12@163.com");
     }
     //测试生成验证码是否为6位数
     @Test

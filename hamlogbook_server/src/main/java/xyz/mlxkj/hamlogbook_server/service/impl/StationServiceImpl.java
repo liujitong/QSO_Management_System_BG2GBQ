@@ -45,7 +45,7 @@ public class StationServiceImpl extends ServiceImpl<StationMapper, Station> impl
         //查询
         IPage<Station> stationData = stationMapper.selectPage(page, queryWrapper);
         //判断是否查询到
-        if (page == null || page.getRecords().isEmpty()) {
+        if(stationData == null || stationData.getRecords().isEmpty()){
             return Result.fail("NoData");
         }
         return Result.success(stationData);

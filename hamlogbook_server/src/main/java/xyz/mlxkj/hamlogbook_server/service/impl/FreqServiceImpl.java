@@ -39,7 +39,7 @@ public class FreqServiceImpl extends ServiceImpl<FreqMapper, Freq> implements IF
         //查询
         IPage<Freq> freqData = freqMapper.selectPage(page, queryWrapper);
         //判断是否查询到
-        if (page == null || page.getRecords().isEmpty()) {
+        if (freqData == null || freqData.getRecords().isEmpty()) {
             return Result.fail("NoData");
         }
         return Result.success(freqData);

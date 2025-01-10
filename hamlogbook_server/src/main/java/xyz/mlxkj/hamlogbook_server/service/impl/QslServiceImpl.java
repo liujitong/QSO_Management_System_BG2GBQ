@@ -37,7 +37,7 @@ public class QslServiceImpl extends ServiceImpl<QslMapper, Qsl> implements IQslS
         //查询
         IPage<Qsl> qslData = qslMapper.selectPage(page, queryWrapper);
         //判断是否查询到
-        if (page == null || page.getRecords().isEmpty()) {
+        if(qslData == null || qslData.getRecords().isEmpty()){
             return Result.fail("NoData");
         }
         return Result.success(qslData);

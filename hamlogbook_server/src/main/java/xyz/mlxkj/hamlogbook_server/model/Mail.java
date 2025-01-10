@@ -1,6 +1,7 @@
 package xyz.mlxkj.hamlogbook_server.model;
 
 import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import java.io.Serializable;
 import lombok.Getter;
@@ -12,7 +13,7 @@ import lombok.Setter;
  * </p>
  *
  * @author 刘纪彤
- * @since 2025-01-02
+ * @since 2025-01-08
  */
 @Getter
 @Setter
@@ -21,7 +22,7 @@ public class Mail implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    @TableField("logid")
+    @TableId("logid")
     private Integer logid;
 
     /**
@@ -35,6 +36,12 @@ public class Mail implements Serializable {
      */
     @TableField("mail_no")
     private String mailNo;
+
+    /**
+     * 发送的跟踪
+     */
+    @TableField("mail_track")
+    private String mailTrack;
 
     /**
      * 发送出去的卡片编号

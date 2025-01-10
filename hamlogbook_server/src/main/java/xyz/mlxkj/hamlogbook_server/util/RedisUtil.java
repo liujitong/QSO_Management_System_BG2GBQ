@@ -34,8 +34,13 @@ public class RedisUtil {
         String value = redisTemplate.opsForValue().get(key);
         // 检查键的过期时间，如果是-2，说明键已经过期且被自动删除了
         Long expire = redisTemplate.getExpire(key);
+        System.out.println("key"+ " expire: " + expire);
         if (expire != null && expire == -2) {
             return null;
+        }
+        // 如果键的过期时间是-1，说明键没有设置过期时间，返回获取到的值
+        if (expire != null && expire == -1) {
+            return value;
         }
         // 返回获取到的值，如果值本身是null或空字符串，根据业务需求决定如何处理
         return value;

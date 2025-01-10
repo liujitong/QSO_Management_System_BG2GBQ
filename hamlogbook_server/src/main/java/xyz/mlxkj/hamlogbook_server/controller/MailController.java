@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RestController;
  * </p>
  *
  * @author 刘纪彤
- * @since 2025-01-02
+ * @since 2025-01-08
  */
 @RestController
 @RequestMapping("/mail")

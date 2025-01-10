@@ -15,7 +15,7 @@ import lombok.Setter;
  * </p>
  *
  * @author 刘纪彤
- * @since 2025-01-02
+ * @since 2025-01-08
  */
 @Getter
 @Setter
@@ -52,7 +52,7 @@ public class Log implements Serializable {
      * 自身设备的5位id
      */
     @TableField("device_id")
-    private Integer deviceId;
+    private String deviceId;
 
     /**
      * 天馈
@@ -61,7 +61,7 @@ public class Log implements Serializable {
     private String ant;
 
     /**
-     * 数据库一律采用UTC时间
+     * 数据库一律采用北京时间
      */
     @TableField("time")
     private LocalDateTime time;
@@ -83,6 +83,12 @@ public class Log implements Serializable {
      */
     @TableField("watt_s")
     private String wattS;
+
+    /**
+     * 对方功率
+     */
+    @TableField("watt_o")
+    private String wattO;
 
     /**
      * 对方设备/天馈
@@ -109,14 +115,20 @@ public class Log implements Serializable {
     private String qslSend;
 
     /**
+     * QSL接收状态（0未收到，1已收到，2先前已收）
+     */
+    @TableField("qsl_receive")
+    private String qslReceive;
+
+    /**
      * 备注
      */
-    @TableField("Note")
+    @TableField("note")
     private String note;
 
     /**
      * 自身台站ID（也就是自己的QTH）
      */
     @TableField("station")
-    private String station;
+    private Integer station;
 }

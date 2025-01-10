@@ -1,5 +1,6 @@
 package xyz.mlxkj.hamlogbook_server.service;
 
+import xyz.mlxkj.hamlogbook_server.common.Result;
 import xyz.mlxkj.hamlogbook_server.model.Addr;
 import com.baomidou.mybatisplus.extension.service.IService;
 
@@ -13,4 +14,11 @@ import com.baomidou.mybatisplus.extension.service.IService;
  */
 public interface IAddrService extends IService<Addr> {
 
+    Result getList(Integer currentPage, Integer pageSize, String userId);
+
+    Result add(Addr addr);
+
+    Result getAddr(String userId);
+
+    Result update(Addr addr);
 }

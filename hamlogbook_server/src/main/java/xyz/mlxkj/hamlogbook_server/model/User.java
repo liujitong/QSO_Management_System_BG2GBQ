@@ -58,8 +58,8 @@ public class User implements Serializable {
     /**
      * 用户组,在这里我们拿0代表admin
      */
-    @TableField("group")
-    private String group;
+    @TableField("groupid")
+    private String groupid;
 
     //根据User生成TO HASHMAP
     public HashMap<String, String> toHashMap() {
@@ -68,7 +68,7 @@ public class User implements Serializable {
         map.put("username", username);
         map.put("nickname", nickname);
         map.put("email", email);
-        map.put("group", group);
+        map.put("groupid", groupid);
         return map;
     }
 }

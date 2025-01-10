@@ -76,7 +76,7 @@ export default{
           });
           //解析token的
           var userInfo = jwtDecode(response.data.message);
-          if(userInfo.group==='0')
+          if(userInfo.groupid==='0')
           {
             this.$router.push('/admin');
           }

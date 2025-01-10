@@ -21,4 +21,14 @@ public interface IUserService extends IService<User> {
     Result getPublicKey();
 
     Result login(String username, String password);
+
+    Result getList(Integer currentPage, Integer pageSize, String userId);
+
+    Result update(User user);
+
+    Result add(User user);
+
+    Result getAllUser();
+
+    Result getNormalUser();
 }

@@ -25,4 +25,7 @@ public interface UserMapper extends BaseMapper<User> {
 
     @Select("select * from user where username = #{username} and password = #{password}")
     User selectByUsernameAndPassword(@Param("username") String username, @Param("password") String password);
+
+    @Select("select * from user where userid = #{userid}")
+    User selectByUserid(Integer userid);
 }

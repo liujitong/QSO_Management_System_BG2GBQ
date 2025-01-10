@@ -9,7 +9,7 @@ import com.baomidou.mybatisplus.extension.service.IService;
  * </p>
  *
  * @author 刘纪彤
- * @since 2025-01-02
+ * @since 2025-01-08
  */
 public interface IMailService extends IService<Mail> {
 

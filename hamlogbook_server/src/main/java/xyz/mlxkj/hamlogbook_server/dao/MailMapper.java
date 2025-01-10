@@ -9,7 +9,7 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
  * </p>
  *
  * @author 刘纪彤
- * @since 2025-01-02
+ * @since 2025-01-08
  */
 public interface MailMapper extends BaseMapper<Mail> {
 

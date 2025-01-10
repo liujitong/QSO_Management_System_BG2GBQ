@@ -1,5 +1,8 @@
 package xyz.mlxkj.hamlogbook_server.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.beans.factory.annotation.Autowired;
 import xyz.mlxkj.hamlogbook_server.common.Result;
 import xyz.mlxkj.hamlogbook_server.model.User;
@@ -115,5 +118,75 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
         user.setPassword(null);
         return Result.success(JwtUtil.createToken(user.toHashMap()));
     }
+
+    @Override
+    public Result getList(Integer currentPage, Integer pageSize, String userId) {
+        //分页
+        Page<User> page = new Page<>(currentPage, pageSize);
+        //查询条件
+        QueryWrapper<User> queryWrapper = new QueryWrapper<>();
+        // 判断是否有用户ID
+        if (userId != null && !userId.equals("")) {
+            queryWrapper.eq("userid", userId);
+        }
+        //按照userid排序
+        queryWrapper.orderByAsc("userid");
+        //查询
+        IPage<User> userData = userMapper.selectPage(page, queryWrapper);
+        //判断是否查询
+        if(userData==null||userData.getRecords().isEmpty()){
+            return Result.fail("NoData");
+        }
+        //将返回的数据password字段置空
+        for(User user:userData.getRecords()){
+            user.setPassword(null);
+        }
+        return Result.success(userData);
+    }
+
+    @Override
+    public Result update(User user) {
+        //判断用户是否存在
+        if(userMapper.selectById(user.getUserid())==null){
+            return Result.fail("User_not_exist");
+        }
+        //更新用户信息
+        userMapper.updateById(user);
+        return Result.success("Update_Successfully");
+    }
+
+    @Override
+    public Result add(User user) {
+        //前端不传递userid和password
+        user.setUserid(null);
+        user.setPassword(null);
+        //设置password默认密码为：BG2GBQHamLogbook
+        user.setPassword(EncryptUtil.encrypt("BG2GBQHamLogbook"));
+        //判断用户名是否已经存在
+        if(userMapper.selectByUsername(user.getUsername())!=null){
+            return Result.fail("Username_registered");
+        }
+        //判断邮箱是否已经存在
+        if(userMapper.selectByEmail(user.getEmail())!=null){
+            return Result.fail("Email_registered");
+        }
+        //插入用户信息
+        userMapper.insert(user);
+        return Result.success("Add_Successfully");
+
+    }
+
+    @Override
+    public Result getAllUser() {
+        //获取所有用户的userid和nickname
+        return Result.success(userMapper.selectList(new QueryWrapper<User>().select("userid","nickname")));
+    }
+
+    @Override
+    public Result getNormalUser() {
+        //获取group为1的用户的userid和nickname
+        return Result.success(userMapper.selectList(new QueryWrapper<User>().select("userid","nickname").eq("groupid",1)));
+    }
+
 
 }

@@ -12,7 +12,7 @@ import org.springframework.stereotype.Service;
  * </p>
  *
  * @author 刘纪彤
- * @since 2025-01-02
+ * @since 2025-01-08
  */
 @Service
 public class MailServiceImpl extends ServiceImpl<MailMapper, Mail> implements IMailService {
