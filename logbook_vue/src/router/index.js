@@ -70,6 +70,11 @@ const routes = [
         path:'/admin/qslcardChange',
         name:'CardChangeAdminView.vue',
         component:() => import('../views/admin/CardChangeAdminView.vue')
+      },
+      {
+        path:'/admin/logAdmin',
+        name:'LogAdmin',
+        component:() => import('../views/admin/LogAdmin.vue')
       }
     ]
   },

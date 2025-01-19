@@ -22,6 +22,7 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class AddrServiceImpl extends ServiceImpl<AddrMapper, Addr> implements IAddrService {
+
     @Autowired
     private AddrMapper addrMapper;
     @Autowired
@@ -40,7 +41,7 @@ public class AddrServiceImpl extends ServiceImpl<AddrMapper, Addr> implements IA
         //按照userid排序
         queryWrapper.orderByAsc("userid");
         //查询
-        IPage<Addr> addrData = baseMapper.selectPage(page, queryWrapper);
+        IPage<Addr> addrData = addrMapper.selectPage(page, queryWrapper);
         //判断是否查询到
         if (addrData == null || addrData.getRecords().isEmpty()) {
             return Result.fail("NoData");

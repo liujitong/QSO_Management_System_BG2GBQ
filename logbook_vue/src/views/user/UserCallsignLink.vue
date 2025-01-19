@@ -136,7 +136,7 @@ export default {
         params: {
           page: 1,
           pageSize: 10,
-          userid: this.userid,
+          userId: this.userid,
         },
         headers: {
           'token': localStorage.getItem('token')

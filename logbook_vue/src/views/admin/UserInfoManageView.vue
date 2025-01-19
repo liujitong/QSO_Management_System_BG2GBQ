@@ -183,7 +183,7 @@ export default {
         type: 'warning'
       }).then(() => {
         this.$axios.post('/api/user/delete', null, {
-          params: { userid: id },
+          params: { userId: id },
           headers: { 'token': localStorage.getItem('token') }
         }).then(response => {
           if (response.data.code === '200') {

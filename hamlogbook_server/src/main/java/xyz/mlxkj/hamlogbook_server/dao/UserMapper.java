@@ -1,5 +1,6 @@
 package xyz.mlxkj.hamlogbook_server.dao;
 
+import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
 import xyz.mlxkj.hamlogbook_server.model.User;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
@@ -12,6 +13,7 @@ import org.apache.ibatis.annotations.Param;
  * @author 刘纪彤
  * @since 2025-01-02
  */
+@Mapper
 public interface UserMapper extends BaseMapper<User> {
     //根据邮箱查询用户
     @Select("select * from user where email = #{email}")

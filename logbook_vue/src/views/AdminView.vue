@@ -32,17 +32,9 @@
             <el-icon><notebook /></el-icon>
             <span>日志管理</span>
           </template>
-            <el-menu-item index="4-1">
-              <el-icon><CirclePlus /></el-icon>
-              <span>新增日志</span>
-            </el-menu-item>
-            <el-menu-item index="4-2">
-              <el-icon><Edit /></el-icon>
-              <span>修改日志</span>
-            </el-menu-item>
-            <el-menu-item index="4-3">
-              <el-icon><Delete /></el-icon>
-              <span>删除日志</span>
+            <el-menu-item index="4-1" @click="this.$router.push('/admin/logAdmin')">
+              <el-icon><notebook/></el-icon>
+              <span>通联日志管理</span>
             </el-menu-item>
         </el-sub-menu>
         <el-sub-menu index="5">

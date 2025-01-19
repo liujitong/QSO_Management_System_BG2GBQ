@@ -1,5 +1,10 @@
 package xyz.mlxkj.hamlogbook_server.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import org.springframework.beans.factory.annotation.Autowired;
+import xyz.mlxkj.hamlogbook_server.common.Result;
 import xyz.mlxkj.hamlogbook_server.model.Log;
 import xyz.mlxkj.hamlogbook_server.dao.LogMapper;
 import xyz.mlxkj.hamlogbook_server.service.ILogService;
@@ -16,5 +21,48 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class LogServiceImpl extends ServiceImpl<LogMapper, Log> implements ILogService {
+    @Autowired
+    private LogMapper logMapper;
 
+    @Override
+    public Result getList_admin(Integer page, Integer size, String callsign, String station, String device, String start, String end, String qslSend, String qslRecv) {
+        // 分页查询
+        Page<Log> pageList = new Page<>(page, size);
+        QueryWrapper<Log> queryWrapper = new QueryWrapper<>();
+
+        // 判断是否有呼号
+        if (callsign != null && !callsign.equals("")) {
+            queryWrapper.eq("callsign", callsign);
+        }
+
+        // 判断是否有时间
+        if (start != null && !start.equals("") && end != null && !end.equals("")) {
+            queryWrapper.between("time", start, end);
+        }
+        // 判断是否有station
+        if (station != null && !station.equals("")) {
+            queryWrapper.eq("station", station);
+        }
+        // 判断是否有device
+        if (device != null && !device.equals("")) {
+            queryWrapper.eq("device_id", device);
+        }
+        // 判断是否有qslSend
+        if (qslSend != null && !qslSend.equals("")) {
+            queryWrapper.eq("qsl_send", qslSend);
+        }
+        // 判断是否有qslRecv
+        if (qslRecv != null && !qslRecv.equals("")) {
+            queryWrapper.eq("qsl_receive", qslRecv);
+        }
+        //按照时间倒序
+        queryWrapper.orderByDesc("time");
+        //查询
+        IPage<Log> logData = logMapper.selectPage(pageList, queryWrapper);
+        //判断是否查询到数据
+        if (logData == null || logData.getRecords().isEmpty()) {
+            return Result.fail("NoData");
+        }
+        return Result.success(logData);
+    }
 }

@@ -37,10 +37,6 @@ public class LoginInterceptor implements HandlerInterceptor {
         if (request.getRequestURI().contains("/user/register")) {
             return true;
         }
-        //注册相关放行
-        if (request.getRequestURI().contains("/log/getlist")) {
-            return true;
-        }
         if (request.getRequestURI().contains("/user/getEmailCode")) {
             return true;
         }
@@ -116,6 +112,12 @@ public class LoginInterceptor implements HandlerInterceptor {
             return handleTokenValidation_Admin(request, response);
         }
         if (request.getRequestURI().contains("/callsignapply/")) {
+            return handleTokenValidation_Admin(request, response);
+        }
+        if (request.getRequestURI().contains("/log/getList_admin")) {
+            return handleTokenValidation_Admin(request, response);
+        }
+        if (request.getRequestURI().contains("/log/delete")) {
             return handleTokenValidation_Admin(request, response);
         }
         //如果不放行，返回一个json数据
