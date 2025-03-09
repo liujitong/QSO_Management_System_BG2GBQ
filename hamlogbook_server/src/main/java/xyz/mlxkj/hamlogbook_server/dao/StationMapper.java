@@ -1,6 +1,7 @@
 package xyz.mlxkj.hamlogbook_server.dao;
 
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Select;
 import xyz.mlxkj.hamlogbook_server.model.Station;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 
@@ -15,4 +16,6 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 @Mapper
 public interface StationMapper extends BaseMapper<Station> {
 
+    @Select("select concat(stationid, ' ',stationname) as stationinfo from station")
+    String[] getAllStation();
 }

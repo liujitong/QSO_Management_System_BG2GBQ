@@ -15,4 +15,6 @@ import com.baomidou.mybatisplus.extension.service.IService;
 public interface IStationService extends IService<Station> {
 
     Result getList(Integer currentPage, Integer pageSize, Integer stationId, String stationName);
+
+    String[] getAllStation();
 }

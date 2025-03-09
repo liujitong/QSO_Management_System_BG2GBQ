@@ -149,38 +149,84 @@ export default {
 
 <style>
 .layout {
-  /* 背景色 */
-  background-color: #f0f2f5;
-  padding: 0 0 0 0;
-  margin: 0;
   height: 100vh;
-  width: 100vw;
+  display: flex;
+  overflow: hidden;
 }
+
+.el-container {
+  flex: 1;
+  min-height: 0; /* 修复flex容器溢出问题 */
+}
+
 .el-aside {
-  /* 高度按照屏幕高度 */
-  height: 100vh;
-  /* 宽度 */
-  width: 20vw;
+  background: #f2f3f5;
+  display: flex;
+  flex-direction: column;
+  width: 20vw !important; /* 使用视口单位 */
+  min-width: 200px; /* 最小宽度 */
+  max-width: 300px; /* 最大宽度 */
+  transition: width 0.3s;
 }
+
+.el-aside.coll {
+  width: 8vw !important;
+  min-width: 80px;
+}
+
+.el-menu-admin {
+  flex: 1;
+  overflow-y: auto;
+  border-right: none;
+}
+
 .el-header {
-  /* 宽度按照屏幕宽度-侧边栏宽度 */
-  width: 80vw;
-  padding: 0 0px;
+  height: 60px;
+  padding: 0;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0,21,41,.08);
 }
-/* 侧边栏默认底色 */
-.el-menu-user {
-  --el-menu-bg-color: #F2F3F5;
-  --el-menu-text-color: #606266;
-  --el-menu-active-color: #409EFF;
+
+.el-main {
+  flex: 1;
+  padding: 20px;
+  overflow: auto;
+  background: #f0f2f5;
 }
-.el-menu--horizontal {
-  --el-menu-bg-color: #F2F3F5;
-  --el-menu-text-color: #606266;
-  --el-menu-active-color: #409EFF;
+
+/* 响应式调整 */
+@media (max-width: 992px) {
+  .el-aside {
+    width: 25vw !important;
+    min-width: 180px;
+  }
 }
-/* 将el-menu-horizontal的内容放在右侧 */
-.el-menu-horizontal{
-  float: right ;
-  margin-right : 2vw;
+
+@media (max-width: 768px) {
+  .el-aside {
+    width: 60px !important;
+    min-width: 60px;
+  }
+  
+  .logo img {
+    width: 40px !important;
+    transition: all 0.3s;
+  }
+}
+
+.logo {
+  padding: 15px;
+  text-align: center;
+  background: #fff;
+  border-bottom: 1px solid #e8e8e8;
+  flex-shrink: 0; /* 防止logo区域被压缩 */
+}
+
+.el-menu-horizontal {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin-right: 20px;
 }
 </style>

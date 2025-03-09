@@ -53,4 +53,10 @@ public class DeviceServiceImpl extends ServiceImpl<DeviceMapper, Device> impleme
         //获取最大的设备编号
         return deviceMapper.getMaxId();
     }
+
+    @Override
+    public String[] getDeviceNameAndDno() {
+        //获取所有设备的设备名称和设备编号，设备名称+' '+设备编号
+        return deviceMapper.getDeviceNameAndDno();
+    }
 }

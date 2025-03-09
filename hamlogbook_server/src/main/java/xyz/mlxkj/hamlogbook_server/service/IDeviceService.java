@@ -17,4 +17,6 @@ public interface IDeviceService extends IService<Device> {
     Result getList(Integer currentPage, Integer pageSize, String dno, String deviceName);
 
     String getMaxId();
+
+    String[] getDeviceNameAndDno();
 }

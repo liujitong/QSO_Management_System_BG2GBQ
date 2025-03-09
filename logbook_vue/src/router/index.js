@@ -5,6 +5,24 @@ import RegisterView from '../views/RegisterView.vue'
 
 const routes = [
   {
+    path:'/sign/:id',
+    name:'Sign',
+    component: () => import(/* webpackChunkName: "sign" */ '../views/visitor/SignView.vue'),
+    //设置标题
+    meta:{
+      title:'签收系统'
+    }
+  },
+  {
+    path:'/confirm/:id',
+    name:'Confirm',
+    component: () => import(/* webpackChunkName: "sign" */ '../views/visitor/ConfirmView.vue'),
+    //设置标题
+    meta:{
+      title:'确认系统'
+    }
+  },
+  {
     path: '/register',
     name: 'RegisterView',
     component: RegisterView
@@ -75,6 +93,11 @@ const routes = [
         path:'/admin/logAdmin',
         name:'LogAdmin',
         component:() => import('../views/admin/LogAdmin.vue')
+      },
+      {
+        path:'/admin/AddLogbyADIF',
+        name:'AddLogbyADIF',
+        component:() => import('../views/admin/AddLogbyADIF.vue')
       }
     ]
   },

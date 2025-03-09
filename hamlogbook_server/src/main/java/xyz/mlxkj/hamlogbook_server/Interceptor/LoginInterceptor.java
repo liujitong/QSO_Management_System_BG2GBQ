@@ -43,6 +43,13 @@ public class LoginInterceptor implements HandlerInterceptor {
         if (request.getRequestURI().contains("/user/getPublicKey")) {
             return true;
         }
+        //放行窗口
+        if (request.getRequestURI().contains("/device/getDeviceNameAndDno")) {
+            return true;
+        }
+        if (request.getRequestURI().contains("/station/getAllStation")) {
+            return true;
+        }
         //获取指定用户地址信息
         if(request.getRequestURI().contains("/addr/getAddr")){
             //判断传递的userid参数与token中的userid是否一致

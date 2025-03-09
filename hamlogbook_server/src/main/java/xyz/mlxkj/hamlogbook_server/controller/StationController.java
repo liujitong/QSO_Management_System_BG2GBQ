@@ -41,6 +41,11 @@ public class StationController {
     public Result add(@RequestBody Station station){
         return stationService.save(station) ? Result.success("Add success") : Result.fail("Add failed");
     }
+    //获取所有台站地址
+    @GetMapping("getAllStation")
+    public Result getAllStation(){
+        return Result.success(stationService.getAllStation());
+    }
 
 
 

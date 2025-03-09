@@ -44,6 +44,10 @@ public class DeviceController {
     public Result getMaxId() {
         return Result.success(deviceService.getMaxId());
     }
+    @GetMapping("/getDeviceNameAndDno")
+    public Result getDeviceNameAndDno() {
+        return Result.success(deviceService.getDeviceNameAndDno());
+    }
 
 
 }

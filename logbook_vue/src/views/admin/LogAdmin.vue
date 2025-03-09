@@ -300,7 +300,6 @@ export default {
         deviceO: '',
         qthOGrid: '',
         qthOLoc: '',
-      
         note: '',
         station: ''
       };

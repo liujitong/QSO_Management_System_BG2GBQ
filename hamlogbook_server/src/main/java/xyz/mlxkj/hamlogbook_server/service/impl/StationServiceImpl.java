@@ -50,4 +50,12 @@ public class StationServiceImpl extends ServiceImpl<StationMapper, Station> impl
         }
         return Result.success(stationData);
     }
+
+    @Override
+    public String[] getAllStation() {
+//        获取所有台站
+        //获取所有设备的设备名称和设备编号，设备名称+' '+设备编号
+        return stationMapper.getAllStation();
+
+    }
 }
