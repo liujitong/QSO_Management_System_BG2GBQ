@@ -1,3 +1,5 @@
+package xyz.mlxkj.hamlogbook_server.common;
+
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -15,7 +17,8 @@ public class CallsignToCountryMapper {
     }
 
     private void parseCtyFile(String filePath) throws IOException {
-        List<String> lines = Files.readAllLines(Paths.get(filePath), StandardCharsets.UTF_8);
+//        读取文件添加文件路径
+      List<String> lines = Files.readAllLines(Paths.get(filePath), StandardCharsets.UTF_8);
         String currentCountry = null;
         List<String> currentPrefixes = new ArrayList<>();
 
@@ -91,22 +94,5 @@ public class CallsignToCountryMapper {
         }
         return "Unknown"; // 未找到匹配
     }
-    //通用调用方法
-    public static String getCountryByCallsign(String callsign) {
-// 获取当前正在运行的Java文件的路径
-        String currentPath = System.getProperty("user.dir");
 
-        try {
-            CallsignToCountryMapper mapper = new CallsignToCountryMapper(currentPath+"\\common\\cty.txt");
-            return mapper.getCountry(callsign);
-        } catch (IOException e) {
-            e.printStackTrace();
-            return "Unknown";
-        }
-    }
-    // 示例用法
-    public static void main(String[] args) {
-        // 获取当前运行路径
-        System.out.println(getCountryByCallsign("XX9XX0"));
-    }
 }

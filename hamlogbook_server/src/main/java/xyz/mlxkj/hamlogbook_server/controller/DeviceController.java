@@ -48,6 +48,10 @@ public class DeviceController {
     public Result getDeviceNameAndDno() {
         return Result.success(deviceService.getDeviceNameAndDno());
     }
+    @GetMapping("/getById")
+    public Result getById(@RequestParam("id") String id) {
+        return deviceService.getById(id);
+    }
 
 
 }

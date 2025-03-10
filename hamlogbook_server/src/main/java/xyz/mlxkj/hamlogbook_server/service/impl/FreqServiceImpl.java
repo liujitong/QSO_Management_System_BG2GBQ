@@ -44,4 +44,17 @@ public class FreqServiceImpl extends ServiceImpl<FreqMapper, Freq> implements IF
         }
         return Result.success(freqData);
     }
+
+    @Override
+    public Result getByName(String name) {
+
+        //通过Name查询
+        Freq freq = freqMapper.selectByName(name);
+        //判定是否查询到
+        if(freq != null){
+            return Result.success(freq);
+        }else{
+            return Result.fail("查询失败");
+        }
+    }
 }

@@ -19,4 +19,6 @@ public interface IDeviceService extends IService<Device> {
     String getMaxId();
 
     String[] getDeviceNameAndDno();
+
+    Result getById(String id);
 }

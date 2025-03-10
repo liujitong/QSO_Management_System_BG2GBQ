@@ -5,6 +5,15 @@ import RegisterView from '../views/RegisterView.vue'
 
 const routes = [
   {
+    path:'/',
+    name:'Main',
+    component: () => import(/* webpackChunkName: "main" */ '../views/MainView.vue'),
+    //设置标题
+    meta:{
+      title:'首页'
+    }
+  },
+  {
     path:'/sign/:id',
     name:'Sign',
     component: () => import(/* webpackChunkName: "sign" */ '../views/visitor/SignView.vue'),

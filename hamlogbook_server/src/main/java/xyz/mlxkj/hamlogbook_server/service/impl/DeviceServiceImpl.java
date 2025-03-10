@@ -59,4 +59,19 @@ public class DeviceServiceImpl extends ServiceImpl<DeviceMapper, Device> impleme
         //获取所有设备的设备名称和设备编号，设备名称+' '+设备编号
         return deviceMapper.getDeviceNameAndDno();
     }
+
+    @Override
+    public Result getById(String id) {
+        if(id == null || id.equals("")){
+            return Result.fail("id不能为空");
+        }
+        Device device = deviceMapper.selectById(id);
+        if(device == null){
+            return Result.fail("未查询到数据");
+        }
+        //查询到了
+        //devicesno置空
+        device.setDeviceSno("");
+        return Result.success(device);
+    }
 }

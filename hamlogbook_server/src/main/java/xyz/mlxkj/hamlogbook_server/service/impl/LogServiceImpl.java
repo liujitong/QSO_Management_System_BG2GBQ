@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.beans.factory.annotation.Autowired;
+import xyz.mlxkj.hamlogbook_server.common.NationResolver;
 import xyz.mlxkj.hamlogbook_server.common.Result;
 import xyz.mlxkj.hamlogbook_server.model.Log;
 import xyz.mlxkj.hamlogbook_server.dao.LogMapper;
@@ -64,5 +65,50 @@ public class LogServiceImpl extends ServiceImpl<LogMapper, Log> implements ILogS
             return Result.fail("NoData");
         }
         return Result.success(logData);
+    }
+
+    @Override
+    public Result getListPublic(Integer page, Integer size, String callsign, String start, String end) {
+
+        // 分页查询
+        Page<Log> pageList = new Page<>(page, size);
+        QueryWrapper<Log> queryWrapper = new QueryWrapper<>();
+
+        // 判断是否有呼号
+        if (callsign != null && !callsign.equals("")) {
+            queryWrapper.eq("callsign", callsign);
+        }
+
+        // 判断是否有时间
+        if (start != null && !start.equals("") && end != null && !end.equals("")) {
+            queryWrapper.between("time", start, end);
+        }
+
+        // 按时间最近至最远排序
+        queryWrapper.orderByDesc("time");
+
+        // 查询
+        IPage<Log> logsData = logMapper.selectPage(pageList, queryWrapper);
+
+        // 判断是否查询到
+        if (logsData == null || logsData.getRecords().isEmpty()) {
+            return Result.fail("未查询到数据");
+        }
+        NationResolver nationResolver = new NationResolver();
+
+
+        // 只返回呼号/时间/频率/模式/QSL状态/国家/自身天线系统/自身设备id/设备功率
+        for (Log log : logsData.getRecords()) {
+            log.setId(-1);
+            log.setDeviceO(null);
+            log.setWattO(null);
+            log.setQthOGrid(null);
+            log.setQthOLoc(null);
+            log.setNote(null);
+            log.setAnt(null);
+            log.setRegion(nationResolver.resolveCallsignToString(log.getCallsign()));
+        }
+
+        return Result.success(pageList);
     }
 }

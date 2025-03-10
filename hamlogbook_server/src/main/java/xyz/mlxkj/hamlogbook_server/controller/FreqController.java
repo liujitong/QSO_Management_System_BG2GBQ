@@ -51,4 +51,10 @@ public class FreqController {
         return freqService.save(freq) ? Result.success("Add success") : Result.fail("Add failed");
     }
 
+    @GetMapping("/getByName")
+    public Result getByName(@RequestParam(value = "name") String name){
+        return freqService.getByName(name);
+    }
+
+
 }

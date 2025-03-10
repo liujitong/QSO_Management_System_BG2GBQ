@@ -105,7 +105,7 @@
         icon="warning"
         title="您还未签收，请注意查收"
         v-if = "this.log.qslStatus==='2'"
-        :sub-title= "formattedSubTitle"
+        sub-title= "Please Wait"
       >
       </el-result>
       <el-result

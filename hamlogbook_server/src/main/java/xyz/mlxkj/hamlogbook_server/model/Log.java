@@ -131,4 +131,8 @@ public class Log implements Serializable {
      */
     @TableField("station")
     private Integer station;
+
+//    呼号对应region，不在数据库中
+    @TableField(exist = false)
+    private String region;
 }

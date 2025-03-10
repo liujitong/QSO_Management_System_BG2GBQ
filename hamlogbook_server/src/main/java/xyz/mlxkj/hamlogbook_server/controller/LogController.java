@@ -33,6 +33,16 @@ public class LogController {
                        @RequestParam(value = "qsl_recv", required = false) String qsl_recv) {
         return logService.getList_admin(page, size, callsign, station, device, start, end, qsl_send, qsl_recv);
     }
+    //所有人均可访问的查询接口
+    //查询所有通联日志，并配置分页，同时做到可以通过呼号查询、时间查询(只查询大概数据)
+    @RequestMapping("/getListPublic")
+    public Result list(@RequestParam(value = "page", defaultValue = "1", required = false) Integer page,
+                       @RequestParam(value = "size", defaultValue = "5", required = false) Integer size,
+                       @RequestParam(value = "callsign", required = false) String callsign,
+                       @RequestParam(value = "start", required = false) String start,
+                       @RequestParam(value = "end", required = false) String end) {
+        return logService.getListPublic(page, size, callsign, start, end);
+    }
 
     @PostMapping("/add")
     public Result add(@RequestBody Log log){

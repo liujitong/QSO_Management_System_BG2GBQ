@@ -1,6 +1,7 @@
 package xyz.mlxkj.hamlogbook_server.dao;
 
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Select;
 import xyz.mlxkj.hamlogbook_server.model.Freq;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 
@@ -15,4 +16,6 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 @Mapper
 public interface FreqMapper extends BaseMapper<Freq> {
 
+    @Select("SELECT * FROM freq WHERE name = #{name}")
+    Freq selectByName(String name);
 }

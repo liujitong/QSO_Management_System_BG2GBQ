@@ -15,4 +15,6 @@ import com.baomidou.mybatisplus.extension.service.IService;
 public interface IFreqService extends IService<Freq> {
 
     Result getList(Integer currentPage, Integer pageSize, String name);
+
+    Result getByName(String name);
 }
