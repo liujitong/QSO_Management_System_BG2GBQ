@@ -111,4 +111,32 @@ public class LogServiceImpl extends ServiceImpl<LogMapper, Log> implements ILogS
 
         return Result.success(pageList);
     }
+
+    @Override
+    public Result getLogByCallsignAndBase64Id(String base64Id, String callsign) {
+        if (base64Id == null || base64Id.equals("")) {
+            return Result.fail("id不能为空");
+        }
+        //进行Base64解码
+        String id = new String(java.util.Base64.getDecoder().decode(base64Id));
+        //如果解码不是数字或者解码失败
+        if (!id.matches("[0-9]+")) {
+            return Result.fail("id不合法");
+        }
+        int id_int = Integer.parseInt(id);
+        //通过Mapper查询
+        Log log = logMapper.selectById(id_int);
+        //判断是否查询到
+        if (log == null) {
+            return Result.fail("未查询到数据");
+        }
+        //判断是否呼号相同
+        if (!log.getCallsign().equals(callsign)) {
+            return Result.fail("呼号不匹配");
+        }
+        //将id置空
+        log.setId(-1);
+        //返回结果
+        return Result.success(log);
+    }
 }

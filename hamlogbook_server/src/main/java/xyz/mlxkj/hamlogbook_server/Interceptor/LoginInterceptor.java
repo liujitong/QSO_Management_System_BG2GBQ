@@ -23,7 +23,8 @@ public class LoginInterceptor implements HandlerInterceptor {
             "/freq/getByName",//获取名称
             "/station/getAllStation",//获取所有台站地址
             "/error",//错误页面
-            "/log/getListPublic"//查询通联日志(非管理员)
+            "/log/getListPublic",//查询通联日志(非管理员)
+            "/log/getLogByCallsignAndBase64Id"//
     ));
 
     // 定义路径权限配置（按匹配顺序排列）

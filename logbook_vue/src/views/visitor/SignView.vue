@@ -37,16 +37,15 @@
       </template>
     </el-table-column>
     <el-table-column prop="mode" label="模式"  width="80"></el-table-column>
-    <el-table-column prop="deviceSelfId" label="我的设备">
+    <el-table-column prop="deviceId" label="我的设备">
       <template v-slot="scope">
-      <el-button type="text" @click="handleDeviceClick(scope.row.deviceSelfId)">
-        {{ scope.row.deviceSelfId }}
+      <el-button type="text" @click="handleDeviceClick(scope.row.deviceId)">
+        {{ scope.row.deviceId }}
       </el-button>
       </template>
     </el-table-column>
 
-    <el-table-column prop="antSelf" label="我的天馈"></el-table-column>
-    <!-- 国内不适用UTC时间 -->
+    <el-table-column prop="ant" label="我的天馈"></el-table-column>
     <!-- <el-table-column prop="timeUtc" label="UTC时间"></el-table-column> -->
     <el-table-column prop="time" label="北京时间（UTC+08:00）" width="180">
       <template v-slot="scope">
@@ -56,18 +55,18 @@
     <!-- 将信号报告合并成一个 -->
     <el-table-column label="信号报告（我/您）" width="100">
       <template v-slot="scope">
-        {{ scope.row.rstSelf }}/{{ scope.row.rstOthe }}
+        {{ scope.row.rstS }}/{{ scope.row.rstO }}
       </template>
     </el-table-column>
     <!-- 功率也合并成一个 -->
     <el-table-column label="功率（我/您）" width="120">
       <template v-slot="scope">
-        {{ scope.row.watSelf }}/{{ scope.row.watOthe }}
+        {{ scope.row.wattS }}/{{ scope.row.wattO }}
       </template>
     </el-table-column>
-    <el-table-column prop="deviceAntOther" label="您的设备和天馈" width="200"></el-table-column>
-    <el-table-column prop="qthOtherJingwei" label="您的经纬度" width="150"></el-table-column>
-    <el-table-column prop="qthOtherMeideng" label="您的网格" width="100"></el-table-column>
+    <el-table-column prop="deviceO" label="您的设备和天馈" width="200"></el-table-column>
+    <el-table-column prop="qthOLoc" label="您的经纬度" width="150"></el-table-column>
+    <el-table-column prop="qthOGrid" label="您的网格" width="100"></el-table-column>
     <!-- 卡片 -->
     <el-table-column prop="qslno" label="QSL卡片编号" width="120">
       <template v-slot="scope">
@@ -218,21 +217,18 @@ export default {
       callsign: "",
       freq: "",
       mode: "",
-      deviceSelfId: "",
-      antSelf: "",
-      timeUtc: "",
+      deviceId: "",
+      ant: "",
       time: "",
-      rstSelf: "",
-      rstOthe: "",
-      watSelf: "",
-      watOthe: "",
-      deviceAntOther: "",
-      qthOtherJingwei: "",
-      qthOtherMeideng: "",
-      qslStatus: "",
-      qslRecieveStatus: "",
-      qslMailStatus: "",
-      qslMailTrack: "",
+      rstS: "",
+      rstO: "",
+      wattS: "",
+      watO: "",
+      deviceO: "",
+      qthOLoc: "",
+      qthOGrid: "",
+      qslSend: "",
+      qslReceive: "",
       note: "",
       qslno: ""
       }
@@ -252,11 +248,10 @@ export default {
       return new Promise((resolve, reject) => {
         if(this.callsign_input === ""){
           this.$message.error('呼号不能为空')
-
           return
         }
         this.callsign_input = this.callsign_input.toUpperCase()
-        this.$axios.get('/api/log/getById_and_Callsign?id='+this.$route.params.id+'&callsign='+this.callsign_input).then(res => {
+        this.$axios.get('/api/log/getLogByCallsignAndBase64Id?Base64Id='+this.$route.params.id+'&callsign='+this.callsign_input).then(res => {
           if(res.data.message === "呼号不匹配"){
             this.$message.error('呼号数据不匹配')
             reject(new Error('Error'))

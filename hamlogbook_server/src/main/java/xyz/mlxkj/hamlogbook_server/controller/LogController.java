@@ -57,5 +57,10 @@ public class LogController {
         return logService.removeById(id) ? Result.success("Delete success") : Result.fail("Delete failed");
     }
 
+    @GetMapping("/getLogByCallsignAndBase64Id")
+    public Result getLogByCallsignAndBase64Id (@RequestParam(value = "Base64Id")String Base64Id,@RequestParam(value = "callsign") String Callsign) {
+        return logService.getLogByCallsignAndBase64Id(Base64Id,Callsign);
+    }
+
 
 }

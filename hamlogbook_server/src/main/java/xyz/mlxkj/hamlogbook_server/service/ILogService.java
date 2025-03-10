@@ -17,4 +17,6 @@ public interface ILogService extends IService<Log> {
     Result getList_admin(Integer page, Integer size, String callsign, String station, String device, String start, String end, String qslSend, String qslRecv);
 
     Result getListPublic(Integer page, Integer size, String callsign, String start, String end);
+
+    Result getLogByCallsignAndBase64Id(String base64Id, String callsign);
 }
