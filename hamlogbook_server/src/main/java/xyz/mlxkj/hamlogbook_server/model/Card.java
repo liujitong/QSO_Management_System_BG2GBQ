@@ -49,4 +49,10 @@ public class Card implements Serializable {
      */
     @TableField("number")
     private Integer number;
+
+    public Card(String call, String number, String number1) {
+        callsign=call;
+        receive=number;
+        send=number1;
+    }
 }

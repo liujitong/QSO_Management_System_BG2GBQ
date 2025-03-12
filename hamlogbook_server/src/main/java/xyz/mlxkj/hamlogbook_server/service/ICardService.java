@@ -15,4 +15,10 @@ import com.baomidou.mybatisplus.extension.service.IService;
 public interface ICardService extends IService<Card> {
 
     Result getList(Integer currentPage, Integer pageSize, String callsign);
+
+    Result send(String id, String mailWay, String mailNo, String qslno);
+
+    Result receive(String id);
+
+    Result sign(String id);
 }

@@ -67,7 +67,7 @@ public class Log implements Serializable {
     private LocalDateTime time;
 
     /**
-     *  自身信号报告
+     * 自身信号报告
      */
     @TableField("rst_s")
     private String rstS;
@@ -132,7 +132,11 @@ public class Log implements Serializable {
     @TableField("station")
     private Integer station;
 
-//    呼号对应region，不在数据库中
+    //    呼号对应region，不在数据库中
     @TableField(exist = false)
     private String region;
+
+//    Base64Id
+    @TableField(exist = false)
+    private String Base64Id;
 }

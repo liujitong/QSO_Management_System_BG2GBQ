@@ -1,10 +1,6 @@
-const { defineConfig } = require('@vue/cli-service')
+const { defineConfig } = require('@vue/cli-service');
 module.exports = defineConfig({
-  transpileDependencies: true
-})
-module.exports = {
-  // publicPath: './',
-  // assetsDir: 'static',
+  transpileDependencies: true,
   devServer: {
     host: 'localhost',
     open: true, // 自动打开浏览器
@@ -13,7 +9,7 @@ module.exports = {
     //比如 /api/login就是yourip:8089/login
     proxy: {
       '/api': {
-        target: 'http://localhost:8089',
+        target: 'http://localhost:8089/',
         changeOrigin: true,
         pathRewrite: {
           '^/api': ''
@@ -21,4 +17,4 @@ module.exports = {
       },
     }
   }
-}
+});

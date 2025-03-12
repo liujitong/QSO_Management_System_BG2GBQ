@@ -78,7 +78,7 @@
     <!-- 邮寄状态 -->
     <el-table-column prop="qslMailStatus" label="邮寄状态" width="100">
       <template v-slot="scope">
-      <el-button type="text" @click="handleQslRecieveStatusClick(scope.row.qslMailStatus)">
+      <el-button type="text" @click="handleqslReceiveClick(scope.row.qslMailStatus)">
         {{ scope.row.qslMailStatus }}
       </el-button>
       </template>
@@ -96,21 +96,21 @@
     <el-result
         icon="success"
         title="您已签收"
-        v-if = "this.log.qslStatus==='3'"
+        v-if = "this.log.qslSend==='3'"
         :sub-title= "formattedSubTitle_succ"
       >
       </el-result>
       <el-result
         icon="warning"
         title="您还未签收，请注意查收"
-        v-if = "this.log.qslStatus==='2'"
+        v-if = "this.log.qslSend==='2'"
         sub-title= "Please Wait"
       >
       </el-result>
       <el-result
         icon="info"
         title="您无需QSL卡片"
-        v-if = "this.log.qslStatus==='0'"
+        v-if = "this.log.qslSend==='0'"
         sub-title="谢谢您的通联"
       >
     </el-result>
@@ -120,17 +120,17 @@
         <el-card shadow="hover" style="max-width: 600px; width: 100%;" >
           <el-form :model="form" label-width="auto">
         <el-form-item label="您使用的设备和天馈情况">
-          <el-input v-model="log.deviceAntOther" placeholder="请输入设备名称"></el-input>
+          <el-input v-model="log.deviceO" placeholder="请输入设备名称"></el-input>
         </el-form-item>
         <el-form-item label="您的功率">
-          <el-input v-model="log.watOthe" placeholder="请输入功率"></el-input>
+          <el-input v-model="log.wattO" placeholder="请输入功率"></el-input>
         </el-form-item>
         <el-form-item label="您的信号报告">
-          <el-input v-model="log.rstOthe" placeholder="请输入信号报告"></el-input>
+          <el-input v-model="log.rstO" placeholder="请输入信号报告"></el-input>
         </el-form-item>
         <!-- 经纬度 -->
         <el-form-item label="您的经纬度">
-          <el-input v-model="log.qthOtherJingwei" placeholder="请输入经纬度"></el-input>
+          <el-input v-model="log.qthOLoc" placeholder="请输入经纬度"></el-input>
         </el-form-item>
         <!-- 请求定位 -->
         <el-form-item label="请求定位">
@@ -145,7 +145,7 @@
         </el-form-item>
         <!-- 梅登海德坐标 -->
         <el-form-item label="您的梅登海德坐标">
-          <el-input v-model="log.qthOtherMeideng" placeholder="请输入梅登海德坐标"></el-input>
+          <el-input v-model="log.qthOGrid" placeholder="请输入梅登海德坐标"></el-input>
         </el-form-item>
         <!-- 经纬度转梅登海德坐标 -->
         <el-form-item label="经纬度转梅登海德坐标">
@@ -223,14 +223,16 @@ export default {
       rstS: "",
       rstO: "",
       wattS: "",
-      watO: "",
+      wattO: "",
       deviceO: "",
       qthOLoc: "",
       qthOGrid: "",
       qslSend: "",
       qslReceive: "",
       note: "",
-      qslno: ""
+      qslno: "",
+      qslMailStatus: "",
+      qslMailTrack: "",
       }
     };
   },
@@ -279,8 +281,8 @@ export default {
     getConfirmStatus(){
       if(this.loading === false){
         this.$axios.get('/api/confirm/IsConfirm?id='+this.$route.params.id).then(res => {
-          //如果log.qslStatus为3，说明不需要QSL卡片
-          if(this.log.qslStatus === "3"){
+          //如果log.qslSend为3，说明不需要QSL卡片
+          if(this.log.qslSend === "3"){
             this.step = 3
             return;
           }
@@ -385,14 +387,13 @@ export default {
         }
       })
     },
-    handleQslRecieveStatusClick(status) {
+    handleqslReceiveClick(status) {
       this.$alert(
         '邮寄方式：' + status + '<br/>' + '邮寄追踪：' + this.log.qslMailTrack,
         '邮寄状态',
         {
           confirmButtonText: '确定',
           dangerouslyUseHTMLString: true,
-          
         }
       );
     },
@@ -406,15 +407,15 @@ export default {
 
     jingweiToMeideng(){
         //如果经纬度为空，弹出提示
-        if(this.log.qthOtherJingwei === "" || this.log.qthOtherJingwei === null){
+        if(this.log.qthOLoc === "" || this.log.qthOLoc === null){
         this.$message({
         message: '经纬度不能为空',
         type: 'error'
         });
         return
         }
-        // 假设this.log.qthOtherJingwei包含经纬度，格式为"经度,纬度"  
-        let jingwei = this.log.qthOtherJingwei.split(',');  
+        // 假设this.log.qthOLoc包含经纬度，格式为"经度,纬度"  
+        let jingwei = this.log.qthOLoc.split(',');  
         var lon = parseFloat(jingwei[0]); // 转换为浮点数以确保精度  
         var lat = parseFloat(jingwei[1]);  
           
@@ -432,20 +433,20 @@ export default {
         let subsquare1 = Math.floor(((lon + 180) % 2) * 12);  
         let subsquare2 = Math.floor(((lat + 90) % 1) * 24);  
         code = code + String.fromCharCode('a'.charCodeAt(0) + subsquare1) + String.fromCharCode('a'.charCodeAt(0) + subsquare2);  
-        // 将最终的梅登海德坐标保存到this.log.qthOtherMeideng  
-        this.log.qthOtherMeideng = code;  
+        // 将最终的梅登海德坐标保存到this.log.qthOGrid  
+        this.log.qthOGrid = code;  
       
     },
     meidengToJingwei(){
       //如果梅登海德坐标为空，弹出提示
-      if(this.log.qthOtherMeideng === "" || this.log.qthOtherMeideng === null){
+      if(this.log.qthOGrid === "" || this.log.qthOGrid === null){
         this.$message({
         message: '梅登海德坐标不能为空',
         type: 'error'
         });
         return
       }
-      let code = this.log.qthOtherMeideng
+      let code = this.log.qthOGrid
       if(code.length != 6){
         alert('请输入6位梅登海德')
         return
@@ -467,8 +468,8 @@ export default {
 
       let lon=parseFloat((code[0].charCodeAt(0)-'A'.charCodeAt(0))*20+code[2]*2+(code[4].charCodeAt(0)-'a'.charCodeAt(0)) * 5 / 60 - 180)
       let lat=parseFloat((code[1].charCodeAt(0)-'A'.charCodeAt(0))*10+code[3]*1+(code[5].charCodeAt(0)-'a'.charCodeAt(0))* 2.5 / 60 - 90)
-      this.log.qthOtherJingwei = lon.toFixed(3) + ',' + lat.toFixed(3)
-      this.log.qthOtherMeideng=code
+      this.log.qthOLoc = lon.toFixed(3) + ',' + lat.toFixed(3)
+      this.log.qthOGrid=code
       //弹出提示Elementplus
       this.$message({
         message: '转换成功',
@@ -480,7 +481,7 @@ export default {
       if (navigator.geolocation) {
         navigator.geolocation.getCurrentPosition(
           position => {
-        this.log.qthOtherJingwei = position.coords.longitude.toFixed(3) + ',' + position.coords.latitude.toFixed(3);
+        this.log.qthOLoc = position.coords.longitude.toFixed(3) + ',' + position.coords.latitude.toFixed(3);
           },
           error => {
         alert('定位失败' + error.message);
@@ -491,38 +492,39 @@ export default {
       }
     },
     submitForm() {
-        //确认通联信息
-        //弹出二次确认
-        this.$confirm('确定提交通联确认吗？', '提示', {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }).then(() => {
-        //提交通联确认
-        //提交表单
-        this.$axios.post('/api/confirm/log',this.log).then(res => {
-          //如果提交成功，弹出提示
-          if(res.data.message=="successfully"){
-            this.$message({
-              message: '提交成功',
-              type: 'success'
-            });
-            //确定通联后，step+1
-            this.getConfirmStatus()
-          }
-          //如果提交失败，弹出提示
-          else{
-            this.$message.error('提交失败')
-          }
-        }).catch(() => {
-          this.$message.error('提交失败')
-        });
-        }).catch(() => {
+    //弹出二次确认
+    this.$confirm('确定提交通联确认吗？', '提示', {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning'
+    }).then(() => {
+      //提交通联确认
+      //提交表单
+      // geilog添加base64id
+      this.log.base64Id = this.$route.params.id;
+      this.$axios.post('/api/confirm/log',this.log,).then(res => {
+        //如果提交成功，弹出提示
+        if(res.data.message=="successfully"){
           this.$message({
-            type: 'info',
-            message: '已取消提交'
+            message: '提交成功',
+            type: 'success'
           });
+          //确定通联后，step+1
+          this.getConfirmStatus()
+        }
+        //如果提交失败，弹出提示
+        else{
+          this.$message.error('提交失败')
+        }
+      }).catch(() => {
+        this.$message.error('提交失败')
+      });
+      }).catch(() => {
+        this.$message({
+          type: 'info',
+          message: '已取消提交'
         });
+      });
     },
     submitConfirm(){
     //签收卡片
@@ -533,7 +535,7 @@ export default {
       type: 'warning'
     }).then(() => {
       //请求/api/card/sign_a_card
-      this.$axios.post('/api/card/sign_a_card?id='+this.$route.params.id).then(res => {
+      this.$axios.post('/api/card/sign?id='+this.$route.params.id).then(res => {
         //如果签收成功，弹出提示
         if(res.data.message=="successfully"){
           this.$message({

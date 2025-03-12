@@ -120,6 +120,17 @@
                 </executions>
             </plugin>
         </plugins>
+        <resources>
+        <resource>
+            <directory>src/main/resources</directory>
+            <!-- 如果需要包括其他类型的文件，可以在这里指定 -->
+            <includes>
+                <include>cty.txt</include>
+                <include>application.yml</include>
+                <!-- 其他需要包含的文件类型 -->
+            </includes>
+        </resource>
+    </resources>
     </build>
 
 

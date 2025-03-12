@@ -55,7 +55,7 @@ public class NationResolver {
     //首先CallsignToCountryMapper类中的方法需要调用，但是该类并没有实例化，所以需要实例化
       CallsignToCountryMapper callsignToCountryMapper = null;
       try {
-          callsignToCountryMapper = new CallsignToCountryMapper("src/main/java/xyz/mlxkj/hamlogbook_server/common/cty.txt");
+          callsignToCountryMapper = new CallsignToCountryMapper("cty.txt");
       } catch (IOException e) {
           throw new RuntimeException(e);
       }

@@ -48,4 +48,9 @@ public class Mail implements Serializable {
      */
     @TableField("qslno")
     private String qslno;
+
+    public Mail(int i, String s) {
+        this.logid=i;
+        this.mailTrack=s;
+    }
 }

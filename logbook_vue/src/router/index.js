@@ -1,8 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
-
-import RegisterView from '../views/RegisterView.vue'
-
 const routes = [
   {
     path:'/',
@@ -34,7 +31,7 @@ const routes = [
   {
     path: '/register',
     name: 'RegisterView',
-    component: RegisterView
+    component: () => import('../views/RegisterView.vue')
   },
   {
     path:'/login',

@@ -24,8 +24,15 @@ public class LoginInterceptor implements HandlerInterceptor {
             "/station/getAllStation",//获取所有台站地址
             "/error",//错误页面
             "/log/getListPublic",//查询通联日志(非管理员)
-            "/log/getLogByCallsignAndBase64Id"//
+            "/log/getLogByCallsignAndBase64Id",//
+            "/confirm/",//确认表
+            "/getAddressEmail",
+            "/card/sign",
+            "/card/send",
+            "/card/receive"
+
     ));
+
 
     // 定义路径权限配置（按匹配顺序排列）
     private static final List<PathPermission> PATH_PERMISSIONS = Arrays.asList(

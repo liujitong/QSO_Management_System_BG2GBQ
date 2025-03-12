@@ -1,6 +1,8 @@
 package xyz.mlxkj.hamlogbook_server.dao;
 
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Update;
 import xyz.mlxkj.hamlogbook_server.model.Card;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 
@@ -15,4 +17,6 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 @Mapper
 public interface CardMapper extends BaseMapper<Card> {
 
+    @Update("update card set send = #{number} where callsign = #{call}")
+    int updateSend(@Param("call") String call, @Param("number")  String number);
 }

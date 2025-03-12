@@ -37,15 +37,15 @@ empty-text="暂无数据"
     </template>
   </el-table-column>
   <el-table-column prop="mode" label="模式"  width="80"></el-table-column>
-  <el-table-column prop="deviceSelfId" label="我的设备">
+  <el-table-column prop="deviceId" label="我的设备">
     <template v-slot="scope">
-    <el-button type="text" @click="handleDeviceClick(scope.row.deviceSelfId)">
-      {{ scope.row.deviceSelfId }}
+    <el-button type="text" @click="handleDeviceClick(scope.row.deviceId)">
+      {{ scope.row.deviceId }}
     </el-button>
     </template>
   </el-table-column>
 
-  <el-table-column prop="antSelf" label="我的天馈"></el-table-column>
+  <el-table-column prop="ant" label="我的天馈"></el-table-column>
   <!-- 国内不适用UTC时间 -->
   <!-- <el-table-column prop="timeUtc" label="UTC时间"></el-table-column> -->
   <el-table-column prop="time" label="北京时间（UTC+08:00）" width="180">
@@ -56,18 +56,18 @@ empty-text="暂无数据"
   <!-- 将信号报告合并成一个 -->
   <el-table-column label="信号报告（我/您）" width="100">
     <template v-slot="scope">
-      {{ scope.row.rstSelf }}/{{ scope.row.rstOthe }}
+      {{ scope.row.rstS }}/{{ scope.row.rstO }}
     </template>
   </el-table-column>
   <!-- 功率也合并成一个 -->
   <el-table-column label="功率（我/您）" width="120">
     <template v-slot="scope">
-      {{ scope.row.watSelf }}/{{ scope.row.watOthe }}
+      {{ scope.row.wattS }}/{{ scope.row.wattO }}
     </template>
   </el-table-column>
-  <el-table-column prop="deviceAntOther" label="您的设备和天馈" width="200"></el-table-column>
-  <el-table-column prop="qthOtherJingwei" label="您的经纬度" width="150"></el-table-column>
-  <el-table-column prop="qthOtherMeideng" label="您的网格" width="100"></el-table-column>
+  <el-table-column prop="deviceO" label="您的设备和天馈" width="200"></el-table-column>
+  <el-table-column prop="qthOLoc" label="您的经纬度" width="150"></el-table-column>
+  <el-table-column prop="qthOGrid" label="您的网格" width="100"></el-table-column>
 </el-table>
 
 <div class="step"  v-if="this.loading===false">
@@ -82,17 +82,17 @@ empty-text="暂无数据"
       <el-card shadow="hover" style="max-width: 600px; width: 100%;" >
         <el-form :model="form" label-width="auto">
       <el-form-item label="您使用的设备和天馈情况">
-        <el-input v-model="log.deviceAntOther" placeholder="请输入设备名称"></el-input>
+        <el-input v-model="log.deviceO" placeholder="请输入设备名称"></el-input>
       </el-form-item>
       <el-form-item label="您的功率">
-        <el-input v-model="log.watOthe" placeholder="请输入功率"></el-input>
+        <el-input v-model="log.wattO" placeholder="请输入功率"></el-input>
       </el-form-item>
       <el-form-item label="您的信号报告">
-        <el-input v-model="log.rstOthe" placeholder="请输入信号报告"></el-input>
+        <el-input v-model="log.rstO" placeholder="请输入信号报告"></el-input>
       </el-form-item>
       <!-- 经纬度 -->
       <el-form-item label="您的经纬度">
-        <el-input v-model="log.qthOtherJingwei" placeholder="请输入经纬度"></el-input>
+        <el-input v-model="log.qthOLoc" placeholder="请输入经纬度"></el-input>
       </el-form-item>
       <!-- 请求定位 -->
       <el-form-item label="请求定位">
@@ -107,7 +107,7 @@ empty-text="暂无数据"
       </el-form-item>
       <!-- 梅登海德坐标 -->
       <el-form-item label="您的梅登海德坐标">
-        <el-input v-model="log.qthOtherMeideng" placeholder="请输入梅登海德坐标"></el-input>
+        <el-input v-model="log.qthOGrid" placeholder="请输入梅登海德坐标"></el-input>
       </el-form-item>
       <!-- 经纬度转梅登海德坐标 -->
       <el-form-item label="经纬度转梅登海德坐标">
@@ -140,59 +140,38 @@ empty-text="暂无数据"
 
  <!-- 发送情况卡片 -->
   <div style="display: flex; justify-content: center;" v-if="this.step===2">
-    <el-card shadow="hover" style="max-width: 600px; width: 100%;">
+        <el-card shadow="hover" style="max-width: 600px; width: 100%;">
+          <el-button type="primary" @click="SendYourAddr()">发送您的地址</el-button>
+          <!-- 一个按钮获取BG2GBQ地址 -->
+          <el-button type="primary" @click="getMyAddr()">获取本人地址</el-button>
       <!-- 根据QSL_status展示一个result -->
       <el-result
         icon="warning"
         title="还未发出"
-        v-if = "this.log.qslStatus==='1'"
+        v-if = "this.log.qslSend==='1'"
         sub-title="谢谢您的通联">
       </el-result>
       <el-result
         icon="success"
         title="已经发出"
-        v-if = "this.log.qslStatus==='2'"
+        v-if = "this.log.qslSend==='2'"
         sub-title="Has been mailed"
       >
       </el-result>
         <el-form :model="log" label-width="auto">
-        <el-form-item label="QSL卡片编号"  v-if = "this.log.qslStatus==='2'">
+        <el-form-item label="QSL卡片编号"  v-if = "this.log.qslSend==='2'">
         <el-button type="text" @click="handleQslnoClick(log.qslno)">{{ log.qslno }}</el-button>
         </el-form-item>
-        <el-form-item label="QSL卡片寄出方式"  v-if = "this.log.qslStatus==='2'">
+        <el-form-item label="QSL卡片寄出方式"  v-if = "this.log.qslSend==='2'">
           <span>{{ log.qslMailStatus }}</span>
         </el-form-item>
-        <el-form-item label="邮寄状态查询"  v-if = "this.log.qslStatus==='2'">
+        <el-form-item label="邮寄状态查询"  v-if = "this.log.qslSend==='2'">
           <el-button type="primary" @click="handleQslMailStatus(log.qslMailStatus)">查看</el-button>
         </el-form-item>
-        <el-form-item label="邮寄状态（日志系统自动生成）" v-if = "this.log.qslStatus==='2'">
+        <el-form-item label="邮寄状态（日志系统自动生成）" v-if = "this.log.qslSend==='2'">
           <span>{{ log.qslMailTrack }}</span>
         </el-form-item>         
       </el-form>
-    </el-card>
-  </div>
- <!--这里是地址表单收集地址，电话，姓名，邮政编码-->
-  <div style="display: flex; justify-content: center;" v-if="this.step===2&&this.log.qslStatus!=='2'">
-    <el-card shadow="hover" style="max-width: 600px; width: 100%;" >
-      <!-- 提示语 -->
-      <span style="margin-bottom: 10px; ">请填写您的地址信息</span>
-      <el-form :model="addr" label-width="auto" style="margin-top: 10px">
-        <el-form-item label="您的姓名">
-          <el-input v-model="addr.name" placeholder="请输入姓名"></el-input>
-        </el-form-item>
-        <el-form-item label="您的电话">
-          <el-input v-model="addr.telephone" placeholder="请输入电话"></el-input>
-        </el-form-item>
-        <el-form-item label="您的地址">
-          <el-input v-model="addr.address" placeholder="请输入地址"></el-input>
-        </el-form-item>
-        <el-form-item label="您的邮政编码">
-          <el-input v-model="addr.zipCode" placeholder="请输入邮政编码"></el-input>
-        </el-form-item>
-      </el-form>
-      <el-button type="success" round @click="submitAddr()">提交</el-button>
-      <!-- 提示语 -->
-      <template #footer>如您在本系统中填写过地址信息，将会自动展示，如需更改，可直接提交</template>
     </el-card>
   </div>
 
@@ -200,7 +179,7 @@ empty-text="暂无数据"
  <el-result
       icon="info"
       title="您无需QSL卡片"
-      v-if = "this.log.qslStatus==='0'&&this.step===4"
+      v-if = "this.log.qslSend==='0'&&this.step===3"
       sub-title="谢谢您的通联"
     >
   </el-result>
@@ -208,7 +187,7 @@ empty-text="暂无数据"
   <el-result
       icon="success"
       title="已经发过卡片"
-      v-if = "this.log.qslStatus==='4'&&this.step===4"
+      v-if = "this.log.qslSend==='4'&&this.step===3"
       sub-title="Has been sended"
     > 
   </el-result>
@@ -216,7 +195,7 @@ empty-text="暂无数据"
   <el-result
       icon="success"
       title="已经签收"
-      v-if = "this.log.qslStatus==='3'&&this.step===4"
+      v-if = "this.log.qslSend==='3'&&this.step===3"
       sub-title="Has been signed"
     >
   </el-result>
@@ -258,31 +237,23 @@ data() {
     callsign: "",
     freq: "",
     mode: "",
-    deviceSelfId: "",
-    antSelf: "",
-    timeUtc: "",
+    deviceId: "",
+    ant: "",
     time: "",
-    rstSelf: "",
-    rstOthe: "",
-    watSelf: "",
-    watOthe: "",
-    deviceAntOther: "",
-    qthOtherJingwei: "",
-    qthOtherMeideng: "",
-    qslStatus: "",
-    qslRecieveStatus: "",
+    rstS: "",
+    rstO: "",
+    wattS: "",
+    wattO: "",
+    deviceO: "",
+    qthOLoc: "",
+    qthOGrid: "",
+    qslSend: "",
+    qslReceive: "",
     qslMailStatus: "",
     qslMailTrack: "",
     note: "",
     qslno: ""
     },
-    addr:{
-      name: "",
-      telephone: "",
-      address: "",
-      zipCode: "",
-      callsign: ""
-    }
   }
 },
 methods: {
@@ -297,7 +268,7 @@ methods: {
         return
       }
       this.callsign_input = this.callsign_input.toUpperCase()
-      this.$axios.get('/api/log/getById_and_Callsign?id='+this.$route.params.id+'&callsign='+this.callsign_input).then(res => {
+      this.$axios.get('/api/log/getLogByCallsignAndBase64Id?Base64Id='+this.$route.params.id+'&callsign='+this.callsign_input).then(res => {
         if(res.data.message === "呼号不匹配"){
           this.$message.error('呼号数据不匹配')
           return
@@ -324,16 +295,16 @@ methods: {
   getConfirmStatus(){
     if(this.loading === false){
       this.$axios.get('/api/confirm/IsConfirm?id='+this.$route.params.id).then(res => {
-        if(this.log.qslStatus==='3'){
-            this.step = 4
+        if(this.log.qslSend==='3'){
+            this.step = 3
             return
         }
-        if(this.log.qslStatus==='4'){
-            this.step = 4
+        if(this.log.qslSend==='4'){
+            this.step =3
             return
         }
-        if(this.log.qslStatus==='0'){
-            this.step = 4
+        if(this.log.qslSend==='0'){
+            this.step = 3
             return
         }
         if(res.data.message === "isConfirm"){
@@ -344,7 +315,6 @@ methods: {
         }
         else if(res.data.message === "CardConfirm"){
           this.step = 2
-          this.getAddr()
         }
       }).catch(() => {
         this.$message.error('获取确认状态失败')
@@ -498,15 +468,15 @@ methods: {
 
   jingweiToMeideng(){
       //如果经纬度为空，弹出提示
-      if(this.log.qthOtherJingwei === "" || this.log.qthOtherJingwei === null){
+      if(this.log.qthOLoc === "" || this.log.qthOLoc === null){
       this.$message({
       message: '经纬度不能为空',
       type: 'error'
       });
       return
       }
-      // 假设this.log.qthOtherJingwei包含经纬度，格式为"经度,纬度"  
-      let jingwei = this.log.qthOtherJingwei.split(',');  
+      // 假设this.log.qthOLoc包含经纬度，格式为"经度,纬度"  
+      let jingwei = this.log.qthOLoc.split(',');  
       var lon = parseFloat(jingwei[0]); // 转换为浮点数以确保精度  
       var lat = parseFloat(jingwei[1]);  
       // 计算场(field)  
@@ -521,20 +491,20 @@ methods: {
       let subsquare1 = Math.floor(((lon + 180) % 2) * 12);  
       let subsquare2 = Math.floor(((lat + 90) % 1) * 24);  
       code = code + String.fromCharCode('a'.charCodeAt(0) + subsquare1) + String.fromCharCode('a'.charCodeAt(0) + subsquare2);  
-      // 将最终的梅登海德坐标保存到this.log.qthOtherMeideng  
-      this.log.qthOtherMeideng = code;  
+      // 将最终的梅登海德坐标保存到this.log.qthOGrid  
+      this.log.qthOGrid = code;  
     
   },
   meidengToJingwei(){
     //如果梅登海德坐标为空，弹出提示
-    if(this.log.qthOtherMeideng === "" || this.log.qthOtherMeideng === null){
+    if(this.log.qthOGrid === "" || this.log.qthOGrid === null){
       this.$message({
       message: '梅登海德坐标不能为空',
       type: 'error'
       });
       return
     }
-    let code = this.log.qthOtherMeideng
+    let code = this.log.qthOGrid
     if(code.length != 6){
       alert('请输入6位梅登海德')
       return
@@ -556,8 +526,8 @@ methods: {
 
     let lon=parseFloat((code[0].charCodeAt(0)-'A'.charCodeAt(0))*20+code[2]*2+(code[4].charCodeAt(0)-'a'.charCodeAt(0)) * 5 / 60 - 180)
     let lat=parseFloat((code[1].charCodeAt(0)-'A'.charCodeAt(0))*10+code[3]*1+(code[5].charCodeAt(0)-'a'.charCodeAt(0))* 2.5 / 60 - 90)
-    this.log.qthOtherJingwei = lon.toFixed(4) + ',' + lat.toFixed(4)
-    this.log.qthOtherMeideng=code
+    this.log.qthOLoc = lon.toFixed(4) + ',' + lat.toFixed(4)
+    this.log.qthOGrid=code
     //弹出提示Elementplus
     this.$message({
       message: '转换成功',
@@ -569,7 +539,7 @@ methods: {
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         position => {
-      this.log.qthOtherJingwei = position.coords.longitude.toFixed(4) + ',' + position.coords.latitude.toFixed(4);
+      this.log.qthOLoc = position.coords.longitude.toFixed(4) + ',' + position.coords.latitude.toFixed(4);
         },
         error => {
       alert('定位失败' + error.message);
@@ -588,7 +558,9 @@ methods: {
     }).then(() => {
       //提交通联确认
       //提交表单
-      this.$axios.post('/api/confirm/log',this.log).then(res => {
+      // geilog添加base64id
+      this.log.base64Id = this.$route.params.id;
+      this.$axios.post('/api/confirm/log',this.log,).then(res => {
         //如果提交成功，弹出提示
         if(res.data.message=="successfully"){
           this.$message({
@@ -597,7 +569,6 @@ methods: {
           });
           //确定通联后，step+1
           this.getConfirmStatus()
-
         }
         //如果提交失败，弹出提示
         else{
@@ -635,8 +606,6 @@ methods: {
           });
           //提交成功后，step+1
           this.getConfirmStatus()
-          //提交过后需要对内容进行判断
-          this.getAddr()
         }
         //如果提交失败，弹出提示
         else{
@@ -650,76 +619,60 @@ methods: {
       });
     });
   },
-  submitAddr(){
-    //弹出二次确认
-    this.$confirm('确定提交地址信息吗？', '提示', {
+  SendYourAddr() {
+    // 弹出一个对话框，有确定和取消
+    this.$confirm('老朋友你好！请将您的地址发送至我的邮箱bg2gbq@mlxkj.xyz，并备注您的日志识别号码：'+this.$route.params.id+' 点击确定将跳转至邮件服务软件，并发送邮件。', '请发送你的地址', {
       confirmButtonText: '确定',
       cancelButtonText: '取消',
       type: 'warning'
     }).then(() => {
-      //将呼号赋值给addr里的callsign
-      this.addr.callsign = this.log.callsign
-      //提交地址信息
-      this.$axios.post('/api/addr/setAddr',this.addr).then(res => {
-        //如果提交成功，弹出提示
-        if(res.data.message=="successfully"){
-          this.$message({
-            message: '提交成功',
-            type: 'success'
-          });
-          //提交成功后，step+1
-          this.step = 2
-        }
-        //如果提交失败，弹出提示
-        else{
-          this.$message.error('提交失败')
-        }
-      })
+      // 点击确定后，跳转至邮箱
+      window.open('mailto:bg2gbq@mlxkj.xyz?subject=我的地址/My Address&body=ID：'+this.$route.params.id)
+      this.$message({
+        type: 'success',
+        message: '已跳转'
+      });
     }).catch(() => {
       this.$message({
         type: 'info',
-        message: '已取消提交'
+        message: '已取消发送'
       });
     });
   },
-  getAddr(){
-    this.getLog()
-    //如果this.log.qslStatus为0
-    if(this.log.qslStatus==='0'){
-      //不查询地址信息
-      this.step = 4
-      return
-    }
-    //如果this.log.qslStatus为4
-    else if(this.log.qslStatus==='4'){
-      this.step = 4
-    }
-    //如果this.log.qslStatus为3
-    else if(this.log.qslStatus==='3'){
-      this.step = 4
-    }
-    //如果this.log.qslStatus为2
-    else if(this.log.qslStatus==='2'){
-      this.step = 2
-      //不查询地址信息
-      return
-    }
-    //获取地址信息
-    this.$axios.get('/api/addr/getAddr?callsign='+this.log.callsign).then(res => {
-      //如果未查询到数据，弹出提示
-      if(!res.data.data){
-        this.$message.error('未查询到地址信息')
-        return
+getMyAddr() {
+  // 弹窗获取访客邮箱地址
+  this.$prompt('请输入您的邮箱地址', '获取您的地址', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    inputPattern: /\S+@\S+\.\S+/,
+    inputErrorMessage: '邮箱格式不正确'
+  }).then(({ value }) => {
+    // 点击确定后，调用后端发送端口
+    this.$axios.post('/api/getAddressEmail?email=' + value).then(res => {
+      // 如果发送成功，弹出提示
+      if (res.data.message == "Successfully") {
+        this.$message({
+          message: '发送成功',
+          type: 'success'
+        });
+        //发送成功后，step+1
+        this.getConfirmStatus();
       }
-      //如果查询到数据，弹出对话框
-      this.addr = res.data.data
-      //弹出提示
+      // 如果发送失败，弹出提示
+      else {
+        this.$message.error('发送失败');
+      }
+    }).catch(() => {
       this.$message({
-        message: '获取地址成功',
-        type: 'success'
+        type: 'info',
+        message: '已取消发送'
       });
-    })
-  },
-},
-}
+    });
+  }).catch(() => {
+    this.$message({
+      type: 'info',
+      message: '已取消发送'
+    });
+  });
+}}}
 </script>

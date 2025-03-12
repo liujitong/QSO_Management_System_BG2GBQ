@@ -1,6 +1,7 @@
 package xyz.mlxkj.hamlogbook_server.common;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Paths;
@@ -12,13 +13,28 @@ import java.util.Map;
 public class CallsignToCountryMapper {
     private final Map<String, String> prefixToCountry = new HashMap<>();
 
-    public CallsignToCountryMapper(String filePath) throws IOException {
-        parseCtyFile(filePath);
+
+    /**
+     * 使用资源文件路径初始化。
+     */
+    public CallsignToCountryMapper(String resourcePath) throws IOException {
+        try (InputStream inputStream = getClass().getClassLoader().getResourceAsStream(resourcePath)) {
+            if (inputStream == null) {
+                throw new IOException("Resource not found: " + resourcePath);
+            }
+            parseCtyFile(inputStream);
+        }
     }
 
-    private void parseCtyFile(String filePath) throws IOException {
-//        读取文件添加文件路径
-      List<String> lines = Files.readAllLines(Paths.get(filePath), StandardCharsets.UTF_8);
+    private void parseCtyFile(InputStream inputStream) throws IOException {
+        List<String> lines = new ArrayList<>();
+        java.util.Scanner scanner = new java.util.Scanner(inputStream, StandardCharsets.UTF_8.name()).useDelimiter("\\A");
+        if (scanner.hasNext()) {
+            String content = scanner.next();
+            lines.addAll(java.util.Arrays.asList(content.split("\\r?\\n")));
+        }
+        scanner.close();
+
         String currentCountry = null;
         List<String> currentPrefixes = new ArrayList<>();
 
