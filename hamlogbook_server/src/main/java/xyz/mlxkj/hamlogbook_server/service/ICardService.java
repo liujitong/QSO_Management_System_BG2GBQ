@@ -21,4 +21,6 @@ public interface ICardService extends IService<Card> {
     Result receive(String id);
 
     Result sign(String id);
+
+    Result ChangeCallsignCardStatus(String callsign, String type, String number);
 }

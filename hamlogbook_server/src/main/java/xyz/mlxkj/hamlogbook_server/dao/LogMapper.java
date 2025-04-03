@@ -20,6 +20,12 @@ public interface LogMapper extends BaseMapper<Log> {
 
     @Update("update log set qsl_send = #{number} where id = #{id}")
     int updateQSL_Send(@Param("id") String id, @Param("number") String number);
+    @Update("update log set qsl_receive = #{number} where id = #{id}")
+    int updateQSL_Recv(@Param("id") String id, @Param("number") String number);
 
+    @Update("update log set qsl_send = #{number} where callsign = #{callsign} and qsl_send = '0'")
+    int updateQSL_Send_callsign(@Param("callsign") String callsign,@Param("number") String number);
 
+    @Update("update log set qsl_receive = #{number} where callsign = #{callsign} and qsl_receive = '0'")
+    int updateQSL_Recv_callsign(@Param("callsign") String callsign,@Param("number") String number);
 }

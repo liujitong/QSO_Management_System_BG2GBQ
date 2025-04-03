@@ -104,7 +104,12 @@ const routes = [
         path:'/admin/AddLogbyADIF',
         name:'AddLogbyADIF',
         component:() => import('../views/admin/AddLogbyADIF.vue')
-      }
+      },
+      {
+        path:'/admin/qslCardRecv',
+        name:'qslCardRecv',
+        component:() => import('../views/admin/QslCardRecvView.vue')
+      },
     ]
   },
   {

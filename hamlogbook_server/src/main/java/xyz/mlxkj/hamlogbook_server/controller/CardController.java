@@ -38,4 +38,12 @@ public class CardController {
     public Result sign(@RequestParam("id") String id){
         return cardService.sign(id);
     }
+    //给指定呼号的卡片的相应的QSL状态进行修改
+    @PostMapping("/changeCallsignCardStatus")
+    public Result ChangeCallsignCardStatus(@RequestParam("callsign") String callsign,
+                                           @RequestParam("type") String type,
+                                           @RequestParam("number") String number){
+        System.out.println(callsign+" "+type+" "+number);
+        return cardService.ChangeCallsignCardStatus(callsign,type,number);
+    }
 }

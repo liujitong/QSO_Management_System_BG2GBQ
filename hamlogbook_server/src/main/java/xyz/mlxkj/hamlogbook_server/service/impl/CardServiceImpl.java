@@ -63,7 +63,32 @@ public class CardServiceImpl extends ServiceImpl<CardMapper, Card> implements IC
 
     @Override
     public Result receive(String id) {
-        return null;
+        //根据该id查询呼号是否存在
+        String call = logMapper.selectById(Integer.parseInt(id)).getCallsign();
+        //查询card表中是否有该call的记录
+        if (cardMapper.selectById(call) == null) {
+            //插入一个新的记录
+            cardMapper.insert(new Card(call, "1", "0"));
+        }
+        //如果有，将receive字段设置位1，其他字段不变
+        int updateReceive_status = cardMapper.updateReceive(call, "1");
+        //如果更新失败
+        if (updateReceive_status == 0) {
+            return Result.fail("CardFailed");
+        }
+        //QSL_recieve_status设置为1
+        int updateQslStatus = logMapper.updateQSL_Recv(id, "1");
+        if (updateQslStatus == 0) {
+            return Result.fail("QSL_StatusFailed");
+        }
+        //给Card表中的number字段加1
+        int updateNumber = cardMapper.updateNumber(call);
+        if (updateNumber == 0) {
+            return Result.fail("CardFailed");
+        }
+        //返回成功
+        return Result.success("successfully");
+
     }
 
     @Override
@@ -112,6 +137,28 @@ public class CardServiceImpl extends ServiceImpl<CardMapper, Card> implements IC
             }
         }
 
+        return Result.success("successfully");
+    }
+
+    @Override
+    public Result ChangeCallsignCardStatus(String callsign, String type, String number) {
+        if(type.equals("send")){
+            //将log表的qsl_send字段设置为number值
+            int updateQslSend = logMapper.updateQSL_Send_callsign(callsign, number);
+            if (updateQslSend == 0) {
+                return Result.fail("QSL_send更新失败");
+            }
+        }
+        else if(type.equals("receive")){
+            //将log表的qsl_recv字段设置为number值
+            int updateQslRecv = logMapper.updateQSL_Recv_callsign(callsign, number);
+            if (updateQslRecv == 0) {
+                return Result.fail("QSL_recv更新失败");
+            }
+        }
+        else{
+            return Result.fail("type错误");
+        }
         return Result.success("successfully");
     }
 }

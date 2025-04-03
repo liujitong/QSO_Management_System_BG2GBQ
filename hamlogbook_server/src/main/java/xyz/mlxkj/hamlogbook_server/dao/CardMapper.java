@@ -19,4 +19,10 @@ public interface CardMapper extends BaseMapper<Card> {
 
     @Update("update card set send = #{number} where callsign = #{call}")
     int updateSend(@Param("call") String call, @Param("number")  String number);
+
+    @Update("update card set receive = #{number} where callsign = #{call}")
+    int updateReceive(@Param("call") String call, @Param("number")  String number);
+
+    @Update("update card set number = number+1 where callsign = #{call}")
+    int updateNumber(String call);
 }
