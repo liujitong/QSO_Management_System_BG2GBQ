@@ -15,4 +15,6 @@ import com.baomidou.mybatisplus.extension.service.IService;
 public interface IQslService extends IService<Qsl> {
 
     Result getList(Integer currentPage, Integer pageSize, String qslno);
+
+    Result GetAllQslNo();
 }

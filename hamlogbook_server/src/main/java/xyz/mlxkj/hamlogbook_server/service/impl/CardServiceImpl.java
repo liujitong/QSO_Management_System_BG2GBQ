@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import xyz.mlxkj.hamlogbook_server.common.Result;
 import xyz.mlxkj.hamlogbook_server.dao.LogMapper;
 import xyz.mlxkj.hamlogbook_server.dao.MailMapper;
+import xyz.mlxkj.hamlogbook_server.dao.QslMapper;
 import xyz.mlxkj.hamlogbook_server.model.Card;
 import xyz.mlxkj.hamlogbook_server.dao.CardMapper;
 import xyz.mlxkj.hamlogbook_server.model.Mail;
@@ -33,6 +34,8 @@ public class CardServiceImpl extends ServiceImpl<CardMapper, Card> implements IC
     private LogMapper logMapper;
     @Autowired
     private MailMapper mailMapper;
+    @Autowired
+    private QslMapper QslMapper;
 
     @Override
     public Result getList(Integer currentPage, Integer pageSize, String callsign) {
@@ -58,7 +61,41 @@ public class CardServiceImpl extends ServiceImpl<CardMapper, Card> implements IC
 
     @Override
     public Result send(String id, String mailWay, String mailNo, String qslno) {
-        return null;
+//        根据该id查询呼号是否存在；
+        String call=logMapper.selectById(Integer.parseInt(id)).getCallsign();
+//        查询qslno是否存在；
+        if (QslMapper.selectById(qslno) == null) {
+            return Result.fail("NoDataForQslNo");
+        }
+        //查询card表中是否有该call的记录
+        if (cardMapper.selectById(call) == null) {
+            //插入一个新的记录
+            cardMapper.insert(new Card(call, "0", "1"));
+        }
+//        如果有，将send字段位置设置为1，其他字段不变化
+        int updateSend_status= cardMapper.updateSend(call,"1");
+        //如果更新失败
+        if (updateSend_status==0){
+            return Result.fail("CardFailed");
+        }
+//        QSL_send_status设置为2
+        int updateQslStatus=logMapper.updateQSL_Send(id,"2");
+        if (updateQslStatus==0){
+            return Result.fail("QSL_StatusFailed");
+        }
+//        写入mail表跟踪
+//        获取当前时间 ,以北京时间为准
+        String time= new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date());
+//       创建一个新的Mail类
+        Mail mail=new Mail(Integer.parseInt(id),mailWay,mailNo,time+"（UTC+8:00） 已发卡/Has sent",qslno);
+//       提交数据库
+        int insertStatus=mailMapper.insert(mail);
+        if (insertStatus==0){
+            return Result.fail("MailInsertFailed");
+        }
+//        返回前端确认
+        return Result.success("successfully");
+
     }
 
     @Override

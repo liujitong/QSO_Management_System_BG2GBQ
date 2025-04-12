@@ -67,7 +67,7 @@ export default {
     password:"Password",
     register:"Register",
     submit:"Submit",
-    loginButton:'Cancel',
+    loginButton:'Submit',
     noAccount:"No account, go to",
     loginSuccess:"Login success",
     loginFailed:"Login failed",

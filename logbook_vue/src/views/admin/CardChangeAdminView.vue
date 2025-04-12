@@ -1,6 +1,6 @@
 <template>
   <div class="card-management">
-    <h1>卡片管理</h1>
+    <h1>卡片收发管理</h1>
     <!-- 引入搜索框 -->
     <div style="display: flex; align-items: center; margin-bottom: 20px;">
       <el-input v-model="searchCallsign" placeholder="请输入呼号" style="width: 200px; margin-right: 10px;"></el-input>
@@ -38,6 +38,13 @@
         </template>
       </el-table-column>
       <el-table-column prop="number" label="收到卡片数量" min-width="150"></el-table-column>
+      <!-- 引入两个操作按钮，分别是：批量发卡和批量收卡 -->
+      <el-table-column label="操作" width="250">
+        <template v-slot="scope">
+          <el-button type="primary" size="small" @click="handleRec(scope.row)">批量收卡</el-button>
+          <el-button type="danger" size="small" @click="handleSend(scope.row)">批量发卡</el-button>
+        </template>
+      </el-table-column>
     </el-table>
     <el-pagination
       @size-change="handleSizeChange"
@@ -50,6 +57,7 @@
       style="margin-top: 20px; text-align: right;"
     />
   </div>
+
 </template>
 
 <script>

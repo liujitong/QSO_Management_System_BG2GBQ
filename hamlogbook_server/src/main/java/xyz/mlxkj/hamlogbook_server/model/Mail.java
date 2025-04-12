@@ -53,4 +53,12 @@ public class Mail implements Serializable {
         this.logid=i;
         this.mailTrack=s;
     }
+
+    public Mail(int i, String mailWay, String mailNo, String s, String qslno) {
+        this.logid=i;
+        this.mailWay=mailWay;
+        this.mailNo=mailNo;
+        this.mailTrack=s;
+        this.qslno=qslno;
+    }
 }

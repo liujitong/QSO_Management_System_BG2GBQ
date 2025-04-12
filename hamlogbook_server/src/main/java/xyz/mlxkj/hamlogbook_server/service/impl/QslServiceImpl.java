@@ -42,4 +42,17 @@ public class QslServiceImpl extends ServiceImpl<QslMapper, Qsl> implements IQslS
         }
         return Result.success(qslData);
     }
+
+    @Override
+    public Result GetAllQslNo() {
+//        查询全部的QSLNo返回前端，根据编号的id由大到小排列，最多100条
+        QueryWrapper<Qsl> queryWrapper = new QueryWrapper<>();
+        queryWrapper.select("qslno").orderByDesc("id").last("limit 100");
+        IPage<Qsl> qslData = qslMapper.selectPage(new Page<>(1, 100), queryWrapper);
+        //判断是否查询到
+        if(qslData == null || qslData.getRecords().isEmpty()){
+            return Result.fail("NoData");
+        }
+        return Result.success(qslData);
+    }
 }

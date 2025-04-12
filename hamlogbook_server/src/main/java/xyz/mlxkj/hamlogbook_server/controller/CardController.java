@@ -43,7 +43,7 @@ public class CardController {
     public Result ChangeCallsignCardStatus(@RequestParam("callsign") String callsign,
                                            @RequestParam("type") String type,
                                            @RequestParam("number") String number){
-        System.out.println(callsign+" "+type+" "+number);
+//        System.out.println(callsign+" "+type+" "+number);
         return cardService.ChangeCallsignCardStatus(callsign,type,number);
     }
 }

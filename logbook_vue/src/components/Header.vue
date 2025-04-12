@@ -17,7 +17,7 @@
       </div>  
       <el-menu-item index="1">
       <el-icon><User /></el-icon>
-      <span>{{ this.nickname }}</span>
+      <span @click="navigateBasedOnUserGroup">{{ this.nickname }}</span>
       </el-menu-item>
       <el-menu-item index="2" @click="logout" v-if="this.nickname !== '游客'">
       <el-icon><svg t="1741605559130" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="3666" width="200" height="200"><path d="M179.2 819.2h102.4v102.4h614.4V102.4H281.6v102.4H179.2V51.2a51.2 51.2 0 0 1 51.2-51.2h716.8a51.2 51.2 0 0 1 51.2 51.2v921.6a51.2 51.2 0 0 1-51.2 51.2H230.4a51.2 51.2 0 0 1-51.2-51.2v-153.6z m102.4-358.4h358.4v102.4H281.6v153.6l-256-204.8 256-204.8v153.6z" fill="#000000" p-id="3667"></path></svg></el-icon>
@@ -49,6 +49,17 @@ export default {
     this.parseToken();
   },
   methods: {
+    navigateBasedOnUserGroup() {
+      // 根据用户组进行路由导航
+      if (this.nickname === '游客') {
+        this.$router.push('/login');
+      } else if(jwtDecode(localStorage.getItem("token")).groupid === '0') {
+        this.$router.push('/admin');
+      }
+      else {
+        this.$router.push('/user');
+      }
+    },
     parseToken() {
       // 假设token存储在localStorage中
       var token = localStorage.getItem("token");

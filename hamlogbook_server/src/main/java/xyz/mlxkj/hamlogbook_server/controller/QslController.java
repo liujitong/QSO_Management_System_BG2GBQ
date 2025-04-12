@@ -39,4 +39,9 @@ public class QslController {
     public Result add(@RequestBody Qsl qsl){
         return qslService.save(qsl) ? Result.success("Add success") : Result.fail("Add failed");
     }
+//    获取全部的Qsl的编号
+    @GetMapping("/GetAllQslNo")
+    public Result GetAllQslNo(){
+        return qslService.GetAllQslNo();
+    }
 }
