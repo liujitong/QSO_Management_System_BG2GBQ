@@ -11,6 +11,9 @@ import xyz.mlxkj.hamlogbook_server.service.IQslService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+import java.util.stream.Collectors;
+
 /**
  * <p>
  *  服务实现类
@@ -44,15 +47,18 @@ public class QslServiceImpl extends ServiceImpl<QslMapper, Qsl> implements IQslS
     }
 
     @Override
-    public Result GetAllQslNo() {
-//        查询全部的QSLNo返回前端，根据编号的id由大到小排列，最多100条
-        QueryWrapper<Qsl> queryWrapper = new QueryWrapper<>();
-        queryWrapper.select("qslno").orderByDesc("id").last("limit 100");
-        IPage<Qsl> qslData = qslMapper.selectPage(new Page<>(1, 100), queryWrapper);
-        //判断是否查询到
-        if(qslData == null || qslData.getRecords().isEmpty()){
-            return Result.fail("NoData");
-        }
-        return Result.success(qslData);
+public Result GetAllQslNo() {
+    // 查询全部的QSLNo返回前端，根据编号的id由大到小排列，最多100条
+    QueryWrapper<Qsl> queryWrapper = new QueryWrapper<>();
+    queryWrapper.select("qslno").orderByDesc("qslno");
+    List<String> qslNoList = qslMapper.selectList(queryWrapper)
+                                       .stream()
+                                       .map(Qsl::getQslno)
+                                       .collect(Collectors.toList());
+    // 判断是否查询到
+    if (qslNoList == null || qslNoList.isEmpty()) {
+        return Result.fail("NoData");
     }
+    return Result.success(qslNoList);
+}
 }

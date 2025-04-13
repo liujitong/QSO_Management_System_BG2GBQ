@@ -46,4 +46,14 @@ public class CardController {
 //        System.out.println(callsign+" "+type+" "+number);
         return cardService.ChangeCallsignCardStatus(callsign,type,number);
     }
+//    获取全部已发卡但log表中存在未发卡的呼号列表
+    @GetMapping("/getAllSendCard")
+    public Result getAllSendCard(){
+        return cardService.getAllSendCard();
+    }
+//    获取全部已收卡但log表中存在未收卡的呼号列表
+    @GetMapping("/getAllReceiveCard")
+    public Result getAllReceiveCard(){
+        return cardService.getAllReceiveCard();
+    }
 }

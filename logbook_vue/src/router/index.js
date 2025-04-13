@@ -111,10 +111,20 @@ const routes = [
         component:() => import('../views/admin/QslCardRecvView.vue')
       },
       {
+        path:'/admin/qslCardSend',
+        name:'qslCardSend',
+        component:() => import('../views/admin/QslCardSendView.vue')
+      },
+      {
         path:'/admin/PrintCard',
         name:'PrintCard',
         component:() => import('../views/admin/PrintCard.vue')
-      }
+      },
+      {
+      path:'/admin/ExportData',
+      name:'ExportData',
+      component:() => import('../views/admin/ExportData.vue')
+      },
     ]
   },
   {

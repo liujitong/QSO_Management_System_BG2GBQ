@@ -8,6 +8,7 @@ import xyz.mlxkj.hamlogbook_server.common.Result;
 import xyz.mlxkj.hamlogbook_server.dao.UserMapper;
 import xyz.mlxkj.hamlogbook_server.model.Callsignlink;
 import xyz.mlxkj.hamlogbook_server.dao.CallsignlinkMapper;
+import xyz.mlxkj.hamlogbook_server.model.User;
 import xyz.mlxkj.hamlogbook_server.service.ICallsignlinkService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
@@ -47,8 +48,11 @@ public class CallsignlinkServiceImpl extends ServiceImpl<CallsignlinkMapper, Cal
         }
         //根据userid查询出其nickname和username 一并返回
         for (Callsignlink callsignlink : callsignlinkIpage.getRecords()) {
-            callsignlink.setNickname(userMapper.selectById(callsignlink.getUserid()).getNickname());
-            callsignlink.setUsername(userMapper.selectById(callsignlink.getUserid()).getUsername());
+            User user = userMapper.selectById(callsignlink.getUserid());
+            if (user != null) {
+                callsignlink.setNickname(user.getNickname());
+                callsignlink.setUsername(user.getUsername());
+            }
         }
         //返回数据
         return Result.success(callsignlinkIpage);

@@ -16,7 +16,10 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
+
 /**
  * <p>
  *  服务实现类
@@ -183,20 +186,63 @@ public class CardServiceImpl extends ServiceImpl<CardMapper, Card> implements IC
             //将log表的qsl_send字段设置为number值
             int updateQslSend = logMapper.updateQSL_Send_callsign(callsign, number);
             if (updateQslSend == 0) {
-                return Result.fail("QSL_send更新失败");
+                return Result.fail("QSL_send未更新");
             }
         }
         else if(type.equals("receive")){
             //将log表的qsl_recv字段设置为number值
             int updateQslRecv = logMapper.updateQSL_Recv_callsign(callsign, number);
             if (updateQslRecv == 0) {
-                return Result.fail("QSL_recv更新失败");
+                return Result.fail("QSL_recv未更新");
             }
         }
         else{
             return Result.fail("type错误");
         }
         return Result.success("successfully");
+    }
+
+    @Override
+    public Result getAllSendCard() {
+//        首先获取在card表中send为1的呼号，查询之后，再查询log表中该呼号是否有qsl_send为1 的记录
+        List<String> callsigns = cardMapper.selectAllSendCard();
+        if (callsigns == null || callsigns.isEmpty()) {
+            return Result.fail("NoData");
+        }
+//        遍历呼号，查询log表中是否存在为1的记录
+        List<String> callsignList =  new ArrayList<>();
+        for (String callsign : callsigns) {
+            if (logMapper.hassend(callsign) >= 1) {
+                callsignList.add(callsign);
+            }
+        }
+//        返回结果
+        if (callsignList == null || callsignList.isEmpty()) {
+            return Result.fail("NoData");
+        }
+        return Result.success(callsignList);
+
+    }
+
+    @Override
+    public Result getAllReceiveCard() {
+//        首先获取在card表中receive为1的呼号，查询之后，再查询log表中该呼号是否有qsl_recv为1 的记录
+        List<String> callsigns = cardMapper.selectAllReceiveCard();
+        if (callsigns == null || callsigns.isEmpty()) {
+            return Result.fail("NoData");
+        }
+//        遍历呼号，查询log表中是否存在为1的记录
+        List<String> callsignList =  new ArrayList<>();
+        for (String callsign : callsigns) {
+            if (logMapper.hasrecv(callsign) >= 1) {
+                callsignList.add(callsign);
+            }
+        }
+//        返回结果
+        if (callsignList == null || callsignList.isEmpty()) {
+            return Result.fail("NoData");
+        }
+        return Result.success(callsignList);
     }
 }
 

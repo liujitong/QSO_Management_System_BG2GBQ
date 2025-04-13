@@ -27,9 +27,7 @@ public class LoginInterceptor implements HandlerInterceptor {
             "/log/getLogByCallsignAndBase64Id",//
             "/confirm/",//确认表
             "/getAddressEmail",
-            "/card/sign",
-            "/card/send",
-            "/card/receive"
+            "/card/sign"
 
     ));
 
@@ -52,9 +50,7 @@ public class LoginInterceptor implements HandlerInterceptor {
             new PathPermission("/callsignapply/", "admin"),
             new PathPermission("/log/getList_admin", "admin"),
             new PathPermission("/log/delete", "admin"),
-            new PathPermission("/card/changeCallsignCardStatus","admin"),
-            new PathPermission("/card/send", "admin"),
-            new PathPermission("/card/receive", "admin")
+            new PathPermission("/card/", "admin")
     );
 
     @Override

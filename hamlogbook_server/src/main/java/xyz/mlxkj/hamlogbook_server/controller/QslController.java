@@ -44,4 +44,5 @@ public class QslController {
     public Result GetAllQslNo(){
         return qslService.GetAllQslNo();
     }
+
 }
