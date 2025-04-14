@@ -1,0 +1,43 @@
+@startuml FlowchartDiagram
+
+title Database Operation Flow
+
+start
+:Initialize System;
+if (New Device?) then (Yes)
+  :Register Device in Device Table;
+  :Create Device Record;
+  :Set device_name, gdn, pos;
+else (No)
+endif
+
+:Create Log Entry;
+repeat
+  :Record Activity;
+  :Set callsign, device_id;
+  :Capture date/time;
+repeat while (More Activities?) is (Yes)
+->No;
+
+if (Require Confirmation?) then (Yes)
+  :Create Confirm Record;
+  :Set confirm_time;
+  :Record card_speed;
+else (No)
+endif
+
+if (Send Notification?) then (Yes)
+  :Prepare Mail;
+  :Set md_lang, mul_log;
+  :Attach gdate;
+else (No)
+endif
+
+:Finalize Transaction;
+stop
+
+@enduml
+
+' 详细描述了数据库操作的完整流程
+' 包含决策点(if)和循环(repeat)
+' 展示了从设备注册到日志记录再到确认通知的全过程

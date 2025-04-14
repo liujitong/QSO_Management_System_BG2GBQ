@@ -139,4 +139,17 @@ public class Log implements Serializable {
 //    Base64Id
     @TableField(exist = false)
     private String Base64Id;
+
+//    呼号对应mail_way,mailNo,qslNo
+    @TableField(exist = false)
+    private String mailWay;
+
+    @TableField(exist = false)
+    private String mailNo;
+
+    @TableField(exist = false)
+    private String qslno;
+
+    @TableField(exist = false)
+    private String MailTrack;
 }

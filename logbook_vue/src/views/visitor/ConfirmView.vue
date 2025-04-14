@@ -163,13 +163,13 @@ empty-text="暂无数据"
         <el-button type="text" @click="handleQslnoClick(log.qslno)">{{ log.qslno }}</el-button>
         </el-form-item>
         <el-form-item label="QSL卡片寄出方式"  v-if = "this.log.qslSend==='2'">
-          <span>{{ log.qslMailStatus }}</span>
+          <span>{{ log.mailWay }}</span>
         </el-form-item>
         <el-form-item label="邮寄状态查询"  v-if = "this.log.qslSend==='2'">
-          <el-button type="primary" @click="handleQslMailStatus(log.qslMailStatus)">查看</el-button>
+          <el-button type="primary" @click="handleQslMailStatus(log.mailWay)">查看</el-button>
         </el-form-item>
         <el-form-item label="邮寄状态（日志系统自动生成）" v-if = "this.log.qslSend==='2'">
-          <span>{{ log.qslMailTrack }}</span>
+          <span>{{ log.mailTrack }}</span>
         </el-form-item>         
       </el-form>
     </el-card>
@@ -249,8 +249,8 @@ data() {
     qthOGrid: "",
     qslSend: "",
     qslReceive: "",
-    qslMailStatus: "",
-    qslMailTrack: "",
+    mailWay: "",
+    mailTrack: "",
     note: "",
     qslno: ""
     },
@@ -419,7 +419,7 @@ methods: {
       //axios请求数据
       this.$axios.post('https://eolink.o.apispace.com/wlgj1/paidtobuy_api/trace_search',{
         cpCode: 'EMS',
-        mailNo: status.split(' ')[1]
+        mailNo: this.log.MailNo,
       },{
         headers: {
         'X-APISpace-Token': 'truto4n01l117j28g70bk70na76qlina',

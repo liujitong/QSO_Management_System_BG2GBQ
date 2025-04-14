@@ -1,0 +1,34 @@
+@startuml ModuleDiagram
+
+package "Database System" {
+  [Log Module] as Log
+  [Confirm Module] as Confirm
+  [Mail Module] as Mail
+  [Device Module] as Device
+  [Customer Module] as Customer
+}
+
+package "Supporting Services" {
+  [Frag Service] as Frag
+  [Address Service] as Addr
+  [Control Service] as Ctrl
+  [Calligraphy Service] as Calligraphy
+}
+
+Log --> Confirm : "confirms"
+Log --> Mail : "sends"
+Log --> Device : "uses"
+Customer --> Device : "owns"
+Customer --> Addr : "has"
+Ctrl --> Calligraphy : "manages"
+
+note right of Log: Handles all logging activities\nwith device tracking
+note bottom of Calligraphy: Manages calligraphic\napplications and status
+
+@enduml
+
+' 模块图：
+' 展示了系统的主要模块及其关系
+' 分为核心数据库系统和支撑服务两个包
+' 使用箭头表示模块间的依赖关系
+' 添加了注释说明关键模块功能

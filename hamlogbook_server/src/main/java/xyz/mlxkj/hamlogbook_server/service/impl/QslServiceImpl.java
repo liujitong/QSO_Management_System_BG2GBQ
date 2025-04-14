@@ -61,4 +61,14 @@ public Result GetAllQslNo() {
     }
     return Result.success(qslNoList);
 }
+
+    @Override
+    public Result getByQslno(String qslno) {
+        Qsl qsl = qslMapper.selectById(qslno);
+        // 判断是否查询到
+        if (qsl == null) {
+            return Result.fail("NoData");
+        }
+        return Result.success(qsl);
+    }
 }

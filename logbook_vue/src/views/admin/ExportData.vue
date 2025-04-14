@@ -159,7 +159,7 @@ export default {
           const a = document.createElement('a');
           a.style.display = 'none';
           a.href = url;
-          a.download = 'exported_data.xlsx';
+          a.download = '通联日志管理程序导出.xlsx';
           document.body.appendChild(a);
           a.click();
           document.body.removeChild(a);

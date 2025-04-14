@@ -44,5 +44,10 @@ public class QslController {
     public Result GetAllQslNo(){
         return qslService.GetAllQslNo();
     }
+//    编号获取
+    @GetMapping("/getByQslno")
+    public Result getByQslno(@RequestParam(value = "qslno") String qslno){
+        return qslService.getByQslno(qslno);
+    }
 
 }

@@ -38,16 +38,7 @@
           <span>{{ new Date(scope.row.time).toLocaleString() }}</span>
         </template>
       </el-table-column>
-      <el-table-column prop="qslSend" label="QSL发送状态" min-width="100">
-        <template v-slot="scope">
-          <!-- QSL发送状态（0无需卡片，1未发，2已发，3签收，4先前已发 -->
-          <el-tag v-if="scope.row.qslSend === '0'" type="info">无需发卡</el-tag>
-          <el-tag v-else-if="scope.row.qslSend === '1'" type="danger">未发</el-tag>
-          <el-tag v-else-if="scope.row.qslSend === '2'" type="success">已发</el-tag>
-          <el-tag v-else-if="scope.row.qslSend === '3'" type="success">签收</el-tag>
-          <el-tag v-else type="info">先前已发</el-tag>
-        </template>
-      </el-table-column>
+
       <el-table-column prop="qslReceive" label="QSL接收状态" min-width="100">
         <template v-slot="scope">
           <!-- QSL接收状态（0未收到，1已收到，2先前已收 -->

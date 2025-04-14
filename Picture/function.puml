@@ -1,0 +1,66 @@
+@startuml PermissionFunctionDiagram
+
+left to right direction
+
+skinparam package {
+  BackgroundColor FloralWhite
+  BorderColor Black
+}
+
+package "未登录用户权限" as Guest {
+  [首页]
+  [注册/登录]
+  [帮助文档]
+  [公共统计看板\n（仅基础数据）]
+}
+
+package "登录用户权限" as User {
+  [个人中心]
+  [通联日志管理\n（录入/查询/导出）]
+  [QSL卡片管理\n（申请/追踪/归档）]
+  [统计分析\n（个人数据报表）]
+  [系统设置\n（个人偏好/通知）]
+  [多端同步\n（Web/移动端数据同步）]
+}
+
+package "管理员权限" as Admin {
+  [用户管理\n（会员账号创建/编辑/冻结）]
+  [协会管理\n（组织架构/权限分配）]
+  [数据批量操作\n（导入/导出/审计）]
+  [系统配置\n（全局参数/安全策略）]
+  [高级统计\n（全平台数据报表）]
+}
+
+' 继承关系
+User -|> Guest
+Admin -|> User
+
+' 权限说明
+note left of Guest
+  <b>未登录用户权限</b>
+  -----------
+  * 访问基础公共功能
+  * 无法操作核心数据
+  * 仅查看基础统计
+end note
+
+note right of User
+  <b>登录用户权限</b>
+  -----------
+  * 完整个人数据管理
+  * 通联日志操作权限
+  * QSL卡片全流程管理
+  * 个性化系统设置
+end note
+
+note right of Admin
+  <b>管理员权限</b>
+  -----------
+  * 用户账户管理
+  * 组织架构配置
+  * 批量数据操作
+  * 全局系统设置
+  * 全平台数据分析
+end note
+
+@enduml

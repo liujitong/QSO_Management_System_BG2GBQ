@@ -27,7 +27,8 @@ public class LoginInterceptor implements HandlerInterceptor {
             "/log/getLogByCallsignAndBase64Id",//
             "/confirm/",//确认表
             "/getAddressEmail",
-            "/card/sign"
+            "/card/sign",
+            "/qsl/getByQslno"
 
     ));
 

@@ -6,8 +6,10 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.beans.factory.annotation.Autowired;
 import xyz.mlxkj.hamlogbook_server.common.NationResolver;
 import xyz.mlxkj.hamlogbook_server.common.Result;
+import xyz.mlxkj.hamlogbook_server.dao.MailMapper;
 import xyz.mlxkj.hamlogbook_server.model.Log;
 import xyz.mlxkj.hamlogbook_server.dao.LogMapper;
+import xyz.mlxkj.hamlogbook_server.model.Mail;
 import xyz.mlxkj.hamlogbook_server.service.ILogService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
@@ -24,6 +26,8 @@ import org.springframework.stereotype.Service;
 public class LogServiceImpl extends ServiceImpl<LogMapper, Log> implements ILogService {
     @Autowired
     private LogMapper logMapper;
+    @Autowired
+    private MailMapper mailMapper;
 
     @Override
     public Result getList_admin(Integer page, Integer size, String callsign, String station, String device, String start, String end, String qslSend, String qslRecv) {
@@ -134,9 +138,15 @@ public class LogServiceImpl extends ServiceImpl<LogMapper, Log> implements ILogS
         if (!log.getCallsign().equals(callsign)) {
             return Result.fail("呼号不匹配");
         }
+//        在mail表中查询本条通联的邮寄情况
+        Mail mail =mailMapper.selectById(log.getId());
         //将id置空
         log.setId(-1);
-        //返回结果
+        log.setMailNo(mail.getMailNo());
+        log.setMailWay(mail.getMailWay());
+        log.setQslno(mail.getQslno());
+        log.setMailTrack(mail.getMailTrack());
+        //返回结果，将mail的除id值以外的所有字段赋值给log
         return Result.success(log);
     }
 }

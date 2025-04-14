@@ -76,10 +76,10 @@
       </template>
     </el-table-column>
     <!-- 邮寄状态 -->
-    <el-table-column prop="qslMailStatus" label="邮寄状态" width="100">
+    <el-table-column prop="mailWay" label="邮寄状态" width="100">
       <template v-slot="scope">
-      <el-button type="text" @click="handleqslReceiveClick(scope.row.qslMailStatus)">
-        {{ scope.row.qslMailStatus }}
+      <el-button type="text" @click="handleqslReceiveClick(scope.row.mailWay)">
+        {{ scope.row.mailWay }}
       </el-button>
       </template>
     </el-table-column>
@@ -231,8 +231,9 @@ export default {
       qslReceive: "",
       note: "",
       qslno: "",
-      qslMailStatus: "",
-      qslMailTrack: "",
+      mailWay: "",
+      mailNo: "",
+      mailTrack: "",
       }
     };
   },
@@ -388,8 +389,9 @@ export default {
       })
     },
     handleqslReceiveClick(status) {
+      var track = this.log.mailNo ? this.log.mailNo : '无追踪编号'
       this.$alert(
-        '邮寄方式：' + status + '<br/>' + '邮寄追踪：' + this.log.qslMailTrack,
+        '邮寄方式：' + status + '<br/>' + '邮寄追踪：' + this.log.mailTrack +'<br/>'+'邮寄编号：'+track,
         '邮寄状态',
         {
           confirmButtonText: '确定',
