@@ -35,4 +35,29 @@ public interface LogMapper extends BaseMapper<Log> {
 
     @Select("select count(*) from log where callsign = #{callsign} and qsl_receive = '0'")
     int hasrecv(String callsign);
+
+    //    统计
+    @Select("select count(*) from log where qsl_send IN (2, 3)")
+    long getCountByQslSend();
+    @Select("select count(*) from log where qsl_receive ='1'")
+    long getCountByQslRecv();
+    @Select("select count(*) from log where qsl_send = '3'")
+    long getCountByQslSign();
+    @Select("select count(*) from log where qsl_send = '2'")
+    long getCountByQslNoSign();
+    @Select("select count(*) from log where station= #{stationid}")
+    long getCountByStation(@Param("stationid") Integer stationid);
+
+//    获取本月所有QSO
+@Select("select count(*) from log where time >= DATE_FORMAT(NOW(), '%Y-%m-01 00:00:00') and time <= LAST_DAY(NOW())")
+    long getCountQsoThisMonth();
+//    获取上月所有QSO
+    @Select("select count(*) from log where time >= DATE_FORMAT(NOW() - INTERVAL 1 MONTH, '%Y-%m-01 00:00:00') and time <= LAST_DAY(NOW() - INTERVAL 1 MONTH)")
+    long getCountQsoLastMonth();
+//    获取今年所有QSO
+    @Select("select count(*) from log where time >= DATE_FORMAT(NOW() ,'%Y-01-01 00:00:00') and time <= DATE_FORMAT(NOW() ,'%Y-12-31 23:59:59')")
+    long getCountQsoThisYear();
+//    获取去年所有QSO
+    @Select("select count(*) from log where time >= DATE_FORMAT(NOW() - INTERVAL 1 YEAR ,'%Y-01-01 00:00:00') and time <= DATE_FORMAT(NOW() - INTERVAL 1 YEAR ,'%Y-12-31 23:59:59')")
+    long getCountQsoLastYear();
 }

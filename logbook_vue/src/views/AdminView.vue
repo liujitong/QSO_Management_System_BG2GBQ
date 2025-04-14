@@ -15,8 +15,8 @@
         @close="handleClose"
         height="100vh"
       >
-        <el-menu-item index="1" @click="this.$router.push('/admin/dashboard')">
-          <el-icon><Dashboard /></el-icon>
+        <el-menu-item index="1" @click="this.$router.push('/admin/')">
+          <el-icon><DataBoard /></el-icon>
           <span>仪表板</span>
         </el-menu-item>
         <el-menu-item index="2" @click="this.$router.push('/admin/station')">
