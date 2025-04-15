@@ -18,4 +18,7 @@ public interface FreqMapper extends BaseMapper<Freq> {
 
     @Select("SELECT * FROM freq WHERE name = #{name}")
     Freq selectByName(String name);
+
+    @Select("SELECT * FROM freq ")
+    Freq[] getAllFrequency();
 }

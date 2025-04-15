@@ -14,6 +14,8 @@ import xyz.mlxkj.hamlogbook_server.service.ILogService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 
+import java.io.IOException;
+
 /**
  * <p>
  *  服务实现类
@@ -72,7 +74,7 @@ public class LogServiceImpl extends ServiceImpl<LogMapper, Log> implements ILogS
     }
 
     @Override
-    public Result getListPublic(Integer page, Integer size, String callsign, String start, String end) {
+    public Result getListPublic(Integer page, Integer size, String callsign, String start, String end) throws IOException {
 
         // 分页查询
         Page<Log> pageList = new Page<>(page, size);

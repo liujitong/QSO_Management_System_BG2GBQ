@@ -60,4 +60,16 @@ public interface LogMapper extends BaseMapper<Log> {
 //    获取去年所有QSO
     @Select("select count(*) from log where time >= DATE_FORMAT(NOW() - INTERVAL 1 YEAR ,'%Y-01-01 00:00:00') and time <= DATE_FORMAT(NOW() - INTERVAL 1 YEAR ,'%Y-12-31 23:59:59')")
     long getCountQsoLastYear();
+
+    @Select("select callsign from log")
+    String[] getAllCallsign();
+
+    @Select("select count(*) from log where freq = #{i}")
+    long getCountByFreq(@Param("i") String i);
+
+    @Select("select count(*) from log where device_id = #{deviceid}")
+    long getCountByDevice(@Param("deviceid") String deviceid);
+
+    @Select("select count(*) from log")
+    long getCountAll();
 }

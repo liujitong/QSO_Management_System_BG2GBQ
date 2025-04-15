@@ -18,4 +18,7 @@ public interface StationMapper extends BaseMapper<Station> {
 
     @Select("select concat(stationid, ' ',stationname) as stationinfo from station")
     String[] getAllStation();
+//    获取station类对象
+    @Select("select * from station ")
+    Station[] getAllStationObject();
 }

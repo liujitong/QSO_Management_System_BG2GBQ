@@ -52,7 +52,8 @@ public class LoginInterceptor implements HandlerInterceptor {
             new PathPermission("/log/getList_admin", "admin"),
             new PathPermission("/log/delete", "admin"),
             new PathPermission("/card/", "admin"),
-            new PathPermission("/statistic/getStatisticAdmin","admin")
+            new PathPermission("/statistic/getStatisticAdmin","admin"),
+            new PathPermission("/statistic/getStatisticMapData","admin")
     );
 
     @Override

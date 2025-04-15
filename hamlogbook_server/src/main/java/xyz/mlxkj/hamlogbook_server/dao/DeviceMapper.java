@@ -23,4 +23,7 @@ public interface DeviceMapper extends BaseMapper<Device> {
     //获取所有设备的设备名称的设备编号
     @Select("select concat(dno, ' ',device_name) as device_info from device")
     String[] getDeviceNameAndDno();
+
+    @Select("select * from device")
+    Device[] getAllDevice();
 }

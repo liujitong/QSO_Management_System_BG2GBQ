@@ -284,7 +284,11 @@ export default {
     },
     generateNewDeviceId() {
       // 请求后端请求到目前最大的设备ID，然后加1
-      this.$axios.get('/api/device/getMaxId').then(response => {
+      this.$axios.get('/api/device/getMaxId',{
+        headers: {
+          'token': localStorage.getItem('token')
+        }
+      }).then(response => {
         let maxId = parseInt(response.data.message, 10);
         let newId = (maxId + 1).toString().padStart(5, '0');
         this.form.dno = newId;

@@ -2,12 +2,18 @@ package xyz.mlxkj.hamlogbook_server.common;
 
 import java.io.IOException;
 import java.util.HashMap;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class NationResolver {
     private HashMap<String, String> nationMap = new HashMap<String, String>();
+    private final Map<String, String> cache = new ConcurrentHashMap<>();
+    private final CallsignToCountryMapper callsignToCountryMapper;
 
     // 初始化国家名称和简称映射表
-  public NationResolver() {
+  public NationResolver() throws IOException {
+      this.callsignToCountryMapper = new CallsignToCountryMapper("cty.txt");
+
       //中华人民共和国辖
       nationMap.put("BeiJing China", "CN");
       nationMap.put("ShangHai China", "CN");
@@ -41,6 +47,7 @@ public class NationResolver {
       nationMap.put("NingXia China", "CN");
       nationMap.put("HaiNan China", "CN");
       nationMap.put("TaiWan China", "CN");
+      nationMap.put("NeiMengGu China", "CN");
       //特别行政区
       nationMap.put("Hong Kong China", "HK");
       nationMap.put("Macao", "MO");
@@ -49,7 +56,19 @@ public class NationResolver {
       nationMap.put("United States","US");
       nationMap.put("Thailand","TH");
       nationMap.put("Japan","JP");
+      nationMap.put("Vietnam","VN");
+      nationMap.put("Republic of Korea","KR");
+      nationMap.put("Greece","GR");
+      nationMap.put("Australia","AU");
+      nationMap.put("Slovenia","SI");
+      nationMap.put("Austria", "AT");
+      nationMap.put("Estonia", "EE");
+
+//      联合国
+      nationMap.put("Vienna Intl Ctr", "AT");
   }
+
+
   public String resolveCallsignToString(String callsign)
   {
     //首先CallsignToCountryMapper类中的方法需要调用，但是该类并没有实例化，所以需要实例化
@@ -64,4 +83,11 @@ public class NationResolver {
     //调用国家名称和简称映射表
     return nationMap.get(country);
   }
+    public String resolveCallsignToStringWithoutTable(String callsign) {
+        // 检查缓存
+        return cache.computeIfAbsent(callsign, key ->
+                callsignToCountryMapper.getCountry(key)
+        );
+    }
+
 }

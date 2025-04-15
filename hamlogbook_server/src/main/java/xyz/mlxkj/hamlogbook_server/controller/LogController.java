@@ -6,6 +6,8 @@ import xyz.mlxkj.hamlogbook_server.common.Result;
 import xyz.mlxkj.hamlogbook_server.model.Log;
 import xyz.mlxkj.hamlogbook_server.service.ILogService;
 
+import java.io.IOException;
+
 /**
  * <p>
  *  前端控制器
@@ -40,7 +42,8 @@ public class LogController {
                        @RequestParam(value = "size", defaultValue = "5", required = false) Integer size,
                        @RequestParam(value = "callsign", required = false) String callsign,
                        @RequestParam(value = "start", required = false) String start,
-                       @RequestParam(value = "end", required = false) String end) {
+                       @RequestParam(value = "end", required = false) String end) throws IOException
+    {
         return logService.getListPublic(page, size, callsign, start, end);
     }
 

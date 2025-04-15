@@ -101,8 +101,9 @@ public class CallsignToCountryMapper {
 
     public String getCountry(String callsign) {
         callsign = callsign.toUpperCase().trim();
-        // 从最长到最短生成所有可能的前缀
-        for (int len = callsign.length(); len > 0; len--) {
+        int maxPrefixLength = Math.min(callsign.length(), 5); // 限制最大前缀长度
+
+        for (int len = maxPrefixLength; len > 0; len--) {
             String prefix = callsign.substring(0, len);
             if (prefixToCountry.containsKey(prefix)) {
                 return prefixToCountry.get(prefix);

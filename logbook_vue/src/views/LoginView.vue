@@ -65,7 +65,6 @@ export default{
         password:  encryptedPassword,
       }}
     ).then(response => {
-      console.log(response.data);
         if (response.data.code === '200') {
         // 存储于localStorage
           localStorage.setItem('token', response.data.message);
