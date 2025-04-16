@@ -46,6 +46,11 @@ public class StationController {
     public Result getAllStation(){
         return Result.success(stationService.getAllStation());
     }
+//    根据台站ID获取台站信息
+    @GetMapping("/getByID")
+    public Result getById(@RequestParam(value = "stationId") Integer stationId){
+        return stationService.getByStationId(stationId);
+    }
 
 
 

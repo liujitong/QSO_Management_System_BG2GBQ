@@ -58,4 +58,13 @@ public class StationServiceImpl extends ServiceImpl<StationMapper, Station> impl
         return stationMapper.getAllStation();
 
     }
+
+    @Override
+    public Result getByStationId(Integer stationId) {
+        Station station = stationMapper.selectById(stationId);
+        if (station == null) {
+            return Result.fail("NoData");
+        }
+        return Result.success(station);
+    }
 }

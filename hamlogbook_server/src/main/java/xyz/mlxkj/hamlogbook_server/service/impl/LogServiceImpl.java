@@ -70,6 +70,20 @@ public class LogServiceImpl extends ServiceImpl<LogMapper, Log> implements ILogS
         if (logData == null || logData.getRecords().isEmpty()) {
             return Result.fail("NoData");
         }
+        //        在mail表中查询本条通联的邮寄情况
+        for (Log log : logData.getRecords()) {
+            Mail mail = mailMapper.selectById(log.getId());
+            if (mail != null) {
+                log.setMailNo(mail.getMailNo());
+                log.setMailWay(mail.getMailWay());
+                log.setQslno(mail.getQslno());
+                log.setMailTrack(mail.getMailTrack());
+            }
+        }
+        // 判断是否查询到
+        if (logData == null || logData.getRecords().isEmpty()) {
+            return Result.fail("未查询到数据");
+        }
         return Result.success(logData);
     }
 

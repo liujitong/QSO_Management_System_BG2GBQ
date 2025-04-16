@@ -17,4 +17,6 @@ public interface IStationService extends IService<Station> {
     Result getList(Integer currentPage, Integer pageSize, Integer stationId, String stationName);
 
     String[] getAllStation();
+
+    Result getByStationId(Integer stationId);
 }

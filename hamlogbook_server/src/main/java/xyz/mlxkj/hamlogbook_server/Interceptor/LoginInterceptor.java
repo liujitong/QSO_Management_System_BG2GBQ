@@ -21,6 +21,7 @@ public class LoginInterceptor implements HandlerInterceptor {
             "/device/getDeviceNameAndDno",//获取设备名称和设备编号
             "/device/getById",//获取设备名称和设备编号
             "/freq/getByName",//获取名称
+            "/station/getByID",//获取台站信息
             "/station/getAllStation",//获取所有台站地址
             "/error",//错误页面
             "/log/getListPublic",//查询通联日志(非管理员)

@@ -122,10 +122,123 @@ export default {
     tips: "Tips",
     CancelEdit: "Cancel edit"
   },
-  userHome:{
-    selectCallsign:"Callsign:",
-    selectCallsignPlaceholder:"Please enter callsign",
+  userHome: {
+    selectCallsign: "Callsign",
+    selectCallsignPlaceholder: "Please enter callsign",
+    dashboardTitle: "BG2GBQ Logbook Management System Dashboard (Normal User)",
+    selectedCallsign: "Selected Callsign",
+    qslSendTitle: "Number of Cards in Transit",
+    qslSignTitle: "Number of Cards Signed",
+    qslRecvTitle: "Number of Cards Received",
+    qsoTotalTitle: "Total QSO",
+    time: "Time",
+    device: "Device",
+    rst: "Signal Report",
+    qth: "QTH",
+    grid: "QTH Grid",
+    qslSend: "QSL in Transit",
+    qslSign: "Signed QSL",
+    qslhasSend: "QSL Sent",
+    qslReceive: "QSL Received",
+    qslhasRecv: "QSL Received",
+    deviceId: "Device ID",
+    station: "Station Address",
+    watt: "Power",
+    freq: "Frequency",
+    mode: "Mode",
+    qslInfo: "Card Mailing Information",
+    note: "Note",
+    mailTrackInfo: "Mail Tracking Information",
+    mailWay: "Mailing Method",
+    noInfo: "No Information",
+    mailNo: "Mail Number",
+    mailTrack: "Card Tracking",
+    mailTrackTitle: "Card Mailing Status Information",
+    confirm: "Confirm",
+    freqInfo: "Frequency Information",
+    freqSend: "Transmit Frequency",
+    freqReceive: "Receive Frequency",
+    freqMode: "Frequency Mode",
+    freqError: "Frequency Error",
+    freqTitle: "Frequency Title",
+    stationInfo: "Station Name",
+    stationQth: "Station QTH",
+    stationGrid: "Station Grid",
+    stationNote: "Note",
+    stationTitle: "Station Information",
+    stationError: "Station Error",
+    deviceName: "Device Name",
+    deviceDno: "Device Number",
+    deviceTitle: "Device Information",
+    deviceError: "Device Error",
+  },
+  userCallsignLink: {
+    boundCallsigns: "Bound Callsigns",
+    pendingApplications: "Pending Callsign Applications",
+    limitedRecords: "(Displaying latest 10 records. Contact admin for more.)",
+    applyButton: "Apply for Callsign Binding",
+    applyDialogTitle: "Callsign Binding Application",
+    callsignLabel: "Callsign",
+    placeholderCallsign: "Enter callsign",
+    cancelButton: "Cancel",
+    confirmButton: "Confirm",
+    adminEmail: "Admin Email",
+    latestProcessTime: "The latest processing time",
+    statusLabel: "Status",
+    status: {
+      pending: "Pending",
+      approved: "Approved",
+      rejected: "Rejected",
+    },
+    messages: {
+      emptyCallsign: "Please enter a callsign",
+      applySuccess: "Callsign application submitted successfully",
+      applyFailed: "Failed to submit callsign application",
+      applyExist: "This callsign is already applied",
+    },
+  },
+  userCardExchangeView: {
+    // Page title
+    title: "Card Management",
 
-    
-  }
+    // Dropdown related
+    selectCallsign: "Please select callsign",
+    selectPlaceholder: "Please select callsign",
+    selectRequired: "Please select a callsign first",
+
+    // Table column titles
+    table: {
+      callsign: "Callsign",
+      receiveStatus: "Receive Status",
+      sendStatus: "Send Status",
+      lastUpdateTime: "Last Update Time",
+      receivedCount: "Received Card Count",
+    },
+
+    // Status label text
+    status: {
+      receive: {
+        notReceived: "Not Received",
+        received: "Received",
+      },
+      send: {
+        notSent: "Not Sent",
+        sent: "Sent",
+        noNeed: "No Need to Send",
+      },
+      noRecord: "No Record",
+    },
+
+    // Messages
+    messages: {
+      noCallsignBound: "You have not bound a callsign yet, please bind a callsign first",
+      noData: "No data available",
+    },
+
+    // Pagination related (optional, if needed for localization)
+    pagination: {
+      total: "Total {total} items",
+    },
+  },
+
 }
