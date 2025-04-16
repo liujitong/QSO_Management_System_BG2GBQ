@@ -1,6 +1,8 @@
 package xyz.mlxkj.hamlogbook_server.dao;
 
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Select;
 import xyz.mlxkj.hamlogbook_server.model.Callsignlink;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 
@@ -15,4 +17,6 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 @Mapper
 public interface CallsignlinkMapper extends BaseMapper<Callsignlink> {
 
+    @Select("SELECT callsign FROM callsignlink WHERE userid = #{userid} AND callsign = #{callsign}")
+    String getCallsignByUserIdAndCallsign(@Param("userid")String userid,@Param("callsign") String callsign);
 }

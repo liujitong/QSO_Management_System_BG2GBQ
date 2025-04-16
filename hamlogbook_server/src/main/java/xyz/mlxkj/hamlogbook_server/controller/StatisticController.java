@@ -1,19 +1,19 @@
 package xyz.mlxkj.hamlogbook_server.controller;
 
+import org.apache.ibatis.annotations.Param;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import xyz.mlxkj.hamlogbook_server.common.CallsignToCountryMapper;
 import xyz.mlxkj.hamlogbook_server.common.NationResolver;
 import xyz.mlxkj.hamlogbook_server.common.Result;
-import xyz.mlxkj.hamlogbook_server.dao.DeviceMapper;
-import xyz.mlxkj.hamlogbook_server.dao.FreqMapper;
-import xyz.mlxkj.hamlogbook_server.dao.LogMapper;
-import xyz.mlxkj.hamlogbook_server.dao.StationMapper;
+import xyz.mlxkj.hamlogbook_server.dao.*;
 import xyz.mlxkj.hamlogbook_server.model.Device;
 import xyz.mlxkj.hamlogbook_server.model.Freq;
 import xyz.mlxkj.hamlogbook_server.model.Station;
+import xyz.mlxkj.hamlogbook_server.util.JwtUtil;
 
 import java.io.IOException;
 import java.util.Arrays;
@@ -32,6 +32,8 @@ public class StatisticController {
     private FreqMapper freqMapper;
     @Autowired
     private DeviceMapper deviceMapper;
+    @Autowired
+    private CallsignlinkMapper callsignlinkMapper;
 
     @GetMapping("/getStatisticAdmin")
     public Result getStatisticAdmin() {
@@ -132,5 +134,31 @@ public class StatisticController {
 
         // 返回结果
         return Result.success(callsignMap);
+    }
+//    普通用户获取数据，获取里的token
+    @GetMapping("/getStatisticDataUser")
+   public Result getStatisticDataUser(@Param("callsign") String callsign, @RequestHeader("token") String token) {
+//        解析token
+        JwtUtil jwtUtil = new JwtUtil();
+        Map<String, Object> map = new HashMap<>();
+        String userid=jwtUtil.parseToken(token).get("userid");
+//        调用callsignLink查询该userid下是否有该呼号
+        String callsignLink = callsignlinkMapper.getCallsignByUserIdAndCallsign(userid, callsign);
+        if (callsignLink == null) {
+            return Result.fail("该用户没有该呼号");
+        } else {
+            // 获取该呼号的收发签收数目
+            long num = logMapper.getSendNoSignCount(callsign);
+            map.put("qslSendNoSign", num);
+            long num2 = logMapper.getRecvCount(callsign);
+            map.put("qslRecv", num2);
+            long num3 = logMapper.getSignCount(callsign);
+            map.put("qslSign", num3);
+        }
+//        获取该呼号的QSO数量
+        long num =logMapper.getCountByCallsign(callsign);
+        map.put("qsoTotal", num);
+        return Result.success(map);
+
     }
 }

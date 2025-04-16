@@ -38,6 +38,7 @@ public class LoginInterceptor implements HandlerInterceptor {
             new PathPermission("/addr/update", "admin_or_user"),
             new PathPermission("/callsignapply/getList", "any"),
             new PathPermission("/card/getList", "any"),
+            new PathPermission("/log/getList_user", "user"),
             new PathPermission("/callsignlink/getByUserid", "user"),
             new PathPermission("/callsignapply/add", "user"),
             new PathPermission("/station/", "admin"),
@@ -53,7 +54,8 @@ public class LoginInterceptor implements HandlerInterceptor {
             new PathPermission("/log/delete", "admin"),
             new PathPermission("/card/", "admin"),
             new PathPermission("/statistic/getStatisticAdmin","admin"),
-            new PathPermission("/statistic/getStatisticMapData","admin")
+            new PathPermission("/statistic/getStatisticMapData","admin"),
+            new PathPermission("/statistic/getStatisticDataUser","user")
     );
 
     @Override

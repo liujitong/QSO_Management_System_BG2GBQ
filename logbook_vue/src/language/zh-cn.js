@@ -123,5 +123,9 @@ export default {
     confirmEditTips: "确认要修改地址信息吗？",
     tips: "提示",
     CancelEdit: "取消编辑"
+  },
+  userHome:{
+    selectCallsign:"呼号",
+    selectCallsignPlaceholder:"请输入呼号",
   }
 }

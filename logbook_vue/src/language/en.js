@@ -121,5 +121,11 @@ export default {
     confirmEditTips: "Are you sure you want to edit the address information?",
     tips: "Tips",
     CancelEdit: "Cancel edit"
+  },
+  userHome:{
+    selectCallsign:"Callsign:",
+    selectCallsignPlaceholder:"Please enter callsign",
+
+    
   }
 }

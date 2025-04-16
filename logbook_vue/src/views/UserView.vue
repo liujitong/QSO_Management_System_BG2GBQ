@@ -15,33 +15,25 @@
           @close="handleClose"
           height="100% "
         >
-          <el-menu-item index="1" @click="this.$router.push('/user')">
-            <el-icon><HomeFilled /></el-icon>
-            <span>{{ $t('user.home') }}</span>
-          </el-menu-item>
-          <el-menu-item index="2">
+          <el-menu-item index="1" @click="this.$router.push('/user/')">
             <el-icon><DataBoard /></el-icon>
             <span>{{ $t('user.dashboard') }}</span>
           </el-menu-item>
-          <el-sub-menu index="3">
+          <el-sub-menu index="2">
             <template #title>
               <el-icon><user /></el-icon>
               <span>{{ $t('user.infoMaintenance') }}</span>
             </template>
-            <el-menu-item index="3-1" @click="this.$router.push('/user/userInfo')">
-              <el-icon><Edit /></el-icon>
-              <span>{{ $t('user.editInfo') }}</span>
-            </el-menu-item>
-            <el-menu-item index="3-2" @click="this.$router.push('/user/userAddr')">
+            <el-menu-item index="2-1" @click="this.$router.push('/user/userAddr')">
               <el-icon><location /></el-icon>
               <span>{{ $t('user.addressMaintenance') }}</span>
             </el-menu-item>
-            <el-menu-item index="3-3" @click="this.$router.push('/user/callsignLink')">
+            <el-menu-item index="2-2" @click="this.$router.push('/user/callsignLink')">
               <el-icon><svg t="1736343198467" class="icon" viewBox="0 0 1102 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="10864" width="200" height="200"><path d="M966.701718 0H136.152347A136.302737 136.302737 0 0 0 0 136.152347V887.797523a136.302737 136.302737 0 0 0 136.152347 136.152347h830.549371A136.302737 136.302737 0 0 0 1102.854066 887.847653V136.152347A136.302737 136.302737 0 0 0 966.701718 0z m58.551525 887.847653a58.601655 58.601655 0 0 1-58.551525 58.551525H136.152347a58.601655 58.601655 0 0 1-58.551525-58.551525V136.152347a58.601655 58.601655 0 0 1 58.551525-58.551525h830.549371a58.601655 58.601655 0 0 1 58.551525 58.551525z" fill="#004098" p-id="10865"></path><path d="M463.900524 433.772556H244.582954a86.975082 86.975082 0 0 0-86.874823 86.874822v219.31757a86.975082 86.975082 0 0 0 86.874823 86.874823h219.31757a86.975082 86.975082 0 0 0 86.874822-86.874823v-219.31757a86.975082 86.975082 0 0 0-86.874822-86.874822z m9.22387 306.192392a9.274 9.274 0 0 1-9.22387 9.223871H244.582954a9.274 9.274 0 0 1-9.22387-9.223871v-219.31757a9.274 9.274 0 0 1 9.22387-9.22387h219.31757a9.274 9.274 0 0 1 9.22387 9.22387z m433.772556-542.804719H197.160229a38.800411 38.800411 0 1 0 0 77.650952h709.786851a38.800411 38.800411 0 1 0 0-77.650952z m0 236.612327h-236.612327a38.800411 38.800411 0 0 0 0 77.650952h236.612327a38.800411 38.800411 0 1 0 0-77.650952z m0 235.359083h-236.612327a38.800411 38.800411 0 0 0 0 77.650953h236.612327a38.800411 38.800411 0 1 0 0-77.650953z" fill="#004098" p-id="10866"></path></svg></el-icon>
               <span>{{ $t('user.callsignManagement') }}</span>
             </el-menu-item>
           </el-sub-menu>
-          <el-menu-item index="4" @click="this.$router.push('/user/qslCardChange')">
+          <el-menu-item index="3" @click="this.$router.push('/user/qslCardChange')">
             <el-icon><Stamp /></el-icon>
             <span>{{ $t('user.cardExchange') }}</span>
           </el-menu-item>

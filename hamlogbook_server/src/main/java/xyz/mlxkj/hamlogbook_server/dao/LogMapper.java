@@ -30,6 +30,7 @@ public interface LogMapper extends BaseMapper<Log> {
     @Update("update log set qsl_receive = #{number} where callsign = #{callsign} and qsl_receive = '0'")
     int updateQSL_Recv_callsign(@Param("callsign") String callsign,@Param("number") String number);
 
+//    命名问题，应该是未发送和未接受的数目
     @Select("select count(*) from log where callsign = #{callsign} and qsl_send =  '1' ")
     int hassend(String callsign);
 
@@ -72,4 +73,14 @@ public interface LogMapper extends BaseMapper<Log> {
 
     @Select("select count(*) from log")
     long getCountAll();
+
+    @Select("select count(*) from log where callsign = #{callsign}")
+    long getCountByCallsign(@Param("callsign")String callsign);
+
+    @Select("select count(*) from log where callsign = #{callsign} and qsl_send = '3'")
+    long getSignCount(@Param("callsign") String callsign);
+    @Select("select count(*) from log where callsign = #{callsign} and qsl_send = '2'")
+    long getSendNoSignCount(@Param("callsign") String callsign);
+    @Select("select count(*) from log where callsign = #{callsign} and qsl_receive = '1'")
+    long getRecvCount(@Param("callsign") String callsign);
 }
