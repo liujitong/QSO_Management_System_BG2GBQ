@@ -240,5 +240,86 @@ export default {
       total: "共 {total} 条",
     },
   },
+  logbook: {
+    // 表格列标题
+    columns: {
+      callsign: '呼号',
+      time: '北京时间',
+      freq: '频率',
+      mode: '模式',
+      deviceId: '我的设备',
+      region: '国家或地区',
+      qslSend: 'QSL发送状态',
+      qslReceive: 'QSL接收状态'
+    },
+    
+    // 状态标签文本
+    qslStatus: {
+      send: {
+        1: '未发送',
+        2: '已发送',
+        3: '已签收',
+        0: '无需卡片',
+        4: '先前已发'
+      },
+      receive: {
+        0: '未收到',
+        1: '已收到',
+        2: '先前已收'
+      }
+    },
+    
+    // 提示信息
+    messages: {
+      noDeviceInfo: '未查询到设备信息',
+      noFreqInfo: '未查询到频率信息',
+      closeAlert: '关闭查看窗口',
+      confirmButtonText: '确定'
+    },
+    
+    // 弹窗标题
+    dialogTitles: {
+      deviceInfo: '设备信息',
+      freqInfo: '频率信息'
+    },
+    
+    // 设备详情字段
+    deviceFields: {
+      id: '设备ID',
+      name: '设备名称'
+    },
+    
+    // 频率详情字段
+    freqFields: {
+      name: '名称',
+      freqS: '发送频率',
+      freqR: '接收频率',
+      mode: '模式',
+      note: '备注'
+    },
+    
+    // 其他静态文本
+    common: {
+      welcome: '欢迎使用BG2GBQ的通联日志管理系统',
+      systemDesc: '本系统用于记录通信日志，管理设备信息，发送QSL卡片',
+      noData: '暂无数据',
+      watermark: 'BG2GBQ通联日志管理系统'
+    }
+  },
+  header: {
+    title: 'BG2GBQ的通联日志管理系统',
+    menu: {
+      logout: '退出登录',
+      login: '登录',
+      profile: '个人中心'
+    },
+    user: {
+      guest: '游客',
+      placeholder: '点击进入个人中心'
+    },
+    tooltip: {
+      logoutConfirm: '确定要退出登录吗？'
+    }
+  }
 
 };

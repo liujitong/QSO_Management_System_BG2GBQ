@@ -4,30 +4,30 @@
 
   <el-card class="show" shadow="hover">
     <div class="clearfix">
-      <span>欢迎使用BG2GBQ的通联日志管理系统</span>
+      <span>{{ $t('logbook.common.welcome') }}</span>
     </div>
     <div class="clearfix">
-      <span>本系统用于记录通信日志，管理设备信息，发送QSL卡片</span>
+      <span>{{ $t('logbook.common.systemDesc') }}</span>
     </div>
   </el-card>
-  <el-watermark :font="font"  content="BG2GBQ的通联日志管理系统">
+  <el-watermark :font="font" :content="$t('logbook.common.watermark', { default: 'BG2GBQ的通联日志管理系统' })">
   <div class="show" v-loading="loading">
     <!-- 分页 -->
     <el-table 
       :data="logs"
-      empty-text="暂无数据"
+      :empty-text="$t('logbook.common.noData')"
       :cell-style="{ textAlign: 'center' }"
       :header-cell-style="{ 'text-align': 'center' }"
       :row-style="{ height: '100px' }"
       >
-        <el-table-column prop="callsign" label="呼号" width="90" >
+        <el-table-column :prop="'callsign'" :label="$t('logbook.columns.callsign')" width="90" >
         </el-table-column>
-        <el-table-column prop="time" label="北京时间（UTC+08:00）" width="180">
+        <el-table-column :prop="'time'" :label="$t('logbook.columns.time')" width="180">
         <template v-slot="scope">
             {{ scope.row.time }}
         </template>
         </el-table-column>
-        <el-table-column prop="freq" label="频率" width="90">
+        <el-table-column :prop="'freq'" :label="$t('logbook.columns.freq')" width="90">
           <template v-slot="scope">
           <template v-if="isNaN(scope.row.freq)">
             <el-button type="text" @click="handleFreqClick(scope.row.freq)">
@@ -39,37 +39,37 @@
           </template>
           </template>
         </el-table-column>
-        <el-table-column prop="mode" label="模式" width="90">
+        <el-table-column :prop="'mode'" :label="$t('logbook.columns.mode')" width="90">
         </el-table-column>
-        <el-table-column prop="deviceId" label="我的设备" width="80">
+        <el-table-column :prop="'deviceId'" :label="$t('logbook.columns.deviceId')" width="80">
           <template v-slot="scope">
           <el-button type="text" @click="handleDeviceClick(scope.row.deviceId)">
             {{ scope.row.deviceId }}
           </el-button>
           </template>
         </el-table-column>
-        <el-table-column prop="region" label="国家或地区" width="100">
+        <el-table-column :prop="'region'" :label="$t('logbook.columns.region')" width="100">
         <!-- 国家旗帜 -->
             <template v-slot="scope">
             <img :src="'https://flagsapi.com/' + scope.row.region + '/flat/64.png'">
             </template>
         </el-table-column>
-        <el-table-column prop="qslSend" label="QSL发送状态" width="140">
+        <el-table-column :prop="'qslSend'" :label="$t('logbook.columns.qslSend')" width="140">
           <!-- 如果qslSend==1 -->
           <template v-slot="scope">
-            <el-tag v-if="scope.row.qslSend == 1" type="danger">未发送</el-tag>
-            <el-tag v-else-if="scope.row.qslSend == 2" type="warning">已发送</el-tag>
-            <el-tag v-else-if="scope.row.qslSend == 3" type="success">已签收</el-tag>
-            <el-tag v-else-if="scope.row.qslSend == 0" type="info">无需卡片</el-tag>
-            <el-tag v-else-if="scope.row.qslSend == 4" type="info">先前已发</el-tag>
+            <el-tag v-if="scope.row.qslSend == 1" type="danger">{{ $t('logbook.qslStatus.send.1') }}</el-tag>
+            <el-tag v-else-if="scope.row.qslSend == 2" type="warning">{{ $t('logbook.qslStatus.send.2') }}</el-tag>
+            <el-tag v-else-if="scope.row.qslSend == 3" type="success">{{ $t('logbook.qslStatus.send.3') }}</el-tag>
+            <el-tag v-else-if="scope.row.qslSend == 0" type="info">{{ $t('logbook.qslStatus.send.0') }}</el-tag>
+            <el-tag v-else-if="scope.row.qslSend == 4" type="info">{{ $t('logbook.qslStatus.send.4') }}</el-tag>
           </template>
 
         </el-table-column>
-      <el-table-column prop="qslReceive" label="QSL接收状态" width="140">
+      <el-table-column :prop="'qslReceive'" :label="$t('logbook.columns.qslReceive')" width="140">
             <template v-slot="scope">
-              <el-tag v-if="scope.row.qslReceive == 0" type="danger">未收到</el-tag>
-              <el-tag v-else-if="scope.row.qslReceive == 1" type="success">已收到</el-tag>
-              <el-tag v-else-if="scope.row.qslReceive == 2" type="info">先前已收</el-tag>
+              <el-tag v-if="scope.row.qslReceive == 0" type="danger">{{ $t('logbook.qslStatus.receive.0') }}</el-tag>
+              <el-tag v-else-if="scope.row.qslReceive == 1" type="success">{{ $t('logbook.qslStatus.receive.1') }}</el-tag>
+              <el-tag v-else-if="scope.row.qslReceive == 2" type="info">{{ $t('logbook.qslStatus.receive.2') }}</el-tag>
             </template>
       </el-table-column>
     </el-table>
@@ -133,7 +133,6 @@ export default {
   name: 'HomeView',
   components: {
     HeaderView,
-
   },
   data() {
     return {
@@ -148,7 +147,7 @@ export default {
     }
   },
   created() {
-    this.getLog(5,1)
+    this.getLog(5, 1)
   },
   computed: {
     computedLayout() {
@@ -168,13 +167,12 @@ export default {
   },
   methods: {
     getLog(size, page) {
-      this.$axios.get('/api/log/getListPublic',{
+      this.$axios.get('/api/log/getListPublic', {
         params: {
           size: size || this.pageSize,
           page: page || this.currentPage
         }
-      }
-      ).then(res => {
+      }).then(res => {
         this.logs = res.data.data.records
         this.total = res.data.data.total
         this.pageSize = res.data.data.size
@@ -182,28 +180,28 @@ export default {
       })
     },
     handleSizeChange(val) {
-      this.loading=true
+      this.loading = true
       this.getLog(val, this.currentPage)
     },
     handleCurrentChange(val) {
-      this.loading=true
+      this.loading = true
       this.getLog(this.pageSize, val)
     },
-    
     handleDeviceClick(id) {
       //axios请求数据
-      this.$axios.get('/api/device/getById?id='+id).then(res => {
+      this.$axios.get('/api/device/getById?id=' + id).then(res => {
         //如果没查询到数据，弹出提示
-        if(!res.data.data){
-          this.$message.error('未查询到设备信息')
+        if (!res.data.data) {
+          this.$message.error(this.$t('logbook.messages.noDeviceInfo'))
           return
         }
         //弹出对话框
         this.$alert(
-          '设备ID: ' + res.data.data.dno + '<br>' + '设备名称: ' + res.data.data.deviceName,
-          '设备信息',
+          this.$t('logbook.deviceFields.id') + ': ' + res.data.data.dno + '<br>' +
+          this.$t('logbook.deviceFields.name') + ': ' + res.data.data.deviceName,
+          this.$t('logbook.dialogTitles.deviceInfo'),
           {
-            confirmButtonText: '确定',
+            confirmButtonText: this.$t('logbook.messages.confirmButtonText'),
             dangerouslyUseHTMLString: true
           }
         );
@@ -211,39 +209,37 @@ export default {
     },
     handleFreqClick(freq) {
       //axios请求数据
-      this.$axios.get('/api/freq/getByName?name='+freq).then(res => {
+      this.$axios.get('/api/freq/getByName?name=' + freq).then(res => {
         //如果未查询到数据，弹出提示
-        if(!res.data.data){
+        if (!res.data.data) {
           this.$alert(
-          '未查询到频率信息',
-          '频率信息',
-          {
-            confirmButtonText: '确定',
-          }
-        );
+            this.$t('logbook.messages.noFreqInfo'),
+            this.$t('logbook.dialogTitles.freqInfo'),
+            {
+              confirmButtonText: this.$t('logbook.messages.confirmButtonText'),
+            }
+          );
         }
         //如果查询到数据，弹出对话框
-        if(res.data.data)
-        {
-        //弹出对话框
-        this.$alert(
-          '名称: ' + res.data.data.name + '<br>' +
-          '发送频率: ' + res.data.data.freqS + '<br>' +
-          '接收频率: ' + res.data.data.freqR + '<br>' +
-          '模式: ' + res.data.data.frMode + '<br>' +
-          '备注: ' + res.data.data.note,
-          '频率信息',
-          {
-            confirmButtonText: '确定',
-            dangerouslyUseHTMLString: true
-          }
-        ).catch(() => {
-          this.$message({
-            type: 'info',
-            message: '关闭查看窗口'
+        if (res.data.data) {
+          //弹出对话框
+          this.$alert(
+            this.$t('logbook.freqFields.name') + ': ' + res.data.data.name + '<br>' +
+            this.$t('logbook.freqFields.freqS') + ': ' + res.data.data.freqS + '<br>' +
+            this.$t('logbook.freqFields.freqR') + ': ' + res.data.data.freqR + '<br>' +
+            this.$t('logbook.freqFields.mode') + ': ' + res.data.data.frMode + '<br>' +
+            this.$t('logbook.freqFields.note') + ': ' + res.data.data.note,
+            this.$t('logbook.dialogTitles.freqInfo'),
+            {
+              confirmButtonText: this.$t('logbook.messages.confirmButtonText'),
+              dangerouslyUseHTMLString: true
+            }
+          ).catch(() => {
+            this.$message({
+              type: 'info',
+              message: this.$t('logbook.messages.closeAlert')
+            });
           });
-        }
-        );
         }
       })
     },
@@ -255,5 +251,4 @@ export default {
     },
   }
 }
-
-</script>
+</script> 

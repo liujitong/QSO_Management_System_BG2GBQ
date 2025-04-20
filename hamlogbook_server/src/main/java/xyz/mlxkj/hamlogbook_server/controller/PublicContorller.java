@@ -3,8 +3,6 @@ package xyz.mlxkj.hamlogbook_server.controller;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import xyz.mlxkj.hamlogbook_server.common.Result;
-import xyz.mlxkj.hamlogbook_server.model.User;
-import xyz.mlxkj.hamlogbook_server.service.IUserService;
 import xyz.mlxkj.hamlogbook_server.util.EmailUtil;
 
 import javax.mail.internet.AddressException;

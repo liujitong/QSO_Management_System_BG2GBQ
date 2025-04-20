@@ -240,5 +240,86 @@ export default {
       total: "Total {total} items",
     },
   },
+  logbook: {
+    // Table column titles
+    columns: {
+      callsign: 'Callsign',
+      time: 'Beijing Time',
+      freq: 'Freq',
+      mode: 'Mode',
+      deviceId: 'My Device',
+      region: 'Country or Region',
+      qslSend: 'QSL Send Status',
+      qslReceive: 'QSL Receive Status'
+    },
+    
+    // Status label text
+    qslStatus: {
+      send: {
+        1: 'Not Sent',
+        2: 'Sent',
+        3: 'Signed',
+        0: 'No Card Needed',
+        4: 'Previously Sent'
+      },
+      receive: {
+        0: 'Not Received',
+        1: 'Received',
+        2: 'Previously Received'
+      }
+    },
+    
+    // Prompt messages
+    messages: {
+      noDeviceInfo: 'No device information found',
+      noFreqInfo: 'No frequency information found',
+      closeAlert: 'Close view window',
+      confirmButtonText: 'Confirm'
+    },
+    
+    // Dialog titles
+    dialogTitles: {
+      deviceInfo: 'Device Information',
+      freqInfo: 'Frequency Information'
+    },
+    
+    // Device detail fields
+    deviceFields: {
+      id: 'Device ID',
+      name: 'Device Name'
+    },
+    
+    // Frequency detail fields
+    freqFields: {
+      name: 'Name',
+      freqS: 'Transmit Frequency',
+      freqR: 'Receive Frequency',
+      mode: 'Mode',
+      note: 'Note'
+    },
+    
+    // Other static text
+    common: {
+      welcome: 'Welcome to BG2GBQ Logbook Management System',
+      systemDesc: 'This system is used to record communication logs, manage device information, and send QSL cards',
+      noData: 'No data available',
+      watermark: 'BG2GBQ\'s QSO log management system'
+    }
+  },
+  header: {
+    title: "BG2GBQ QSO Log Management System",
+    menu: {
+      logout: "Logout",
+      login: "Login",
+      profile: "Profile"
+    },
+    user: {
+      guest: "Guest",
+      placeholder: "Click to enter profile"
+    },
+    tooltip: {
+      logoutConfirm: "Are you sure you want to logout?"
+    }
+    }
 
 }
