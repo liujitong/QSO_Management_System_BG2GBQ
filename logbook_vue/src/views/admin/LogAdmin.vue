@@ -125,7 +125,7 @@
     </el-form>
     <template #footer>
         <el-button @click="dialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleConfirm">确认</el-button>
+        <el-button type="primary" @click="handleUpdateConfirm">确认</el-button>
     </template>
   </el-dialog>
 <!-- 新建窗口 -->
@@ -373,7 +373,43 @@ export default {
           message: '已取消删除'
         });
       });
-    }
+    },
+    handleUpdateConfirm() {
+      this.$confirm('确认修改日志信息吗?', '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }).then(() => {
+        this.$axios.post('/api/log/update', this.form, {
+          headers: {
+            'token': localStorage.getItem('token')
+          }
+        }).then(response => {
+         if(response.data.code === '200') {
+            this.$message({
+              type: 'success',
+              message: '修改成功!'
+            });
+            this.dialogVisible = false;
+            this.fetchLogs();
+          }else{
+            this.$message({
+              type: 'error',
+              message: '修改失败!'
+            });
+          }
+        }).catch(error => {
+          console.error("There was an error updating the log:", error);
+        });
+      }).catch(() => {
+        this.$message({
+          type: 'info',
+          message: '已取消修改'
+        });
+      });
+      this.dialogVisible = false;
+      this.fetchLogs();
+    },
   },
   mounted() {
     this.fetchLogs();

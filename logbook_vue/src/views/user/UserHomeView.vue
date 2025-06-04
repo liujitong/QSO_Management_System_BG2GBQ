@@ -168,6 +168,7 @@ export default {
       callsigns: [],
       qslSend:0,
       qslRecv:0,
+      qslSign:0,
       qsoTotal:0,
       log: {
       },
