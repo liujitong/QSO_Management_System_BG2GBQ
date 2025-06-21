@@ -51,19 +51,21 @@ public class NationResolver {
         countryToIsoMap.put("QINGHAI CHINA", "CN");
         countryToIsoMap.put("TAIWAN CHINA", "CN");
 
-        countryToIsoMap.put("INNER MONGOLIA CHINA", "CN");
+        countryToIsoMap.put("NEIMENGGU CHINA", "CN");
         countryToIsoMap.put("GUANGXI CHINA", "CN");
-        countryToIsoMap.put("TIBET CHINA", "CN");
+        countryToIsoMap.put("XIZANG CHINA", "CN");
         countryToIsoMap.put("NINGXIA CHINA", "CN");
         countryToIsoMap.put("XINJIANG CHINA", "CN");
 
+        countryToIsoMap.put("TAIWAN CHINA", "HK");
 
         // 补充特殊地区或非标准名称映射
         countryToIsoMap.put("HONG KONG CHINA", "HK");
         countryToIsoMap.put("MACAO", "MO");
+       countryToIsoMap.put("VIENNA INTL CTR","AT");
         countryToIsoMap.put("MACAU", "MO");
-        countryToIsoMap.put("SOUTH KOREA", "KR");
-        countryToIsoMap.put("REPUBLIC OF KOREA", "KP");
+        countryToIsoMap.put("NORTH KOREA", "KP");
+        countryToIsoMap.put("REPUBLIC OF KOREA", "KR");
         countryToIsoMap.put("RUSSIA", "RU");
         countryToIsoMap.put("UK", "GB");
         countryToIsoMap.put("USA", "US");
