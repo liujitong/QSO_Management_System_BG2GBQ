@@ -21,14 +21,49 @@ public class NationResolver {
                 countryToIsoMap.put(countryName.toUpperCase(), isoCode);
             }
         }
+// 补充中国所有省级行政区至 CN 的映射
+        countryToIsoMap.put("BEIJING CHINA", "CN");
+        countryToIsoMap.put("SHANGHAI CHINA", "CN");
+        countryToIsoMap.put("TIANJIN CHINA", "CN");
+        countryToIsoMap.put("CHONGQING CHINA", "CN");
+
+        countryToIsoMap.put("HEBEI CHINA", "CN");
+        countryToIsoMap.put("SHANXI CHINA", "CN");
+        countryToIsoMap.put("LIAONING CHINA", "CN");
+        countryToIsoMap.put("JILIN CHINA", "CN");
+        countryToIsoMap.put("HEILONGJIANG CHINA", "CN");
+        countryToIsoMap.put("JIANGSU CHINA", "CN");
+        countryToIsoMap.put("ZHEJIANG CHINA", "CN");
+        countryToIsoMap.put("ANHUI CHINA", "CN");
+        countryToIsoMap.put("FUJIAN CHINA", "CN");
+        countryToIsoMap.put("JIANGXI CHINA", "CN");
+        countryToIsoMap.put("SHANDONG CHINA", "CN");
+        countryToIsoMap.put("HENAN CHINA", "CN");
+        countryToIsoMap.put("HUBEI CHINA", "CN");
+        countryToIsoMap.put("HUNAN CHINA", "CN");
+        countryToIsoMap.put("GUANGDONG CHINA", "CN");
+        countryToIsoMap.put("HAINAN CHINA", "CN");
+        countryToIsoMap.put("SICHUAN CHINA", "CN");
+        countryToIsoMap.put("GUIZHOU CHINA", "CN");
+        countryToIsoMap.put("YUNNAN CHINA", "CN");
+        countryToIsoMap.put("SHAANXI CHINA", "CN");
+        countryToIsoMap.put("GANSU CHINA", "CN");
+        countryToIsoMap.put("QINGHAI CHINA", "CN");
+        countryToIsoMap.put("TAIWAN CHINA", "CN");
+
+        countryToIsoMap.put("INNER MONGOLIA CHINA", "CN");
+        countryToIsoMap.put("GUANGXI CHINA", "CN");
+        countryToIsoMap.put("TIBET CHINA", "CN");
+        countryToIsoMap.put("NINGXIA CHINA", "CN");
+        countryToIsoMap.put("XINJIANG CHINA", "CN");
+
 
         // 补充特殊地区或非标准名称映射
         countryToIsoMap.put("HONG KONG CHINA", "HK");
         countryToIsoMap.put("MACAO", "MO");
-        countryToIsoMap.put("TAIWAN", "TW");
         countryToIsoMap.put("MACAU", "MO");
         countryToIsoMap.put("SOUTH KOREA", "KR");
-        countryToIsoMap.put("NORTH KOREA", "KP");
+        countryToIsoMap.put("REPUBLIC OF KOREA", "KP");
         countryToIsoMap.put("RUSSIA", "RU");
         countryToIsoMap.put("UK", "GB");
         countryToIsoMap.put("USA", "US");
