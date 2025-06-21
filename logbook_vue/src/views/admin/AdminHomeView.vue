@@ -227,6 +227,10 @@ export default {
 
       // 翻译省份名称为中文
       const provinceTranslation = {
+      "China": "其他中国地区",
+      "JiLin China": "吉林",
+      "TianJin China": "天津",
+      "LiaoNing China": "辽宁",
       "BeiJing China": "北京",
       "GuangDong China": "广东",
       "ShanXi China": "山西",
@@ -242,7 +246,6 @@ export default {
       "ShanDong China": "山东",
       "ShangHai China": "上海",
       "ZheJiang China": "浙江",
-      "LiaoNing China": "辽宁",
       "GuangXi China": "广西",
       "HeBei China": "河北",
       "FuJian China": "福建",

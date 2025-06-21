@@ -1,81 +1,88 @@
 import java.io.IOException;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.Locale;
 
 public class NationResolver {
-    private HashMap<String, String> nationMap = new HashMap<String, String>();
     private final Map<String, String> cache = new ConcurrentHashMap<>();
     private final CallsignToCountryMapper callsignToCountryMapper;
 
-    // 初始化国家名称和简称映射表
-  public NationResolver() throws IOException {
-      this.callsignToCountryMapper = new CallsignToCountryMapper("cty.txt");
+    // 国家英文名 -> ISO 二字码 映射表（静态初始化）
+    private static final Map<String, String> countryToIsoMap = new HashMap<>();
 
-      //中华人民共和国辖
-      nationMap.put("BeiJing China", "CN");
-      nationMap.put("ShangHai China", "CN");
-      nationMap.put("TianJin China", "CN");
-      nationMap.put("ChongQing China", "CN");
-      nationMap.put("HeBei China", "CN");
-      nationMap.put("HeNan China", "CN");
-      nationMap.put("YunNan China", "CN");
-      nationMap.put("LiaoNing China", "CN");
-      nationMap.put("HeiLongJiang China", "CN");
-      nationMap.put("HuNan China", "CN");
-      nationMap.put("AnHui China", "CN");
-      nationMap.put("ShanDong China", "CN");
-      nationMap.put("XinJiang China", "CN");
-      nationMap.put("JiangSu China", "CN");
-      nationMap.put("ZheJiang China", "CN");
-      nationMap.put("JiangXi China", "CN");
-      nationMap.put("HuBei China", "CN");
-      nationMap.put("GuangXi China", "CN");
-      nationMap.put("GanSu China", "CN");
-      nationMap.put("ShanXi China", "CN");
-      nationMap.put("Inner Mongolia China", "CN");
-      nationMap.put("ShaanXi China", "CN");
-      nationMap.put("JiLin China", "CN");
-      nationMap.put("FuJian China", "CN");
-      nationMap.put("GuiZhou China", "CN");
-      nationMap.put("GuangDong China", "CN");
-      nationMap.put("QingHai China", "CN");
-      nationMap.put("Tibet China", "CN");
-      nationMap.put("SiChuan China", "CN");
-      nationMap.put("NingXia China", "CN");
-      nationMap.put("HaiNan China", "CN");
-      nationMap.put("TaiWan China", "CN");
-      //特别行政区
-      nationMap.put("Hong Kong China", "HK");
-      nationMap.put("Macao", "MO");
-      //其他国家
-      nationMap.put("European Russia", "RU");
-      nationMap.put("United States","US");
-      nationMap.put("Thailand","TH");
-      nationMap.put("Japan","JP");
-      nationMap.put("Vietnam","VN");
-  }
+    static {
+        for (String isoCode : Locale.getISOCountries()) {
+            Locale locale = Locale.of("", isoCode);
+            String countryName = locale.getDisplayCountry(Locale.ROOT); // 英文国家名
+            if (!countryName.isEmpty()) {
+                countryToIsoMap.put(countryName.toUpperCase(), isoCode);
+            }
+        }
 
+        // 补充特殊地区或非标准名称映射
+        countryToIsoMap.put("HONG KONG CHINA", "HK");
+        countryToIsoMap.put("MACAO", "MO");
+        countryToIsoMap.put("TAIWAN", "TW");
+        countryToIsoMap.put("MACAU", "MO");
+        countryToIsoMap.put("SOUTH KOREA", "KR");
+        countryToIsoMap.put("NORTH KOREA", "KP");
+        countryToIsoMap.put("RUSSIA", "RU");
+        countryToIsoMap.put("UK", "GB");
+        countryToIsoMap.put("USA", "US");
+        countryToIsoMap.put("SRI LANKA", "LK");
+        countryToIsoMap.put("IVORY COAST", "CI");
+        countryToIsoMap.put("LAOS", "LA");
+        countryToIsoMap.put("VATICAN", "VA");
+        countryToIsoMap.put("BOLIVIA", "BO");
+        countryToIsoMap.put("VENEZUELA", "VE");
+        countryToIsoMap.put("IRAN", "IR");
+        countryToIsoMap.put("SYRIA", "SY");
+        countryToIsoMap.put("YEMEN", "YE");
+        countryToIsoMap.put("PALESTINE", "PS");
+        countryToIsoMap.put("VIETNAM", "VN");
+        countryToIsoMap.put("TIBET", "CN");
+        countryToIsoMap.put("TAIWAN PROVINCE OF CHINA", "TW");
+        countryToIsoMap.put("CHINA", "CN");
+        countryToIsoMap.put("EUROPEAN RUSSIA", "RU");
+    }
 
-  public String resolveCallsignToString(String callsign)
-  {
-    //首先CallsignToCountryMapper类中的方法需要调用，但是该类并没有实例化，所以需要实例化
-      CallsignToCountryMapper callsignToCountryMapper = null;
-      try {
-          callsignToCountryMapper = new CallsignToCountryMapper("cty.txt");
-      } catch (IOException e) {
-          throw new RuntimeException(e);
-      }
-      //调用CallsignToCountryMapper类中的方法
-    String country = callsignToCountryMapper.getCountry(callsign);
-    //调用国家名称和简称映射表
-    return nationMap.get(country);
-  }
+    public NationResolver() throws IOException {
+        this.callsignToCountryMapper = new CallsignToCountryMapper("cty.txt");
+    }
+
+    /**
+     * 解析呼号为 ISO 二字码（使用 nationMap 手动映射）
+     */
+    public String resolveCallsignToString(String callsign) {
+        try {
+            String country = callsignToCountryMapper.getCountry(callsign);
+            return getISOCode(country);
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to resolve callsign: " + callsign, e);
+        }
+    }
+
+    /**
+     * 解析呼号为英文国家名（缓存优化版）
+     */
     public String resolveCallsignToStringWithoutTable(String callsign) {
-        // 检查缓存
-        return cache.computeIfAbsent(callsign, key ->
-                callsignToCountryMapper.getCountry(key)
-        );
+        return cache.computeIfAbsent(callsign, key -> {
+            try {
+                return callsignToCountryMapper.getCountry(key);
+            } catch (IOException e) {
+                throw new RuntimeException("Failed to resolve callsign: " + key, e);
+            }
+        });
+    }
+
+    /**
+     * 将英文国家名转换为 ISO 二字码
+     */
+    public String getISOCode(String countryName) {
+        if (countryName == null || countryName.trim().isEmpty()) {
+            return null;
+        }
+        return countryToIsoMap.get(countryName.trim().toUpperCase());
     }
 
 }

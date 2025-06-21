@@ -2,70 +2,55 @@ package xyz.mlxkj.hamlogbook_server.common;
 
 import java.io.IOException;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class NationResolver {
-    private HashMap<String, String> nationMap = new HashMap<String, String>();
     private final Map<String, String> cache = new ConcurrentHashMap<>();
     private final CallsignToCountryMapper callsignToCountryMapper;
 
+    // 国家英文名 -> ISO Code 映射表
+    private static final Map<String, String> countryToIsoMap = new HashMap<>();
+
+    static {
+        for (String isoCode : Locale.getISOCountries()) {
+            Locale locale = new Locale("", isoCode);
+            String countryName = locale.getDisplayCountry(Locale.ROOT); // 英文国家名
+            if (!countryName.isEmpty()) {
+                countryToIsoMap.put(countryName.toUpperCase(), isoCode);
+            }
+        }
+
+        // 补充特殊地区或非标准名称映射
+        countryToIsoMap.put("HONG KONG CHINA", "HK");
+        countryToIsoMap.put("MACAO", "MO");
+        countryToIsoMap.put("TAIWAN", "TW");
+        countryToIsoMap.put("MACAU", "MO");
+        countryToIsoMap.put("SOUTH KOREA", "KR");
+        countryToIsoMap.put("NORTH KOREA", "KP");
+        countryToIsoMap.put("RUSSIA", "RU");
+        countryToIsoMap.put("UK", "GB");
+        countryToIsoMap.put("USA", "US");
+        countryToIsoMap.put("SRI LANKA", "LK");
+        countryToIsoMap.put("IVORY COAST", "CI");
+        countryToIsoMap.put("LAOS", "LA");
+        countryToIsoMap.put("VATICAN", "VA");
+        countryToIsoMap.put("BOLIVIA", "BO");
+        countryToIsoMap.put("VENEZUELA", "VE");
+        countryToIsoMap.put("IRAN", "IR");
+        countryToIsoMap.put("SYRIA", "SY");
+        countryToIsoMap.put("YEMEN", "YE");
+        countryToIsoMap.put("PALESTINE", "PS");
+        countryToIsoMap.put("VIETNAM", "VN");
+        countryToIsoMap.put("TIBET", "CN");
+        countryToIsoMap.put("TAIWAN PROVINCE OF CHINA", "TW");
+        countryToIsoMap.put("CHINA", "CN");
+        countryToIsoMap.put("EUROPEAN RUSSIA", "RU");
+    }
     // 初始化国家名称和简称映射表
   public NationResolver() throws IOException {
       this.callsignToCountryMapper = new CallsignToCountryMapper("cty.txt");
-
-      //中华人民共和国辖
-      nationMap.put("BeiJing China", "CN");
-      nationMap.put("ShangHai China", "CN");
-      nationMap.put("TianJin China", "CN");
-      nationMap.put("ChongQing China", "CN");
-      nationMap.put("HeBei China", "CN");
-      nationMap.put("HeNan China", "CN");
-      nationMap.put("YunNan China", "CN");
-      nationMap.put("LiaoNing China", "CN");
-      nationMap.put("HeiLongJiang China", "CN");
-      nationMap.put("HuNan China", "CN");
-      nationMap.put("AnHui China", "CN");
-      nationMap.put("ShanDong China", "CN");
-      nationMap.put("XinJiang China", "CN");
-      nationMap.put("JiangSu China", "CN");
-      nationMap.put("ZheJiang China", "CN");
-      nationMap.put("JiangXi China", "CN");
-      nationMap.put("HuBei China", "CN");
-      nationMap.put("GuangXi China", "CN");
-      nationMap.put("GanSu China", "CN");
-      nationMap.put("ShanXi China", "CN");
-      nationMap.put("Inner Mongolia China", "CN");
-      nationMap.put("ShaanXi China", "CN");
-      nationMap.put("JiLin China", "CN");
-      nationMap.put("FuJian China", "CN");
-      nationMap.put("GuiZhou China", "CN");
-      nationMap.put("GuangDong China", "CN");
-      nationMap.put("QingHai China", "CN");
-      nationMap.put("Tibet China", "CN");
-      nationMap.put("SiChuan China", "CN");
-      nationMap.put("NingXia China", "CN");
-      nationMap.put("HaiNan China", "CN");
-      nationMap.put("TaiWan China", "CN");
-      nationMap.put("NeiMengGu China", "CN");
-      //特别行政区
-      nationMap.put("Hong Kong China", "HK");
-      nationMap.put("Macao", "MO");
-      //其他国家
-      nationMap.put("European Russia", "RU");
-      nationMap.put("United States","US");
-      nationMap.put("Thailand","TH");
-      nationMap.put("Japan","JP");
-      nationMap.put("Vietnam","VN");
-      nationMap.put("Republic of Korea","KR");
-      nationMap.put("Greece","GR");
-      nationMap.put("Australia","AU");
-      nationMap.put("Slovenia","SI");
-      nationMap.put("Austria", "AT");
-      nationMap.put("Estonia", "EE");
-
-//      联合国
-      nationMap.put("Vienna Intl Ctr", "AT");
   }
 
 
@@ -81,8 +66,18 @@ public class NationResolver {
       //调用CallsignToCountryMapper类中的方法
     String country = callsignToCountryMapper.getCountry(callsign);
     //调用国家名称和简称映射表
-    return nationMap.get(country);
+    return getIsoName(country);
   }
+
+    private String getIsoName(String country) {
+        if (country == null || country.trim().isEmpty()) {
+            return null;
+        }
+
+        String upperCountry = country.trim().toUpperCase();
+        return countryToIsoMap.get(upperCountry);
+    }
+
     public String resolveCallsignToStringWithoutTable(String callsign) {
         // 检查缓存
         return cache.computeIfAbsent(callsign, key ->
