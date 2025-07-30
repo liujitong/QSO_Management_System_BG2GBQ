@@ -36,12 +36,17 @@ public class FreqServiceImpl extends ServiceImpl<FreqMapper, Freq> implements IF
         }
         //按名称排序
         queryWrapper.orderByAsc("name");
+        //排除所有name==数字的频率"\\d+(\\.\\d+)?"
+        queryWrapper.apply("name NOT REGEXP '^[0-9]+(\\.[0-9]+)?$'");
+
+
         //查询
         IPage<Freq> freqData = freqMapper.selectPage(page, queryWrapper);
         //判断是否查询到
         if (freqData == null || freqData.getRecords().isEmpty()) {
             return Result.fail("NoData");
         }
+
         return Result.success(freqData);
     }
 

@@ -19,6 +19,6 @@ public interface FreqMapper extends BaseMapper<Freq> {
     @Select("SELECT * FROM freq WHERE name = #{name}")
     Freq selectByName(String name);
 
-    @Select("SELECT * FROM freq ")
+    @Select("SELECT * FROM freq WHERE name REGEXP '^[0-9]+(\\.[0-9]+)?$'")
     Freq[] getAllFrequency();
 }
