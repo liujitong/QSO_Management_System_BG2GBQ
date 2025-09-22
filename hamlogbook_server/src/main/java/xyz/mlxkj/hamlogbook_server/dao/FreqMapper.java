@@ -21,4 +21,8 @@ public interface FreqMapper extends BaseMapper<Freq> {
 
     @Select("SELECT * FROM freq WHERE name REGEXP '^[0-9]+(\\.[0-9]+)?$'")
     Freq[] getAllFrequency();
+
+    // 获取所有频率信息（统计）
+    @Select("SELECT * FROM freq ")
+    Freq[] getAllFreqSta();
 }

@@ -8,12 +8,14 @@ function parseADIF (adiContent) {
   const qsos = [];
 
   // 分割头部和记录部分
-  const eohIndex = adiContent.indexOf('<EOH>');
+  // 支持 <EOH> 或 <eoh>（不区分大小写）
+  const eohMatch = adiContent.match(/<eoh>/i);
+  const eohIndex = eohMatch ? eohMatch.index : -1;
   if (eohIndex === -1) throw new Error('Invalid ADIF file: Missing <EOH> tag');
   const recordsContent = adiContent.slice(eohIndex + 5); // 5是<EOH>的长度
 
   // 分割记录块并过滤空内容
-  const recordBlocks = recordsContent.split(/<EOR>\s*/gi).filter(block => block.trim());
+  const recordBlocks = recordsContent.split(/<eor>\s*/i).filter(block => block.trim());
 
   recordBlocks.forEach(block => {
     const fields = parseRecord(block);

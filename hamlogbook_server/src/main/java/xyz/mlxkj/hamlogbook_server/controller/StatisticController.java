@@ -84,7 +84,7 @@ public class StatisticController {
         map.put("thisYear", num9);
         map.put("lastYear", num10);
 //          获取频率列表
-        Freq[] frequencyList = freqMapper.getAllFrequency();
+        Freq[] frequencyList = freqMapper.getAllFreqSta();
 //        获取频率的QSO数量
         Map<String, Long> freqMap = new HashMap<>();
         for (Freq freq : frequencyList) {

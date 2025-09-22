@@ -9,7 +9,7 @@ module.exports = defineConfig({
     //比如 /api/login就是yourip:8089/login
     proxy: {
       '/api': {
-        target: 'http://localhost:8089/',
+        target: 'http:/localhost:8089/',
         changeOrigin: true,
         pathRewrite: {
           '^/api': ''

@@ -108,7 +108,7 @@
         <el-input v-model="form.ant" placeholder="请输入天馈"></el-input>
       </el-form-item>
       <el-form-item label="时间">
-        <el-date-picker v-model="form.time" type="datetime" placeholder="选择时间"></el-date-picker>
+        <el-date-picker v-model="form.time" type="datetime" placeholder="选择时间" value-format="YYYY-MM-DDTHH:mm:ss"></el-date-picker>
       </el-form-item>
       <el-form-item label="信号报告">
         <el-input v-model="form.rstS" placeholder="请输入自身信号报告"></el-input>
@@ -152,7 +152,7 @@
         <el-input v-model="form.ant" placeholder="请输入天馈"></el-input>
       </el-form-item>
       <el-form-item label="时间">
-        <el-date-picker v-model="form.time" type="datetime" placeholder="选择时间"></el-date-picker>
+        <el-date-picker v-model="form.time" type="datetime" placeholder="选择时间"  value-format="YYYY-MM-DDTHH:mm:ss"></el-date-picker>
       </el-form-item>
       <el-form-item label="信号报告">
         <el-input v-model="form.rstS" placeholder="请输入自身信号报告"></el-input>
@@ -313,6 +313,10 @@ export default {
         cancelButtonText: '取消',
         type: 'warning'
       }).then(() => {
+        if (this.form.time instanceof Date) {
+          // 保持为本地时间字符串（北京时间），不做任何转换
+          this.form.time = this.form.time.toISOString();
+        }
         this.$axios.post('/api/log/add', this.form, {
           headers: {
             'token': localStorage.getItem('token')
@@ -347,6 +351,7 @@ export default {
         cancelButtonText: '取消',
         type: 'warning'
       }).then(() => {
+
         this.$axios.post(`/api/log/delete?id=${id}`,null, {
           headers: {
             'token': localStorage.getItem('token')
@@ -380,6 +385,7 @@ export default {
         cancelButtonText: '取消',
         type: 'warning'
       }).then(() => {
+
         this.$axios.post('/api/log/update', this.form, {
           headers: {
             'token': localStorage.getItem('token')

@@ -54,7 +54,9 @@
       <el-input v-model="power" placeholder="功率" style="flex: 1;"></el-input>
     </div>
     <div style="display: flex; gap: 10px;">
-      <el-input v-model="rst" placeholder="信号报告" style="flex: 1;"></el-input>
+
+      <el-input v-model="rst" placeholder="信号报告" style="flex: 1;" :disabled="isFT8"></el-input>
+      <el-checkbox v-model="isFT8" style="align-self: center;">FT8模式</el-checkbox>
       <el-input v-model="remark" placeholder="备注" style="flex: 1;"></el-input>
     </div>
     <div style="display: flex; gap: 10px;">
@@ -85,6 +87,8 @@
     <el-table-column prop="power" label="功率" width="150"></el-table-column>
     <el-table-column prop="note" label="备注" width="150"></el-table-column>
     <el-table-column prop="rstS" label="信号报告" width="150"></el-table-column>
+    <el-table-column prop="rstO" label="对方信号报告" width="150"></el-table-column>
+    <el-table-column prop="qthOGrid" label="对方网格" width="150"></el-table-column>
   </el-table>
 </template>
 
@@ -103,10 +107,12 @@ export default {
       selectedStation: '',
       power: '',
       rst: '59',
-      remark: '日志系统批量导入'
+      remark: '日志系统批量导入',
+      isFT8: false,
     };
   },
   methods: {
+
     handleFileChange(file, fileList) {
       this.fileList = fileList;
       this.$message.success(file.name + ' 文件上传成功');
@@ -135,6 +141,17 @@ export default {
             qsos.forEach(qso => {
               const localTime = new Date(`${qso.QSO_DATE.slice(0, 4)}-${qso.QSO_DATE.slice(4, 6)}-${qso.QSO_DATE.slice(6, 8)}T${qso.TIME_ON.slice(0, 2)}:${qso.TIME_ON.slice(2, 4)}:${qso.TIME_ON.slice(4, 6)}Z`);
               const utc8Time = new Date(localTime.getTime() + 8 * 60 * 60 * 1000);
+              var rstS=''
+              var rstO=''
+              var qthOGrid=''
+              if(this.isFT8)
+            {
+              rstS = qso.RST_SENT || '';
+              rstO = qso.RST_RCVD || '';
+              qthOGrid = qso.GRIDSQUARE || '';
+            }else{
+              rstS=this.rst;
+            }
               log_new = {
                 status: 'waiting',
                 callsign: qso.CALL,
@@ -146,12 +163,17 @@ export default {
                 station: this.selectedStation,
                 power: this.power,
                 note: this.remark,
-                rstS: this.rst,
+                rstS: rstS,
+                rstO: rstO,
+                qthOGrid: qthOGrid,
               };
               if (qso.PROP_MODE === 'SAT') {
                 log_new.freq = qso.SAT_NAME;
               } else {
-                log_new.freq = qso.FREQ;
+                // 去掉末尾不需要的0，比如 7.074000 最终变为 7.074
+                log_new.freq = qso.FREQ
+                  ? parseFloat(qso.FREQ).toString().replace(/(\.\d*?[1-9])0+$/,'$1').replace(/\.0+$/,'')
+                  : '';
               }
               this.logs.push(log_new);
             });
@@ -195,7 +217,9 @@ export default {
             station: log.station.split(' ')[0],
             wattS: log.power,
             note: log.note,
-            rstS: log.rstS
+            rstS: log.rstS,
+            rstO: log.rstO,
+            qthOGrid: log.qthOGrid
           };
           this.$axios.post('/api/log/add', log_up,{
             headers: {
