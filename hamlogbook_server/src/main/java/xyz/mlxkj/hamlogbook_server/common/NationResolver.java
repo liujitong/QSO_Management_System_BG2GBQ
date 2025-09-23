@@ -82,6 +82,7 @@ public class NationResolver {
         countryToIsoMap.put("CHINA", "CN");
         countryToIsoMap.put("EUROPEAN RUSSIA", "RU");
         countryToIsoMap.put("ASIATIC RUSSIA", "RU");
+        countryToIsoMap.put("ENGLAND", "GB");//英格兰
     }
     // 初始化国家名称和简称映射表
   public NationResolver() throws IOException {
