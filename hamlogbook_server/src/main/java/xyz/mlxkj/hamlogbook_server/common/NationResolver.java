@@ -15,7 +15,7 @@ public class NationResolver {
 
     static {
         for (String isoCode : Locale.getISOCountries()) {
-            Locale locale = new Locale("", isoCode);
+            Locale locale = new Locale.Builder().setRegion(isoCode).build();
             String countryName = locale.getDisplayCountry(Locale.ROOT); // 英文国家名
             if (!countryName.isEmpty()) {
                 countryToIsoMap.put(countryName.toUpperCase(), isoCode);
@@ -26,7 +26,6 @@ public class NationResolver {
         countryToIsoMap.put("SHANGHAI CHINA", "CN");
         countryToIsoMap.put("TIANJIN CHINA", "CN");
         countryToIsoMap.put("CHONGQING CHINA", "CN");
-
         countryToIsoMap.put("HEBEI CHINA", "CN");
         countryToIsoMap.put("SHANXI CHINA", "CN");
         countryToIsoMap.put("LIAONING CHINA", "CN");
@@ -50,20 +49,18 @@ public class NationResolver {
         countryToIsoMap.put("GANSU CHINA", "CN");
         countryToIsoMap.put("QINGHAI CHINA", "CN");
         countryToIsoMap.put("TAIWAN CHINA", "CN");
-
         countryToIsoMap.put("NEIMENGGU CHINA", "CN");
         countryToIsoMap.put("GUANGXI CHINA", "CN");
         countryToIsoMap.put("XIZANG CHINA", "CN");
         countryToIsoMap.put("NINGXIA CHINA", "CN");
         countryToIsoMap.put("XINJIANG CHINA", "CN");
-
-        countryToIsoMap.put("TAIWAN CHINA", "HK");
+        countryToIsoMap.put("TAIWAN CHINA", "CN");
+        countryToIsoMap.put("HONG KONG CHINA", "HK");
+        countryToIsoMap.put("MACAU", "MO");
 
         // 补充特殊地区或非标准名称映射
-        countryToIsoMap.put("HONG KONG CHINA", "HK");
         countryToIsoMap.put("MACAO", "MO");
-       countryToIsoMap.put("VIENNA INTL CTR","AT");
-        countryToIsoMap.put("MACAU", "MO");
+        countryToIsoMap.put("VIENNA INTL CTR","AT");
         countryToIsoMap.put("NORTH KOREA", "KP");
         countryToIsoMap.put("REPUBLIC OF KOREA", "KR");
         countryToIsoMap.put("RUSSIA", "RU");
@@ -84,6 +81,7 @@ public class NationResolver {
         countryToIsoMap.put("TAIWAN PROVINCE OF CHINA", "TW");
         countryToIsoMap.put("CHINA", "CN");
         countryToIsoMap.put("EUROPEAN RUSSIA", "RU");
+        countryToIsoMap.put("ASIATIC RUSSIA", "RU");
     }
     // 初始化国家名称和简称映射表
   public NationResolver() throws IOException {

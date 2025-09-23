@@ -50,6 +50,7 @@ public class NationResolver {
       nationMap.put("Hong Kong China", "HK");
       nationMap.put("Macao", "MO");
       //其他国家
+      nationMap.put("Asiatic Russia", "RU");
       nationMap.put("European Russia", "RU");
       nationMap.put("United States","US");
       nationMap.put("Thailand","TH");
