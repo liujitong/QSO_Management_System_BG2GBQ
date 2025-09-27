@@ -621,7 +621,7 @@ export default {
         "Russian Federation": "Russia",
         // 欧洲的russia和亚洲的Russia合并为一个
         "European Russia": "Russia",
-        "Asian Russia": "Russia",
+        "Asiatic Russia": "Russia",
         // 英格兰及其他英国组成部分合并为United Kingdom
         "England": "United Kingdom",
         "Scotland": "United Kingdom",
