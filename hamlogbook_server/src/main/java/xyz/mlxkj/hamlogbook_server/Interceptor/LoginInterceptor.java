@@ -29,7 +29,8 @@ public class LoginInterceptor implements HandlerInterceptor {
             "/confirm/",//确认表
             "/getAddressEmail",
             "/card/sign",
-            "/qsl/getByQslno"
+            "/qsl/getByQslno",
+            "/application"
 
     ));
 

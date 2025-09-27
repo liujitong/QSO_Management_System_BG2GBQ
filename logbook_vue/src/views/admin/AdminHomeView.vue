@@ -1,78 +1,106 @@
 <template>
   <div class="admin-home">
     <h1 class="title" >BG2GBQ的通联日志管理系统管理程序仪表板</h1>
-    <!-- 统计窗口 -->
-    <div class="statistics-container">
-      <el-statistic 
-        title="已发送的卡片数目" 
-        :value="qslSend">
-        <template #value>
-          <span class="statistic-value">{{ qslSend }}</span>
-        </template>
-      </el-statistic>
-      <el-statistic 
-        title="已接收的卡片数目" 
-        :value="qslRecv">
-        <template #value>
-          <span class="statistic-value">{{ qslRecv }}</span>
-        </template>
-      </el-statistic>
-      <el-statistic 
-        title="QSO总数" 
-        :value="qsoTotal">
-        <template #value>
-          <span class="statistic-value">{{ qsoTotal }}</span>
-        </template>
-      </el-statistic>
-      <el-statistic 
-        title="签收率" 
-        :value="(qslSign / (qslSign + qslNoSign) * 100).toFixed(2) + '%'">
-      </el-statistic>
-      <el-statistic 
-        title="本月QSO数" 
-        :value="thisMonth">
-        <template #value>
-          <span class="statistic-value">{{ thisMonth }}</span>
-        </template>
-      </el-statistic>
-      <el-statistic 
-        title="本月QSO增长率" 
-        :value="lastMonth === 0 ? '100%' : ((thisMonth - lastMonth) / lastMonth * 100).toFixed(2) + '%'">
-        <template #value>
-          <span class="statistic-value">
-            {{ lastMonth === 0 ? '100' : ((thisMonth - lastMonth) / lastMonth * 100).toFixed(2) }}%
-          </span>
-        </template>
-      </el-statistic>
-      <el-statistic 
-        title="本年QSO数" 
-        :value="thisYear">
-        <template #value>
-          <span class="statistic-value">{{ thisYear }}</span>
-        </template>
-      </el-statistic>
-      <el-statistic 
-        title="本年QSO增长率" 
-        :value="lastYear === 0 ? '100%' : ((thisYear - lastYear) / lastYear * 100).toFixed(2) + '%'">
-        <template #value>
-          <span class="statistic-value">
-            {{ lastYear === 0 ? '100' : ((thisYear - lastYear) / lastYear * 100).toFixed(2) }}%
-          </span>
-        </template>
-      </el-statistic>
+    <div style="display: flex; justify-content: center; margin: 10px 0;">
+      <el-pagination
+      layout="prev, pager, next"
+      :total="4"
+      :page-size="1"
+      :current-page="currentPage"
+      @current-change="currentPage = $event"
+      background="false"
+      style="background: none;"
+      />
     </div>
+    <div v-show="currentPage === 1">
+      <!-- 统计窗口 -->
+      <div class="statistics-container">
+        <el-statistic 
+          title="已发送的卡片数目" 
+          :value="qslSend">
+          <template #value>
+            <span class="statistic-value">{{ qslSend }}</span>
+          </template>
+        </el-statistic>
+        <el-statistic 
+          title="已接收的卡片数目" 
+          :value="qslRecv">
+          <template #value>
+            <span class="statistic-value">{{ qslRecv }}</span>
+          </template>
+        </el-statistic>
+        <el-statistic 
+          title="QSO总数" 
+          :value="qsoTotal">
+          <template #value>
+            <span class="statistic-value">{{ qsoTotal }}</span>
+          </template>
+        </el-statistic>
+        <el-statistic 
+          title="签收率" 
+          :value="(qslSign / (qslSign + qslNoSign) * 100).toFixed(2) + '%'">
+        </el-statistic>
+        <el-statistic 
+          title="本月QSO数" 
+          :value="thisMonth">
+          <template #value>
+            <span class="statistic-value">{{ thisMonth }}</span>
+          </template>
+        </el-statistic>
+        <el-statistic 
+          title="本月QSO增长率" 
+          :value="lastMonth === 0 ? '100%' : ((thisMonth - lastMonth) / lastMonth * 100).toFixed(2) + '%'">
+          <template #value>
+            <span class="statistic-value">
+              {{ lastMonth === 0 ? '100' : ((thisMonth - lastMonth) / lastMonth * 100).toFixed(2) }}%
+            </span>
+          </template>
+        </el-statistic>
+        <el-statistic 
+          title="本年QSO数" 
+          :value="thisYear">
+          <template #value>
+            <span class="statistic-value">{{ thisYear }}</span>
+          </template>
+        </el-statistic>
+        <el-statistic 
+          title="本年QSO增长率" 
+          :value="lastYear === 0 ? '100%' : ((thisYear - lastYear) / lastYear * 100).toFixed(2) + '%'">
+          <template #value>
+            <span class="statistic-value">
+              {{ lastYear === 0 ? '100' : ((thisYear - lastYear) / lastYear * 100).toFixed(2) }}%
+            </span>
+          </template>
+        </el-statistic>
+      </div>
 
-    <div class="charts-container">
-      <div id="chart1" class="chart"></div>
-      <div id="chart2" class="chart"></div>
-      <div id="chart4" class="chart"></div>
-      <div id="chart5" class="chart"></div>
+      <div class="charts-container">
+        <div id="chart1" class="chart"></div>
+        <div id="chart2" class="chart"></div>
+        <div id="chart4" class="chart"></div>
+        <div id="chart5" class="chart"></div>
+      </div>
+
+      <div class="global-charts">
+        <el-button type="primary" @click="renderChinaChart">全国统计</el-button>
+        <el-button type="primary" @click="renderGlobalChart">全球统计</el-button>
+        <div id="chart3" class="chart-large"></div>
+      </div>
     </div>
-
-    <div class="global-charts">
-      <el-button type="primary" @click="renderChinaChart">全国统计</el-button>
-      <el-button type="primary" @click="renderGlobalChart">全球统计</el-button>
-      <div id="chart3" class="chart-large"></div>
+    <!-- 2,3,4号页面内容占位 -->
+    <div v-show="currentPage === 2">
+      <div style="text-align:center; color:#888; margin-top:20;">
+        
+        <el-button type="primary" :disabled="mapType === 'china'" @click="switchMap('china')">全国统计</el-button>
+        <el-button type="primary" :disabled="mapType === 'world'" @click="switchMap('world')">全球统计</el-button>
+        <div id="mapChart" style="width: 80vw; height: 60vh; margin: 30px auto 0;"></div>
+      </div>
+    </div>
+    <div v-show="currentPage === 3">
+      <div style="text-align:center; color:#888; margin-top:100px;">第3页内容待添加</div>
+    </div>
+    <div v-show="currentPage === 4">
+      <div style="text-align:center; color:#888; margin-top:100px;">第4页内容待添加</div>
     </div>
   </div>
   <!-- 添加版权信息 -->
@@ -101,6 +129,7 @@ export default {
       mapData: {},
       freqData: {},
       deviceData: {},
+      currentPage: 1,
     };
   },
   methods: {
@@ -224,7 +253,6 @@ export default {
     renderChinaChart() {
       const chartDom = document.getElementById('chart3');
       const myChart = echarts.init(chartDom);
-
       // 翻译省份名称为中文
       const provinceTranslation = {
       "China": "其他中国地区",
@@ -253,7 +281,8 @@ export default {
       "AnHui China": "安徽",
       "HuBei China": "湖北",
       "ShaanXi China": "陕西",
-      "HuNan China": "湖南"
+      "HuNan China": "湖南",
+      "Taiwan China": "台湾省",
       };
 
       // 过滤并翻译中国省份数据
@@ -457,6 +486,397 @@ export default {
 
         myChart.setOption(option);
     },
+    switchMap(type) {
+      this.mapType = type;
+      const mapChartDom = document.getElementById('mapChart');
+      const mapChart = echarts.init(mapChartDom);
+      mapChart.clear(); // 清除之前的图表内容
+      if (type === 'china') {
+        this.renderChinaMap(mapChart);
+      } else if (type === 'world') {
+        this.renderWorldMap(mapChart);
+      }
+    },
+    renderChinaMap(mapChart) {
+      // 注册中国地图
+      import('../../assets/中华人民共和国.json').then(chinaJson => {
+        echarts.registerMap('china', chinaJson.default);
+
+        // 省份英文名到中文名映射
+        const provinceTranslation = {
+          "HeiLongJiang": "黑龙江省",
+          "HeiLongJiang China": "黑龙江省",
+          "JiLin": "吉林省",
+          "LiaoNing": "辽宁省",
+          "BeiJing": "北京市",
+          "TianJin": "天津市",
+          "ShanXi": "山西省",
+          "NeiMengGu": "内蒙古自治区",
+          "XinJiang": "新疆维吾尔自治区",
+          "JiangSu": "江苏省",
+          "JiangXi": "江西省",
+          "GanSu": "甘肃省",
+          "SiChuan": "四川省",
+          "ChongQing": "重庆市",
+          "Hong Kong": "香港特别行政区",
+          "ShanDong": "山东省",
+          "ShangHai": "上海市",
+          "ZheJiang": "浙江省",
+          "GuangXi": "广西壮族自治区",
+          "HeBei": "河北省",
+          "FuJian": "福建省",
+          "HeNan": "河南省",
+          "AnHui": "安徽省",
+          "HuBei": "湖北省",
+          "ShaanXi": "陕西省",
+          "HuNan": "湖南省",
+          "GuangDong": "广东省",
+          "Taiwan": "台湾省",
+          "Macao": "澳门特别行政区"
+        };
+
+        // 处理数据
+        const chinaData = Object.entries(this.mapData)
+          .filter(([name, value]) => {
+            return value >= 1 &&
+              (name.endsWith("China") ||
+                name === "Taiwan" ||
+                name === "Macao");
+          })
+          .map(([name, value]) => {
+            let provinceEn = name.replace(" China", "");
+            return {
+              name: provinceTranslation[provinceEn] || provinceEn,
+              value
+            };
+          });
+        
+        mapChart.setOption({
+          title: {
+            text: '中国QSO分布图',
+            left: 'center',
+          },
+          tooltip: {
+            trigger: 'item',
+          },
+          visualMap: {
+            min: 0,
+            max: Math.max(1, ...chinaData.map(item => item.value)),
+            left: 'left',
+            top: 'bottom',
+            text: ['高', '低'],
+            calculable: true,
+            inRange: {
+                color: ['#ffeb3b', '#f44336']
+            }
+          },
+          series: [
+            {
+              name: 'QSO数目',
+              type: 'map',
+              map: 'china',
+              roam: true,
+              emphasis: {
+                label: {
+                  show: true,
+                },
+              },
+              data: chinaData,
+              // 保证完整显示中国地图
+              layoutCenter: ['50%', '50%'],
+              layoutSize: '90%',
+            },
+          ],
+        });
+
+      });
+    },
+    renderWorldMap(mapChart) {
+    // 注册世界地图
+    import('../../assets/world.json').then(worldJson => {
+      echarts.registerMap('world', worldJson.default);
+      // 合并所有含"China"的项为一个“中国”
+      const worldData = Object.entries(this.mapData).reduce((acc, [name, value]) => {
+        if (name.includes("China")) {
+          const chinaEntry = acc.find(item => item.name === "China");
+          if (chinaEntry) {
+        chinaEntry.value += value;
+          } else {
+        acc.push({ name: "China", value });
+          }
+        } else {
+          acc.push({ name, value });
+        }
+        return acc;
+      }, []);
+
+      //如果部分国家的比如Korea的官方名称是Republic of Korea，则需要转换为Korea
+      const countryTranslation = {
+        "Republic of Korea": "Korea",
+        "United States of America": "United States",
+        "United Kingdom": "United Kingdom",
+        "Iran (Islamic Republic of)": "Iran",
+        "Venezuela (Bolivarian Republic of)": "Venezuela",
+        "Côte d'Ivoire": "Ivory Coast",
+        "Russian Federation": "Russia",
+        // 欧洲的russia和亚洲的Russia合并为一个
+        "European Russia": "Russia",
+        "Asian Russia": "Russia",
+        // 英格兰及其他英国组成部分合并为United Kingdom
+        "England": "United Kingdom",
+        "Scotland": "United Kingdom",
+        "Wales": "United Kingdom",
+        "Northern Ireland": "United Kingdom",
+      }
+
+      worldData.forEach(item => {
+        item.name = countryTranslation[item.name] || item.name;
+      });
+
+      // 世界地图英文名到中文名映射
+      const worldNameMap = {
+        "Afghanistan": "阿富汗",
+        "Albania": "阿尔巴尼亚",
+        "Algeria": "阿尔及利亚",
+        "Angola": "安哥拉",
+        "Argentina": "阿根廷",
+        "Armenia": "亚美尼亚",
+        "Australia": "澳大利亚",
+        "Austria": "奥地利",
+        "Azerbaijan": "阿塞拜疆",
+        "Bahamas": "巴哈马",
+        "Bahrain": "巴林",
+        "Bangladesh": "孟加拉国",
+        "Belarus": "白俄罗斯",
+        "Belgium": "比利时",
+        "Belize": "伯利兹",
+        "Benin": "贝宁",
+        "Bhutan": "不丹",
+        "Bolivia": "玻利维亚",
+        "Bosnia and Herz.": "波斯尼亚和黑塞哥维那",
+        "Botswana": "博茨瓦纳",
+        "Brazil": "巴西",
+        "British Virgin Islands": "英属维京群岛",
+        "Brunei": "文莱",
+        "Bulgaria": "保加利亚",
+        "Burkina Faso": "布基纳法索",
+        "Burundi": "布隆迪",
+        "Cambodia": "柬埔寨",
+        "Cameroon": "喀麦隆",
+        "Canada": "加拿大",
+        "Cape Verde": "佛得角",
+        "Cayman Islands": "开曼群岛",
+        "Central African Rep.": "中非共和国",
+        "Chad": "乍得",
+        "Chile": "智利",
+        "China": "中国",
+        "Colombia": "哥伦比亚",
+        "Comoros": "科摩罗",
+        "Congo": "刚果",
+        "Costa Rica": "哥斯达黎加",
+        "Croatia": "克罗地亚",
+        "Cuba": "古巴",
+        "Cyprus": "塞浦路斯",
+        "Czech Rep.": "捷克共和国",
+        "Côte d'Ivoire": "科特迪瓦",
+        "Dem. Rep. Congo": "刚果民主共和国",
+        "Dem. Rep. Korea": "朝鲜",
+        "Denmark": "丹麦",
+        "Djibouti": "吉布提",
+        "Dominican Rep.": "多米尼加共和国",
+        "Ecuador": "厄瓜多尔",
+        "Egypt": "埃及",
+        "El Salvador": "萨尔瓦多",
+        "Equatorial Guinea": "赤道几内亚",
+        "Eritrea": "厄立特里亚",
+        "Estonia": "爱沙尼亚",
+        "Ethiopia": "埃塞俄比亚",
+        "Falkland Is.": "福克兰群岛",
+        "Fiji": "斐济",
+        "Finland": "芬兰",
+        "Fr. S. Antarctic Lands": "所罗门群岛",
+        "France": "法国",
+        "Gabon": "加蓬",
+        "Gambia": "冈比亚",
+        "Georgia": "格鲁吉亚",
+        "Germany": "德国",
+        "Ghana": "加纳",
+        "Greece": "希腊",
+        "Greenland": "格陵兰",
+        "Guatemala": "危地马拉",
+        "Guinea": "几内亚",
+        "Guinea-Bissau": "几内亚比绍",
+        "Guyana": "圭亚那",
+        "Haiti": "海地",
+        "Honduras": "洪都拉斯",
+        "Hungary": "匈牙利",
+        "Iceland": "冰岛",
+        "India": "印度",
+        "Indonesia": "印度尼西亚",
+        "Iran": "伊朗",
+        "Iraq": "伊拉克",
+        "Ireland": "爱尔兰",
+        "Isle of Man": "马恩岛",
+        "Israel": "以色列",
+        "Italy": "意大利",
+        "Jamaica": "牙买加",
+        "Japan": "日本",
+        "Jordan": "约旦",
+        "Kazakhstan": "哈萨克斯坦",
+        "Kenya": "肯尼亚",
+        "Korea": "韩国",
+        "Kuwait": "科威特",
+        "Kyrgyzstan": "吉尔吉斯斯坦",
+        "Lao PDR": "老挝",
+        "Latvia": "拉脱维亚",
+        "Lebanon": "黎巴嫩",
+        "Lesotho": "莱索托",
+        "Liberia": "利比里亚",
+        "Libya": "利比亚",
+        "Lithuania": "立陶宛",
+        "Luxembourg": "卢森堡",
+        "Macedonia": "马其顿",
+        "Madagascar": "马达加斯加",
+        "Malawi": "马拉维",
+        "Malaysia": "马来西亚",
+        "Maldives": "马尔代夫",
+        "Mali": "马里",
+        "Malta": "马耳他",
+        "Mauritania": "毛利塔尼亚",
+        "Mauritius": "毛里求斯",
+        "Mexico": "墨西哥",
+        "Moldova": "摩尔多瓦",
+        "Monaco": "摩纳哥",
+        "Mongolia": "蒙古",
+        "Montenegro": "黑山共和国",
+        "Morocco": "摩洛哥",
+        "Mozambique": "莫桑比克",
+        "Myanmar": "缅甸",
+        "Namibia": "纳米比亚",
+        "Nepal": "尼泊尔",
+        "Netherlands": "荷兰",
+        "New Caledonia": "新喀里多尼亚",
+        "New Zealand": "新西兰",
+        "Nicaragua": "尼加拉瓜",
+        "Niger": "尼日尔",
+        "Nigeria": "尼日利亚",
+        "Norway": "挪威",
+        "Oman": "阿曼",
+        "Pakistan": "巴基斯坦",
+        "Panama": "巴拿马",
+        "Papua New Guinea": "巴布亚新几内亚",
+        "Paraguay": "巴拉圭",
+        "Peru": "秘鲁",
+        "Philippines": "菲律宾",
+        "Poland": "波兰",
+        "Portugal": "葡萄牙",
+        "Puerto Rico": "波多黎各",
+        "Qatar": "卡塔尔",
+        "Reunion": "留尼旺",
+        "Romania": "罗马尼亚",
+        "Russia": "俄罗斯",
+        "Rwanda": "卢旺达",
+        "S. Geo. and S. Sandw. Is.": "南乔治亚和南桑威奇群岛",
+        "S. Sudan": "南苏丹",
+        "San Marino": "圣马力诺",
+        "Saudi Arabia": "沙特阿拉伯",
+        "Senegal": "塞内加尔",
+        "Serbia": "塞尔维亚",
+        "Sierra Leone": "塞拉利昂",
+        "Singapore": "新加坡",
+        "Slovakia": "斯洛伐克",
+        "Slovenia": "斯洛文尼亚",
+        "Solomon Is.": "所罗门群岛",
+        "Somalia": "索马里",
+        "South Africa": "南非",
+        "Spain": "西班牙",
+        "Sri Lanka": "斯里兰卡",
+        "Sudan": "苏丹",
+        "Suriname": "苏里南",
+        "Swaziland": "斯威士兰",
+        "Sweden": "瑞典",
+        "Switzerland": "瑞士",
+        "Syria": "叙利亚",
+        "Taiwan": "中国台湾",
+        "Tajikistan": "塔吉克斯坦",
+        "Tanzania": "坦桑尼亚",
+        "Thailand": "泰国",
+        "Togo": "多哥",
+        "Tonga": "汤加",
+        "Trinidad and Tobago": "特立尼达和多巴哥",
+        "Tunisia": "突尼斯",
+        "Turkey": "土耳其",
+        "Turkmenistan": "土库曼斯坦",
+        "U.S. Virgin Islands": "美属维尔京群岛",
+        "Uganda": "乌干达",
+        "Ukraine": "乌克兰",
+        "United Arab Emirates": "阿拉伯联合酋长国",
+        "United Kingdom": "英国",
+        "United States": "美国",
+        "Uruguay": "乌拉圭",
+        "Uzbekistan": "乌兹别克斯坦",
+        "Vanuatu": "瓦努阿图",
+        "Vatican City": "梵蒂冈城",
+        "Venezuela": "委内瑞拉",
+        "Vietnam": "越南",
+        "W. Sahara": "西撒哈拉",
+        "Yemen": "也门",
+        "Yugoslavia": "南斯拉夫",
+        "Zaire": "扎伊尔",
+        "Zambia": "赞比亚",
+        "Zimbabwe": "津巴布韦"
+      };
+
+      // 替换 worldData 的 name 为中文
+      worldData.forEach(item => {
+        if (worldNameMap[item.name]) {
+          item.name = worldNameMap[item.name];
+        }
+      });
+
+      mapChart.setOption({
+        title: {
+          text: '全球QSO分布图',
+          left: 'center',
+        },
+        tooltip: {
+          trigger: 'item',
+          formatter: function(params) {
+        // params.name 已经是中文
+        return params.name + ' : ' + (params.value || 0);
+          }
+        },
+        visualMap: {
+          min: 0,
+          max: Math.max(1, ...worldData.map(item => item.value)),
+          left: 'left',
+          top: 'bottom',
+          text: ['高', '低'],
+          calculable: true,
+          inRange: {
+        color: ['#ffeb3b', '#f44336']
+          }
+        },
+        series: [
+          {
+        name: 'QSO数目',
+        type: 'map',
+        map: 'world',
+        roam: true,
+        emphasis: {
+          label: {
+            show: true,
+          },
+        },
+        data: worldData,
+        layoutCenter: ['50%', '50%'],
+        layoutSize: '90%',
+        nameMap: worldNameMap // 关键：让地图区域也显示中文
+          },
+        ],
+      });
+        });
+  }
   },
   mounted() {
     // 检查是否登录并且检查token是否过期
@@ -561,6 +981,19 @@ export default {
   border-radius: 12px;
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
   margin-top: 5px;
+}
+.mapchart {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 80vw;
+  max-width: 1200px;
+  height: 60vh;
+  max-height: 700px;
+  margin: 30px auto 0;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
 }
 
 .el-button {
