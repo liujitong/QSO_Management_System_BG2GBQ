@@ -90,7 +90,6 @@
     <!-- 2,3,4号页面内容占位 -->
     <div v-show="currentPage === 2">
       <div style="text-align:center; color:#888; margin-top:20;">
-        
         <el-button type="primary" :disabled="mapType === 'china'" @click="switchMap('china')">全国统计</el-button>
         <el-button type="primary" :disabled="mapType === 'world'" @click="switchMap('world')">全球统计</el-button>
         <div id="mapChart" style="width: 80vw; height: 60vh; margin: 30px auto 0;"></div>
@@ -256,33 +255,39 @@ export default {
       // 翻译省份名称为中文
       const provinceTranslation = {
       "China": "其他中国地区",
-      "JiLin China": "吉林",
-      "TianJin China": "天津",
-      "LiaoNing China": "辽宁",
-      "BeiJing China": "北京",
-      "GuangDong China": "广东",
-      "ShanXi China": "山西",
-      "JiangSu China": "江苏",
-      "NeiMengGu China": "内蒙古",
-      "XinJiang China": "新疆",
-      "JiangXi China": "江西",
-      "GanSu China": "甘肃",
-      "SiChuan China": "四川",
-      "HeiLongJiang China": "黑龙江",
-      "ChongQing China": "重庆",
+      "JiLin China": "吉林省",
+      "TianJin China": "天津市",
+      "LiaoNing China": "辽宁省",
+      "BeiJing China": "北京市",
+      "GuangDong China": "广东省",
+      "ShanXi China": "山西省",
+      "JiangSu China": "江苏省",
+      "NeiMengGu China": "内蒙古自治区",
+      "XinJiang China": "新疆维吾尔自治区",
+      "JiangXi China": "江西省",
+      "GanSu China": "甘肃省",
+      "SiChuan China": "四川省",
+      "HeiLongJiang China": "黑龙江省",
+      "ChongQing China": "重庆市",
       "Hong Kong China": "香港特别行政区",
-      "ShanDong China": "山东",
-      "ShangHai China": "上海",
-      "ZheJiang China": "浙江",
-      "GuangXi China": "广西",
-      "HeBei China": "河北",
-      "FuJian China": "福建",
-      "HeNan China": "河南",
-      "AnHui China": "安徽",
-      "HuBei China": "湖北",
-      "ShaanXi China": "陕西",
-      "HuNan China": "湖南",
+      "ShanDong China": "山东省",
+      "ShangHai China": "上海市",
+      "ZheJiang China": "浙江省",
+      "GuangXi China": "广西壮族自治区",
+      "HeBei China": "河北省",
+      "FuJian China": "福建省",
+      "HeNan China": "河南省",
+      "AnHui China": "安徽省",
+      "HuBei China": "湖北省",
+      "ShaanXi China": "陕西省",
+      "HuNan China": "湖南省",
       "Taiwan China": "台湾省",
+      "YunNan China": "云南省",
+      "GuiZhou China": "贵州省",
+      "NingXia China": "宁夏回族自治区",
+      "Qinghai China": "青海省",
+      "Xinjiang China": "新疆维吾尔自治区",
+      "HaiNan China": "海南省"
       };
 
       // 过滤并翻译中国省份数据
@@ -505,7 +510,6 @@ export default {
         // 省份英文名到中文名映射
         const provinceTranslation = {
           "HeiLongJiang": "黑龙江省",
-          "HeiLongJiang China": "黑龙江省",
           "JiLin": "吉林省",
           "LiaoNing": "辽宁省",
           "BeiJing": "北京市",
@@ -532,7 +536,12 @@ export default {
           "HuNan": "湖南省",
           "GuangDong": "广东省",
           "Taiwan": "台湾省",
-          "Macao": "澳门特别行政区"
+          "Macao": "澳门特别行政区",
+          "YunNan": "云南省",
+          "HaiNan": "海南省",
+          "NingXia": "宁夏回族自治区",
+          "GuiZhou": "贵州省",
+          "Qinghai": "青海省"
         };
 
         // 处理数据
