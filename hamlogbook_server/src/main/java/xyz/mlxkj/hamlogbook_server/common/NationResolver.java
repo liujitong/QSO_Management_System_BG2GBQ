@@ -78,11 +78,12 @@ public class NationResolver {
         countryToIsoMap.put("PALESTINE", "PS");
         countryToIsoMap.put("VIETNAM", "VN");
         countryToIsoMap.put("TIBET", "CN");
-        countryToIsoMap.put("TAIWAN PROVINCE OF CHINA", "TW");
         countryToIsoMap.put("CHINA", "CN");
         countryToIsoMap.put("EUROPEAN RUSSIA", "RU");
         countryToIsoMap.put("ASIATIC RUSSIA", "RU");
         countryToIsoMap.put("ENGLAND", "GB");//英格兰
+        // Fed. Rep. of Germany
+        countryToIsoMap.put("FED. REP. OF GERMANY", "DE");
     }
     // 初始化国家名称和简称映射表
   public NationResolver() throws IOException {

@@ -131,6 +131,229 @@ export default {
       currentPage: 1,
     };
   },
+  computed: {
+    // 国家名称标准化映射表
+    countryTranslation() {
+      return {
+        "Republic of Korea": "Korea",
+        "United States of America": "United States",
+        "United Kingdom": "United Kingdom",
+        "Iran (Islamic Republic of)": "Iran",
+        "Venezuela (Bolivarian Republic of)": "Venezuela",
+        "Côte d'Ivoire": "Ivory Coast",
+        "Russian Federation": "Russia",
+        // 欧洲的russia和亚洲的Russia合并为一个
+        "European Russia": "Russia",
+        "Asiatic Russia": "Russia",
+        // 英格兰及其他英国组成部分合并为United Kingdom
+        "England": "United Kingdom",
+        "Scotland": "United Kingdom",
+        "Wales": "United Kingdom",
+        "Northern Ireland": "United Kingdom",
+        "Fed. Rep. of Germany": "Germany",
+      };
+    },
+    // 世界地图英文名到中文名映射
+    worldNameMap() {
+      return {
+        "Afghanistan": "阿富汗",
+        
+        "Albania": "阿尔巴尼亚",
+        "Algeria": "阿尔及利亚",
+        "Angola": "安哥拉",
+        "Argentina": "阿根廷",
+        "Armenia": "亚美尼亚",
+        "Australia": "澳大利亚",
+        "Austria": "奥地利",
+        "Azerbaijan": "阿塞拜疆",
+        "Bahamas": "巴哈马",
+        "Bahrain": "巴林",
+        "Bangladesh": "孟加拉国",
+        "Belarus": "白俄罗斯",
+        "Belgium": "比利时",
+        "Belize": "伯利兹",
+        "Benin": "贝宁",
+        "Bhutan": "不丹",
+        "Bolivia": "玻利维亚",
+        "Bosnia and Herz.": "波斯尼亚和黑塞哥维那",
+        "Botswana": "博茨瓦纳",
+        "Brazil": "巴西",
+        "British Virgin Islands": "英属维京群岛",
+        "Brunei": "文莱",
+        "Bulgaria": "保加利亚",
+        "Burkina Faso": "布基纳法索",
+        "Burundi": "布隆迪",
+        "Cambodia": "柬埔寨",
+        "Cameroon": "喀麦隆",
+        "Canada": "加拿大",
+        "Cape Verde": "佛得角",
+        "Cayman Islands": "开曼群岛",
+        "Central African Rep.": "中非共和国",
+        "Chad": "乍得",
+        "Chile": "智利",
+        "China": "中国",
+        "Colombia": "哥伦比亚",
+        "Comoros": "科摩罗",
+        "Congo": "刚果",
+        "Costa Rica": "哥斯达黎加",
+        "Croatia": "克罗地亚",
+        "Cuba": "古巴",
+        "Cyprus": "塞浦路斯",
+        "Czech Rep.": "捷克共和国",
+        "Côte d'Ivoire": "科特迪瓦",
+        "Dem. Rep. Congo": "刚果民主共和国",
+        "Dem. Rep. Korea": "朝鲜",
+        "Denmark": "丹麦",
+        "Djibouti": "吉布提",
+        "Dominican Rep.": "多米尼加共和国",
+        "Ecuador": "厄瓜多尔",
+        "Egypt": "埃及",
+        "El Salvador": "萨尔瓦多",
+        "Equatorial Guinea": "赤道几内亚",
+        "Eritrea": "厄立特里亚",
+        "Estonia": "爱沙尼亚",
+        "Ethiopia": "埃塞俄比亚",
+        "Falkland Is.": "福克兰群岛",
+        "Fiji": "斐济",
+        "Finland": "芬兰",
+        "Fr. S. Antarctic Lands": "所罗门群岛",
+        "France": "法国",
+        "Gabon": "加蓬",
+        "Gambia": "冈比亚",
+        "Georgia": "格鲁吉亚",
+        "Germany": "德国",
+        "Ghana": "加纳",
+        "Greece": "希腊",
+        "Greenland": "格陵兰",
+        "Guatemala": "危地马拉",
+        "Guinea": "几内亚",
+        "Guinea-Bissau": "几内亚比绍",
+        "Guyana": "圭亚那",
+        "Haiti": "海地",
+        "Honduras": "洪都拉斯",
+        "Hungary": "匈牙利",
+        "Iceland": "冰岛",
+        "India": "印度",
+        "Indonesia": "印度尼西亚",
+        "Iran": "伊朗",
+        "Iraq": "伊拉克",
+        "Ireland": "爱尔兰",
+        "Isle of Man": "马恩岛",
+        "Israel": "以色列",
+        "Italy": "意大利",
+        "Jamaica": "牙买加",
+        "Japan": "日本",
+        "Jordan": "约旦",
+        "Kazakhstan": "哈萨克斯坦",
+        "Kenya": "肯尼亚",
+        "Korea": "韩国",
+        "Kuwait": "科威特",
+        "Kyrgyzstan": "吉尔吉斯斯坦",
+        "Lao PDR": "老挝",
+        "Latvia": "拉脱维亚",
+        "Lebanon": "黎巴嫩",
+        "Lesotho": "莱索托",
+        "Liberia": "利比里亚",
+        "Libya": "利比亚",
+        "Lithuania": "立陶宛",
+        "Luxembourg": "卢森堡",
+        "Macedonia": "马其顿",
+        "Madagascar": "马达加斯加",
+        "Malawi": "马拉维",
+        "Malaysia": "马来西亚",
+        "Maldives": "马尔代夫",
+        "Mali": "马里",
+        "Malta": "马耳他",
+        "Mauritania": "毛利塔尼亚",
+        "Mauritius": "毛里求斯",
+        "Mexico": "墨西哥",
+        "Moldova": "摩尔多瓦",
+        "Monaco": "摩纳哥",
+        "Mongolia": "蒙古",
+        "Montenegro": "黑山共和国",
+        "Morocco": "摩洛哥",
+        "Mozambique": "莫桑比克",
+        "Myanmar": "缅甸",
+        "Namibia": "纳米比亚",
+        "Nepal": "尼泊尔",
+        "Netherlands": "荷兰",
+        "New Caledonia": "新喀里多尼亚",
+        "New Zealand": "新西兰",
+        "Nicaragua": "尼加拉瓜",
+        "Niger": "尼日尔",
+        "Nigeria": "尼日利亚",
+        "Norway": "挪威",
+        "Oman": "阿曼",
+        "Pakistan": "巴基斯坦",
+        "Panama": "巴拿马",
+        "Papua New Guinea": "巴布亚新几内亚",
+        "Paraguay": "巴拉圭",
+        "Peru": "秘鲁",
+        "Philippines": "菲律宾",
+        "Poland": "波兰",
+        "Portugal": "葡萄牙",
+        "Puerto Rico": "波多黎各",
+        "Qatar": "卡塔尔",
+        "Reunion": "留尼旺",
+        "Romania": "罗马尼亚",
+        "European Russia": "俄罗斯",
+        "Asiatic Russia": "俄罗斯",
+        "Russia": "俄罗斯",
+        "Rwanda": "卢旺达",
+        "S. Geo. and S. Sandw. Is.": "南乔治亚和南桑威奇群岛",
+        "S. Sudan": "南苏丹",
+        "San Marino": "圣马力诺",
+        "Saudi Arabia": "沙特阿拉伯",
+        "Senegal": "塞内加尔",
+        "Serbia": "塞尔维亚",
+        "Sierra Leone": "塞拉利昂",
+        "Singapore": "新加坡",
+        "Slovakia": "斯洛伐克",
+        "Slovenia": "斯洛文尼亚",
+        "Solomon Is.": "所罗门群岛",
+        "Somalia": "索马里",
+        "South Africa": "南非",
+        "Spain": "西班牙",
+        "Sri Lanka": "斯里兰卡",
+        "Sudan": "苏丹",
+        "Suriname": "苏里南",
+        "Swaziland": "斯威士兰",
+        "Sweden": "瑞典",
+        "Switzerland": "瑞士",
+        "Syria": "叙利亚",
+        "Taiwan": "中国台湾",
+        "Tajikistan": "塔吉克斯坦",
+        "Tanzania": "坦桑尼亚",
+        "Thailand": "泰国",
+        "Togo": "多哥",
+        "Tonga": "汤加",
+        "Trinidad and Tobago": "特立尼达和多巴哥",
+        "Tunisia": "突尼斯",
+        "Turkey": "土耳其",
+        "Turkmenistan": "土库曼斯坦",
+        "U.S. Virgin Islands": "美属维尔京群岛",
+        "Uganda": "乌干达",
+        "Ukraine": "乌克兰",
+        "United Arab Emirates": "阿拉伯联合酋长国",
+        "United Kingdom": "英国",
+        "United States": "美国",
+        "Uruguay": "乌拉圭",
+        "Uzbekistan": "乌兹别克斯坦",
+        "Vanuatu": "瓦努阿图",
+        "Vatican City": "梵蒂冈城",
+        "Venezuela": "委内瑞拉",
+        "Vietnam": "越南",
+        "W. Sahara": "西撒哈拉",
+        "Yemen": "也门",
+        "Yugoslavia": "南斯拉夫",
+        "Zaire": "扎伊尔",
+        "Zambia": "赞比亚",
+        "Zimbabwe": "津巴布韦",
+        "Nauru": "瑙鲁",
+        "Vienna Intl Ctr" : "维也纳国际会议中心（联合国）"
+      };
+    }
+  },
   methods: {
     getAllStatisticData() {
       this.$axios.get('/api/statistic/getStatisticAdmin', {
@@ -340,156 +563,158 @@ export default {
       const myChart = echarts.init(chartDom);
 
       // Combine all "China" related data into one entry
-      const globalData = Object.entries(this.mapData).reduce((acc, [name, value]) => {
-      if (name.includes("China")) {
-        const chinaEntry = acc.find(item => item.name === "中国");
-        if (chinaEntry) {
-        chinaEntry.value += value;
+      let globalData = Object.entries(this.mapData).reduce((acc, [name, value]) => {
+        if (name.includes("China")) {
+          const chinaEntry = acc.find(item => item.name === "中国");
+          if (chinaEntry) {
+            chinaEntry.value += value;
+          } else {
+            acc.push({ name: "中国", value });
+          }
+        } 
+        // 合并俄罗斯相关条目
+        else if (name === "European Russia" || name === "Asiatic Russia") {
+          const russiaEntry = acc.find(item => item.name === "俄罗斯");
+          if (russiaEntry) {
+            russiaEntry.value += value;
+          } else {
+            acc.push({ name: "俄罗斯", value });
+          }
         } else {
-        acc.push({ name: "中国", value });
+          acc.push({ name, value });
         }
-      } else {
-        acc.push({ name, value });
-      }
-      return acc;
+        return acc;
       }, []);
 
+      // 应用国家名称标准化转换
+      globalData.forEach(item => {
+        item.name = this.countryTranslation[item.name] || item.name;
+      });
+
+      // 将国家名称转换为中文
+      globalData = globalData.map(item => ({
+        name: this.worldNameMap[item.name] || item.name,
+        value: item.value
+      }));
+
       const option = {
-      title: {
-        text: '全球各国家/地区QSO数目统计',
-        left: 'center',
-      },
-      tooltip: {
-        trigger: 'axis',
-        axisPointer: {
-        type: 'shadow',
+        title: {
+          text: '全球各国家/地区QSO数目统计',
+          left: 'center',
         },
-      },
-      xAxis: {
-        type: 'category',
-        data: globalData.map(item => item.name),
-        axisLabel: {
-        interval: 0,
-        rotate: globalData.length > 10 ? 30 : 0, // Rotate labels more if too many entries
+        tooltip: {
+          trigger: 'axis',
+          axisPointer: {
+            type: 'shadow',
+          },
         },
-      },
-      yAxis: {
-        type: 'value',
-      },
-      series: [
-        {
-        name: 'QSO数目',
-        type: 'bar',
-        data: globalData.map(item => item.value),
-        itemStyle: {
-          color: '#91CC75',
+        xAxis: {
+          type: 'category',
+          data: globalData.map(item => item.name),
+          axisLabel: {
+            interval: 0,
+            rotate: 20,
+          },
         },
-        barWidth: globalData.length > 10 ? '60%' : '80%', // Adjust bar width based on number of entries
+        yAxis: {
+          type: 'value',
         },
-      ],
+        series: [
+          {
+            name: 'QSO数目',
+            type: 'bar',
+            data: globalData.map(item => item.value),
+            itemStyle: {
+              color: '#91CC75',
+            },
+            barWidth: globalData.length > 10 ? '60%' : '80%', // Adjust bar width based on number of entries
+          },
+        ],
       };
 
       myChart.setOption(option);
     },
-    renderFreqChart() {
-      const chartDom = document.getElementById('chart4');
-      const myChart = echarts.init(chartDom);
+    renderWorldMap(mapChart) {
+      // 注册世界地图
+      import('../../assets/world.json').then(worldJson => {
+        echarts.registerMap('world', worldJson.default);
+        // 合并所有含"China"的项为一个"China"
+        let worldData = Object.entries(this.mapData).reduce((acc, [name, value]) => {
+          if (name.includes("China")) {
+            const chinaEntry = acc.find(item => item.name === "China");
+            if (chinaEntry) {
+              chinaEntry.value += value;
+            } else {
+              acc.push({ name: "China", value });
+            }
+          } 
+          // 合并俄罗斯相关条目
+          else if (name === "European Russia" || name === "Asiatic Russia") {
+            const russiaEntry = acc.find(item => item.name === "Russia");
+            if (russiaEntry) {
+              russiaEntry.value += value;
+            } else {
+              acc.push({ name: "Russia", value });
+            }
+          } else {
+            acc.push({ name, value });
+          }
+          return acc;
+        }, []);
 
-      const freqData = this.freqData
-        ? Object.entries(this.freqData)
-            .filter(([, value]) => value > 0) // Filter out frequencies with value = 0
-            .map(([name, value]) => ({
-              value,
-              name,
-            }))
-        : [];
+        // 应用国家名称标准化转换
+        worldData.forEach(item => {
+          item.name = this.countryTranslation[item.name] || item.name;
+        });
 
-            const option = {
-        title: {
-          text: '不同频率QSO统计',
-          left: 'center',
-        },
-        tooltip: {
-          trigger: 'item',
-        },
-        legend: {
-          type: 'scroll', // 启用滚动分页
-          bottom: '10%',
-          left: 'center',
-          orient: 'horizontal', // 设置图例为水平布局
-          pageIconColor: '#5470C6', // 设置分页图标颜色
-          pageTextStyle: {
-            color: '#333', // 设置分页文字颜色
+        // 将国家名称转换为中文
+        worldData = worldData.map(item => ({
+          name: this.worldNameMap[item.name] || item.name,
+          value: item.value
+        }));
+
+        mapChart.setOption({
+          title: {
+            text: '全球QSO分布图',
+            left: 'center',
           },
-        },
-        series: [
-          {
-            name: '频率',
-            type: 'pie',
-            radius: '50%',
-            data: freqData,
-    
-            emphasis: {
-              itemStyle: {
-              shadowBlur: 10,
-              shadowOffsetX: 0,
-              shadowColor: 'rgba(0, 0, 0, 0.5)',
+          tooltip: {
+            trigger: 'item',
+            formatter: function(params) {
+              // params.name 已经是中文
+              return params.name + ' : ' + (params.value || 0);
+            }
+          },
+          visualMap: {
+            min: 0,
+            max: Math.max(1, ...worldData.map(item => item.value)),
+            left: 'left',
+            top: 'bottom',
+            text: ['高', '低'],
+            calculable: true,
+            inRange: {
+              color: ['#ffeb3b', '#f44336']
+            }
+          },
+          series: [
+            {
+              name: 'QSO数目',
+              type: 'map',
+              map: 'world',
+              roam: true,
+              emphasis: {
+                label: {
+                  show: true,
+                },
               },
-            },
+              data: worldData,
+              layoutCenter: ['50%', '50%'],
+              layoutSize: '90%',
+              nameMap: this.worldNameMap // 关键：让地图区域也显示中文
             },
           ],
-            };
-
-      myChart.setOption(option);
-    },
-    renderDeviceChart() {
-      const chartDom = document.getElementById('chart5');
-      const myChart = echarts.init(chartDom);
-
-      const deviceData = this.deviceData
-        ? Object.entries(this.deviceData)
-            .filter(([, value]) => value > 0) // Filter out devices with value = 0
-            .map(([name, value]) => ({
-              value,
-              name,
-            }))
-        : [];
-        const option = {
-        title: {
-          text: '不同设备QSO统计',
-          left: 'center',
-        },
-        tooltip: {
-          trigger: 'item',
-        },
-        legend: {
-          type: 'scroll', // 启用滚动分页
-          bottom: '10%',
-          left: 'center',
-          orient: 'horizontal', // 设置图例为水平布局
-          pageIconColor: '#5470C6', // 设置分页图标颜色
-          pageTextStyle: {
-            color: '#333', // 设置分页文字颜色
-          },
-        },
-        series: [
-          {
-            name: '设备',
-            type: 'pie',
-            radius: '50%',
-            data: deviceData,
-            emphasis: {
-              itemStyle: {
-                shadowBlur: 10,
-                shadowOffsetX: 0,
-                shadowColor: 'rgba(0, 0, 0, 0.5)',
-              },
-            },
-          },
-        ],
-        };
-
-        myChart.setOption(option);
+        });
+      });
     },
     switchMap(type) {
       this.mapType = type;
@@ -600,292 +825,107 @@ export default {
 
       });
     },
-    renderWorldMap(mapChart) {
-    // 注册世界地图
-    import('../../assets/world.json').then(worldJson => {
-      echarts.registerMap('world', worldJson.default);
-      // 合并所有含"China"的项为一个“中国”
-      const worldData = Object.entries(this.mapData).reduce((acc, [name, value]) => {
-        if (name.includes("China")) {
-          const chinaEntry = acc.find(item => item.name === "China");
-          if (chinaEntry) {
-        chinaEntry.value += value;
-          } else {
-        acc.push({ name: "China", value });
-          }
-        } else {
-          acc.push({ name, value });
-        }
-        return acc;
-      }, []);
+    renderFreqChart() {
+      const chartDom = document.getElementById('chart4');
+      const myChart = echarts.init(chartDom);
 
-      //如果部分国家的比如Korea的官方名称是Republic of Korea，则需要转换为Korea
-      const countryTranslation = {
-        "Republic of Korea": "Korea",
-        "United States of America": "United States",
-        "United Kingdom": "United Kingdom",
-        "Iran (Islamic Republic of)": "Iran",
-        "Venezuela (Bolivarian Republic of)": "Venezuela",
-        "Côte d'Ivoire": "Ivory Coast",
-        "Russian Federation": "Russia",
-        // 欧洲的russia和亚洲的Russia合并为一个
-        "European Russia": "Russia",
-        "Asiatic Russia": "Russia",
-        // 英格兰及其他英国组成部分合并为United Kingdom
-        "England": "United Kingdom",
-        "Scotland": "United Kingdom",
-        "Wales": "United Kingdom",
-        "Northern Ireland": "United Kingdom",
-      }
+      const freqData = this.freqData
+        ? Object.entries(this.freqData)
+            .filter(([, value]) => value > 0) // Filter out frequencies with value = 0
+            .map(([name, value]) => ({
+              value,
+              name,
+            }))
+        : [];
 
-      worldData.forEach(item => {
-        item.name = countryTranslation[item.name] || item.name;
-      });
-
-      // 世界地图英文名到中文名映射
-      const worldNameMap = {
-        "Afghanistan": "阿富汗",
-        "Albania": "阿尔巴尼亚",
-        "Algeria": "阿尔及利亚",
-        "Angola": "安哥拉",
-        "Argentina": "阿根廷",
-        "Armenia": "亚美尼亚",
-        "Australia": "澳大利亚",
-        "Austria": "奥地利",
-        "Azerbaijan": "阿塞拜疆",
-        "Bahamas": "巴哈马",
-        "Bahrain": "巴林",
-        "Bangladesh": "孟加拉国",
-        "Belarus": "白俄罗斯",
-        "Belgium": "比利时",
-        "Belize": "伯利兹",
-        "Benin": "贝宁",
-        "Bhutan": "不丹",
-        "Bolivia": "玻利维亚",
-        "Bosnia and Herz.": "波斯尼亚和黑塞哥维那",
-        "Botswana": "博茨瓦纳",
-        "Brazil": "巴西",
-        "British Virgin Islands": "英属维京群岛",
-        "Brunei": "文莱",
-        "Bulgaria": "保加利亚",
-        "Burkina Faso": "布基纳法索",
-        "Burundi": "布隆迪",
-        "Cambodia": "柬埔寨",
-        "Cameroon": "喀麦隆",
-        "Canada": "加拿大",
-        "Cape Verde": "佛得角",
-        "Cayman Islands": "开曼群岛",
-        "Central African Rep.": "中非共和国",
-        "Chad": "乍得",
-        "Chile": "智利",
-        "China": "中国",
-        "Colombia": "哥伦比亚",
-        "Comoros": "科摩罗",
-        "Congo": "刚果",
-        "Costa Rica": "哥斯达黎加",
-        "Croatia": "克罗地亚",
-        "Cuba": "古巴",
-        "Cyprus": "塞浦路斯",
-        "Czech Rep.": "捷克共和国",
-        "Côte d'Ivoire": "科特迪瓦",
-        "Dem. Rep. Congo": "刚果民主共和国",
-        "Dem. Rep. Korea": "朝鲜",
-        "Denmark": "丹麦",
-        "Djibouti": "吉布提",
-        "Dominican Rep.": "多米尼加共和国",
-        "Ecuador": "厄瓜多尔",
-        "Egypt": "埃及",
-        "El Salvador": "萨尔瓦多",
-        "Equatorial Guinea": "赤道几内亚",
-        "Eritrea": "厄立特里亚",
-        "Estonia": "爱沙尼亚",
-        "Ethiopia": "埃塞俄比亚",
-        "Falkland Is.": "福克兰群岛",
-        "Fiji": "斐济",
-        "Finland": "芬兰",
-        "Fr. S. Antarctic Lands": "所罗门群岛",
-        "France": "法国",
-        "Gabon": "加蓬",
-        "Gambia": "冈比亚",
-        "Georgia": "格鲁吉亚",
-        "Germany": "德国",
-        "Ghana": "加纳",
-        "Greece": "希腊",
-        "Greenland": "格陵兰",
-        "Guatemala": "危地马拉",
-        "Guinea": "几内亚",
-        "Guinea-Bissau": "几内亚比绍",
-        "Guyana": "圭亚那",
-        "Haiti": "海地",
-        "Honduras": "洪都拉斯",
-        "Hungary": "匈牙利",
-        "Iceland": "冰岛",
-        "India": "印度",
-        "Indonesia": "印度尼西亚",
-        "Iran": "伊朗",
-        "Iraq": "伊拉克",
-        "Ireland": "爱尔兰",
-        "Isle of Man": "马恩岛",
-        "Israel": "以色列",
-        "Italy": "意大利",
-        "Jamaica": "牙买加",
-        "Japan": "日本",
-        "Jordan": "约旦",
-        "Kazakhstan": "哈萨克斯坦",
-        "Kenya": "肯尼亚",
-        "Korea": "韩国",
-        "Kuwait": "科威特",
-        "Kyrgyzstan": "吉尔吉斯斯坦",
-        "Lao PDR": "老挝",
-        "Latvia": "拉脱维亚",
-        "Lebanon": "黎巴嫩",
-        "Lesotho": "莱索托",
-        "Liberia": "利比里亚",
-        "Libya": "利比亚",
-        "Lithuania": "立陶宛",
-        "Luxembourg": "卢森堡",
-        "Macedonia": "马其顿",
-        "Madagascar": "马达加斯加",
-        "Malawi": "马拉维",
-        "Malaysia": "马来西亚",
-        "Maldives": "马尔代夫",
-        "Mali": "马里",
-        "Malta": "马耳他",
-        "Mauritania": "毛利塔尼亚",
-        "Mauritius": "毛里求斯",
-        "Mexico": "墨西哥",
-        "Moldova": "摩尔多瓦",
-        "Monaco": "摩纳哥",
-        "Mongolia": "蒙古",
-        "Montenegro": "黑山共和国",
-        "Morocco": "摩洛哥",
-        "Mozambique": "莫桑比克",
-        "Myanmar": "缅甸",
-        "Namibia": "纳米比亚",
-        "Nepal": "尼泊尔",
-        "Netherlands": "荷兰",
-        "New Caledonia": "新喀里多尼亚",
-        "New Zealand": "新西兰",
-        "Nicaragua": "尼加拉瓜",
-        "Niger": "尼日尔",
-        "Nigeria": "尼日利亚",
-        "Norway": "挪威",
-        "Oman": "阿曼",
-        "Pakistan": "巴基斯坦",
-        "Panama": "巴拿马",
-        "Papua New Guinea": "巴布亚新几内亚",
-        "Paraguay": "巴拉圭",
-        "Peru": "秘鲁",
-        "Philippines": "菲律宾",
-        "Poland": "波兰",
-        "Portugal": "葡萄牙",
-        "Puerto Rico": "波多黎各",
-        "Qatar": "卡塔尔",
-        "Reunion": "留尼旺",
-        "Romania": "罗马尼亚",
-        "Russia": "俄罗斯",
-        "Rwanda": "卢旺达",
-        "S. Geo. and S. Sandw. Is.": "南乔治亚和南桑威奇群岛",
-        "S. Sudan": "南苏丹",
-        "San Marino": "圣马力诺",
-        "Saudi Arabia": "沙特阿拉伯",
-        "Senegal": "塞内加尔",
-        "Serbia": "塞尔维亚",
-        "Sierra Leone": "塞拉利昂",
-        "Singapore": "新加坡",
-        "Slovakia": "斯洛伐克",
-        "Slovenia": "斯洛文尼亚",
-        "Solomon Is.": "所罗门群岛",
-        "Somalia": "索马里",
-        "South Africa": "南非",
-        "Spain": "西班牙",
-        "Sri Lanka": "斯里兰卡",
-        "Sudan": "苏丹",
-        "Suriname": "苏里南",
-        "Swaziland": "斯威士兰",
-        "Sweden": "瑞典",
-        "Switzerland": "瑞士",
-        "Syria": "叙利亚",
-        "Taiwan": "中国台湾",
-        "Tajikistan": "塔吉克斯坦",
-        "Tanzania": "坦桑尼亚",
-        "Thailand": "泰国",
-        "Togo": "多哥",
-        "Tonga": "汤加",
-        "Trinidad and Tobago": "特立尼达和多巴哥",
-        "Tunisia": "突尼斯",
-        "Turkey": "土耳其",
-        "Turkmenistan": "土库曼斯坦",
-        "U.S. Virgin Islands": "美属维尔京群岛",
-        "Uganda": "乌干达",
-        "Ukraine": "乌克兰",
-        "United Arab Emirates": "阿拉伯联合酋长国",
-        "United Kingdom": "英国",
-        "United States": "美国",
-        "Uruguay": "乌拉圭",
-        "Uzbekistan": "乌兹别克斯坦",
-        "Vanuatu": "瓦努阿图",
-        "Vatican City": "梵蒂冈城",
-        "Venezuela": "委内瑞拉",
-        "Vietnam": "越南",
-        "W. Sahara": "西撒哈拉",
-        "Yemen": "也门",
-        "Yugoslavia": "南斯拉夫",
-        "Zaire": "扎伊尔",
-        "Zambia": "赞比亚",
-        "Zimbabwe": "津巴布韦"
-      };
-
-      // 替换 worldData 的 name 为中文
-      worldData.forEach(item => {
-        if (worldNameMap[item.name]) {
-          item.name = worldNameMap[item.name];
-        }
-      });
-
-      mapChart.setOption({
+            const option = {
         title: {
-          text: '全球QSO分布图',
+          text: '不同频率QSO统计',
           left: 'center',
         },
         tooltip: {
           trigger: 'item',
-          formatter: function(params) {
-        // params.name 已经是中文
-        return params.name + ' : ' + (params.value || 0);
-          }
         },
-        visualMap: {
-          min: 0,
-          max: Math.max(1, ...worldData.map(item => item.value)),
-          left: 'left',
-          top: 'bottom',
-          text: ['高', '低'],
-          calculable: true,
-          inRange: {
-        color: ['#ffeb3b', '#f44336']
-          }
+        legend: {
+          type: 'scroll', // 启用滚动分页
+          bottom: '10%',
+          left: 'center',
+          orient: 'horizontal', // 设置图例为水平布局
+          pageIconColor: '#5470C6', // 设置分页图标颜色
+          pageTextStyle: {
+            color: '#333', // 设置分页文字颜色
+          },
         },
         series: [
           {
-        name: 'QSO数目',
-        type: 'map',
-        map: 'world',
-        roam: true,
-        emphasis: {
-          label: {
-            show: true,
+            name: '频率',
+            type: 'pie',
+            radius: '50%',
+            data: freqData,
+    
+            emphasis: {
+              itemStyle: {
+              shadowBlur: 10,
+              shadowOffsetX: 0,
+              shadowColor: 'rgba(0, 0, 0, 0.5)',
+              },
+            },
+            },
+          ],
+            };
+
+      myChart.setOption(option);
+    },
+    renderDeviceChart() {
+      const chartDom = document.getElementById('chart5');
+      const myChart = echarts.init(chartDom);
+
+      const deviceData = this.deviceData
+        ? Object.entries(this.deviceData)
+            .filter(([, value]) => value > 0) // Filter out devices with value = 0
+            .map(([name, value]) => ({
+              value,
+              name,
+            }))
+        : [];
+        const option = {
+        title: {
+          text: '不同设备QSO统计',
+          left: 'center',
+        },
+        tooltip: {
+          trigger: 'item',
+        },
+        legend: {
+          type: 'scroll', // 启用滚动分页
+          bottom: '10%',
+          left: 'center',
+          orient: 'horizontal', // 设置图例为水平布局
+          pageIconColor: '#5470C6', // 设置分页图标颜色
+          pageTextStyle: {
+            color: '#333', // 设置分页文字颜色
           },
         },
-        data: worldData,
-        layoutCenter: ['50%', '50%'],
-        layoutSize: '90%',
-        nameMap: worldNameMap // 关键：让地图区域也显示中文
+        series: [
+          {
+            name: '设备',
+            type: 'pie',
+            radius: '50%',
+            data: deviceData,
+            emphasis: {
+              itemStyle: {
+                shadowBlur: 10,
+                shadowOffsetX: 0,
+                shadowColor: 'rgba(0, 0, 0, 0.5)',
+              },
+            },
           },
         ],
-      });
-        });
-  }
+        };
+
+        myChart.setOption(option);
+    },
+
   },
   mounted() {
     // 检查是否登录并且检查token是否过期
