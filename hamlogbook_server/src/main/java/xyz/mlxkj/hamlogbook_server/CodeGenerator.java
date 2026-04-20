@@ -1,4 +1,4 @@
-package com.ljx.net_bar_sever;
+package xyz.mlxkj.hamlogbook_server;
 
 import com.baomidou.mybatisplus.generator.FastAutoGenerator;
 import com.baomidou.mybatisplus.generator.engine.FreemarkerTemplateEngine;

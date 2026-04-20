@@ -1,6 +1,6 @@
 <template>
   <div class="admin-home">
-    <h1 class="title" >BG2GBQ的通联日志管理系统管理程序仪表板</h1>
+    <h1 class="title" >通联日志管理系统管理程序仪表板</h1>
     <div style="display: flex; justify-content: center; margin: 10px 0;">
       <el-pagination
       layout="prev, pager, next"

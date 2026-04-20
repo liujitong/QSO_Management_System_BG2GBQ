@@ -125,7 +125,7 @@ export default {
   userHome: {
     selectCallsign: "呼号",
     selectCallsignPlaceholder: "请输入呼号",
-    dashboardTitle: "BG2GBQ的通联日志管理系统仪表板（普通用户）",
+    dashboardTitle: "通联日志管理系统仪表板（普通用户）",
     selectedCallsign: "已选呼号",
     qslSendTitle: "卡片在途数目",
     qslSignTitle: "卡片已签收数目",
@@ -300,14 +300,14 @@ export default {
     
     // 其他静态文本
     common: {
-      welcome: '欢迎使用BG2GBQ的通联日志管理系统',
+      welcome: '欢迎使用通联日志管理系统',
       systemDesc: '本系统用于记录通信日志，管理设备信息，发送QSL卡片',
       noData: '暂无数据',
       watermark: 'BG2GBQ通联日志管理系统'
     }
   },
   header: {
-    title: 'BG2GBQ的通联日志管理系统',
+    title: '通联日志管理系统',
     menu: {
       logout: '退出登录',
       login: '登录',

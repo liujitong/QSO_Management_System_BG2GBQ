@@ -10,7 +10,7 @@
       <span>{{ $t('logbook.common.systemDesc') }}</span>
     </div>
   </el-card>
-  <el-watermark :font="font" :content="$t('logbook.common.watermark', { default: 'BG2GBQ的通联日志管理系统' })">
+  <el-watermark :font="font" :content="$t('logbook.common.watermark', { default: '通联日志管理系统' })">
   <div class="show" v-loading="loading">
     <!-- 分页 -->
     <el-table 
