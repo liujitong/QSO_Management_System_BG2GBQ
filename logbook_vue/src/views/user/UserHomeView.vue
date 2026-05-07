@@ -1,8 +1,8 @@
 <template>
   <div>
     <el-form-item :label="$t('userHome.selectCallsign')">
-      <el-select 
-        v-model="selectedCallsign" 
+      <el-select
+        v-model="selectedCallsign"
         :placeholder="$t('userHome.selectCallsignPlaceholder')"
         @change="reGet"
       >
@@ -21,29 +21,29 @@
     <p>{{ $t('userHome.selectedCallsign') }}: {{ selectedCallsign }}</p>
     <!-- 统计窗口 -->
     <div class="statistics-container">
-      <el-statistic 
-      :title="$t('userHome.qslSendTitle')" 
+      <el-statistic
+      :title="$t('userHome.qslSendTitle')"
       :value="qslSend">
       <template #value>
         <span class="statistic-value">{{ qslSend }}</span>
       </template>
       </el-statistic>
-      <el-statistic 
-      :title="$t('userHome.qslSignTitle')" 
+      <el-statistic
+      :title="$t('userHome.qslSignTitle')"
       :value="qslSign">
       <template #value>
         <span class="statistic-value">{{ qslSign }}</span>
       </template>
       </el-statistic>
-      <el-statistic 
-      :title="$t('userHome.qslRecvTitle')" 
+      <el-statistic
+      :title="$t('userHome.qslRecvTitle')"
       :value="qslRecv">
       <template #value>
         <span class="statistic-value">{{ qslRecv }}</span>
       </template>
       </el-statistic>
-      <el-statistic 
-      :title="$t('userHome.qsoTotalTitle')" 
+      <el-statistic
+      :title="$t('userHome.qsoTotalTitle')"
       :value="qsoTotal">
       <template #value>
         <span class="statistic-value">{{ qsoTotal }}</span>
@@ -52,9 +52,9 @@
     </div>
   <!-- 卡片展示 -->
   <div class="log-container" v-if="log && log.total > 0">
-    <div 
-    v-for="item in log.records" 
-    :key="item.id" 
+    <div
+    v-for="item in log.records"
+    :key="item.id"
     class="log-card"
     style="flex: 1 1 calc(50% - 20px); max-width: calc(50% - 20px);">
       <el-card>
@@ -100,8 +100,8 @@
               </div>
             </div>
             <div class="admin-info">
-              <el-avatar :src="require('@/assets/BG2GBQ.png')"></el-avatar>
-              <p class="admin-name"> BG2GBQ</p>
+              <el-avatar>{{ selectedCallsign.slice(-3) }}</el-avatar>
+              <p class="admin-name">{{ selectedCallsign }}</p>
               <!-- 用户的一些字段 -->
               <!-- deviceId -->
               <p v-if="item.deviceId" class="admin-field">
@@ -461,7 +461,7 @@ export default {
   display: flex;
   justify-content: center;
   align-items: center;
-  
+
 }
 
 </style>

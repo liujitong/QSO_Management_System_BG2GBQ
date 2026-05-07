@@ -4,8 +4,8 @@
       <el-aside width="30vw" style="background-color: #F2F3F5;">
         <!-- 添加logo -->
         <div class="logo">
-          <img src="../assets/BG2GBQ.png" alt="logo" style="width: 80%;" v-show="!isCollapse"/>
-          <img src="../assets/BG2GBQ.png" alt="logo" style="width: 60%;" v-show="isCollapse"/>
+          <h2 v-show="!isCollapse" style="color: #004098; margin: 0;">{{ $t('header.title') }}</h2>
+          <h3 v-show="isCollapse" style="color: #004098; margin: 0;">{{ $t('home.title') }}</h3>
         </div>
 
         <el-menu
@@ -51,7 +51,7 @@
           >
           <div style="display: flex; justify-content: center; align-items: center;">
               <LanguageChange />
-            </div>  
+            </div>
             <el-menu-item index="1" @click="this.$router.push('/user/userInfo')">
               <el-icon><User /></el-icon>
               <span>{{ userInfo.nickname }}</span>
@@ -62,7 +62,7 @@
             </el-menu-item>
           </el-menu>
         </el-header>
-      
+
         <!-- 内容区域，根据/user/路由渲染不同的组件 -->
         <el-main>
           <router-view></router-view>
@@ -98,7 +98,7 @@ export default {
   mounted() {
     //解析token
     var token = localStorage.getItem("token");
-    var info 
+    var info
     if (token) {
       info = jwtDecode(token);
       this.userInfo.username = info.username;
@@ -199,7 +199,7 @@ export default {
     width: 60px !important;
     min-width: 60px;
   }
-  
+
   .logo img {
     width: 40px !important;
     transition: all 0.3s;

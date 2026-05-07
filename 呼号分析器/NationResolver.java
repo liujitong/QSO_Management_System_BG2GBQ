@@ -1,3 +1,7 @@
+package 呼号分析器;
+
+import 呼号分析器.CallsignToCountryMapper;
+
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;

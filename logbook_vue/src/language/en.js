@@ -1,4 +1,4 @@
-// 英文语言包
+// English language package
 export default {
   // Home
   home: {
@@ -20,7 +20,7 @@ export default {
   // Register
   register: {
     title: "Register",
-    subtitle: "Welcome to register for a BG2GBQ logbook management system account",
+    subtitle: "Welcome to register for a Ham Radio Logbook Management System account",
     username: "Username",
     nickname: "Nickname",
     password: "Password",
@@ -42,7 +42,7 @@ export default {
     send_successfully: "Sent successfully, please check your email, and check the spam folder",
     verificationCode_error: "Verification code error or expired, please try again",
     username_registered: "This username is already registered",
-    rigister_success_tip: "Registration successful, welcome to BG2GBQ logbook management system",
+    rigister_success_tip: "Registration successful, welcome to Ham Radio Logbook Management System",
     confirm_toLogin: "Go to login",
     cancel: "Cancel",
     email_tip: "Please enter a valid email",
@@ -50,7 +50,7 @@ export default {
     password_confirm_tip: "Passwords do not match",
     email_code_tip: "Verification code is 6 digits",
     waiting: "Please wait",
-    register_success_tip:"Registration successful, welcome to BG2GBQ logbook management system",
+    register_success_tip:"Registration successful, welcome to Ham Radio Logbook Management System",
     confirm:"Confirm",
   },
   times: {
@@ -62,7 +62,7 @@ export default {
   // Login
   login:{
     title:"Login",
-    welcomeMessage:"Welcome to BG2GBQ logbook management system",
+    welcomeMessage:"Welcome to Ham Radio Logbook Management System",
     username:"Username",
     password:"Password",
     register:"Register",
@@ -124,25 +124,25 @@ export default {
   },
   userHome: {
     selectCallsign: "Callsign",
-    selectCallsignPlaceholder: "Please enter callsign",
-    dashboardTitle: "BG2GBQ Logbook Management System Dashboard (Normal User)",
+    selectCallsignPlaceholder: "Please select a callsign",
+    dashboardTitle: "Ham Radio Logbook Management System Dashboard",
     selectedCallsign: "Selected Callsign",
-    qslSendTitle: "Number of Cards in Transit",
-    qslSignTitle: "Number of Cards Signed",
-    qslRecvTitle: "Number of Cards Received",
+    qslSendTitle: "Cards in Transit",
+    qslSignTitle: "Cards Signed",
+    qslRecvTitle: "Cards Received",
     qsoTotalTitle: "Total QSO",
     time: "Time",
     device: "Device",
     rst: "Signal Report",
     qth: "QTH",
-    grid: "QTH Grid",
+    grid: "Grid",
     qslSend: "QSL in Transit",
     qslSign: "Signed QSL",
     qslhasSend: "QSL Sent",
     qslReceive: "QSL Received",
     qslhasRecv: "QSL Received",
     deviceId: "Device ID",
-    station: "Station Address",
+    station: "Station",
     watt: "Power",
     freq: "Frequency",
     mode: "Mode",
@@ -151,16 +151,16 @@ export default {
     mailTrackInfo: "Mail Tracking Information",
     mailWay: "Mailing Method",
     noInfo: "No Information",
-    mailNo: "Mail Number",
+    mailNo: "Tracking Number",
     mailTrack: "Card Tracking",
-    mailTrackTitle: "Card Mailing Status Information",
+    mailTrackTitle: "Card Mailing Status",
     confirm: "Confirm",
     freqInfo: "Frequency Information",
     freqSend: "Transmit Frequency",
     freqReceive: "Receive Frequency",
     freqMode: "Frequency Mode",
     freqError: "Frequency Error",
-    freqTitle: "Frequency Title",
+    freqTitle: "Frequency Details",
     stationInfo: "Station Name",
     stationQth: "Station QTH",
     stationGrid: "Station Grid",
@@ -183,7 +183,7 @@ export default {
     cancelButton: "Cancel",
     confirmButton: "Confirm",
     adminEmail: "Admin Email",
-    latestProcessTime: "The latest processing time",
+    latestProcessTime: "Latest processing time",
     statusLabel: "Status",
     status: {
       pending: "Pending",
@@ -194,19 +194,14 @@ export default {
       emptyCallsign: "Please enter a callsign",
       applySuccess: "Callsign application submitted successfully",
       applyFailed: "Failed to submit callsign application",
-      applyExist: "This callsign is already applied",
+      applyExist: "This callsign already has a pending application",
     },
   },
   userCardExchangeView: {
-    // Page title
     title: "Card Management",
-
-    // Dropdown related
     selectCallsign: "Please select callsign",
     selectPlaceholder: "Please select callsign",
     selectRequired: "Please select a callsign first",
-
-    // Table column titles
     table: {
       callsign: "Callsign",
       receiveStatus: "Receive Status",
@@ -214,8 +209,6 @@ export default {
       lastUpdateTime: "Last Update Time",
       receivedCount: "Received Card Count",
     },
-
-    // Status label text
     status: {
       receive: {
         notReceived: "Not Received",
@@ -224,36 +217,29 @@ export default {
       send: {
         notSent: "Not Sent",
         sent: "Sent",
-        noNeed: "No Need to Send",
+        noNeed: "No Need",
       },
       noRecord: "No Record",
     },
-
-    // Messages
     messages: {
       noCallsignBound: "You have not bound a callsign yet, please bind a callsign first",
       noData: "No data available",
     },
-
-    // Pagination related (optional, if needed for localization)
     pagination: {
       total: "Total {total} items",
     },
   },
   logbook: {
-    // Table column titles
     columns: {
       callsign: 'Callsign',
-      time: 'Beijing Time',
-      freq: 'Freq',
+      time: 'Local Time',
+      freq: 'Frequency',
       mode: 'Mode',
       deviceId: 'My Device',
-      region: 'Country or Region',
+      region: 'Country/Region',
       qslSend: 'QSL Send Status',
       qslReceive: 'QSL Receive Status'
     },
-    
-    // Status label text
     qslStatus: {
       send: {
         1: 'Not Sent',
@@ -268,28 +254,20 @@ export default {
         2: 'Previously Received'
       }
     },
-    
-    // Prompt messages
     messages: {
       noDeviceInfo: 'No device information found',
       noFreqInfo: 'No frequency information found',
-      closeAlert: 'Close view window',
+      closeAlert: 'Close',
       confirmButtonText: 'Confirm'
     },
-    
-    // Dialog titles
     dialogTitles: {
       deviceInfo: 'Device Information',
       freqInfo: 'Frequency Information'
     },
-    
-    // Device detail fields
     deviceFields: {
       id: 'Device ID',
       name: 'Device Name'
     },
-    
-    // Frequency detail fields
     freqFields: {
       name: 'Name',
       freqS: 'Transmit Frequency',
@@ -297,17 +275,15 @@ export default {
       mode: 'Mode',
       note: 'Note'
     },
-    
-    // Other static text
     common: {
-      welcome: 'Welcome to BG2GBQ Logbook Management System',
+      welcome: 'Welcome to Amateur Radio QSO Log Digital Management Platform',
       systemDesc: 'This system is used to record communication logs, manage device information, and send QSL cards',
       noData: 'No data available',
-      watermark: 'BG2GBQ\'s QSO log management system'
+      watermark: 'Amateur Radio QSO Log Digital Management Platform'
     }
   },
   header: {
-    title: "BG2GBQ QSO Log Management System",
+    title: "Amateur Radio QSO Log Digital Management Platform",
     menu: {
       logout: "Logout",
       login: "Login",
@@ -320,6 +296,6 @@ export default {
     tooltip: {
       logoutConfirm: "Are you sure you want to logout?"
     }
-    }
+  }
 
 }

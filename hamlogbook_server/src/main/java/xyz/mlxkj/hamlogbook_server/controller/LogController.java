@@ -90,5 +90,4 @@ public class LogController {
         return logService.getLogByCallsignAndBase64Id(Base64Id,Callsign);
     }
 
-
 }

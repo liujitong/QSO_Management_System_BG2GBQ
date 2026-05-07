@@ -282,8 +282,6 @@ export default {
     handleEdit(row) {
       this.form = { ...row };
       this.dialogVisible = true;
-      // 编辑日志的逻辑
-      console.log(row);
     },
     handleCreate() {
       this.form={
@@ -304,17 +302,14 @@ export default {
         station: ''
       };
       this.createDialogVisible = true;
-
     },
     handleCreateConfirm(){
-      //窗口
       this.$confirm('确认新增日志信息吗?', '提示', {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
         type: 'warning'
       }).then(() => {
         if (this.form.time instanceof Date) {
-          // 保持为本地时间字符串（北京时间），不做任何转换
           this.form.time = this.form.time.toISOString();
         }
         this.$axios.post('/api/log/add', this.form, {
@@ -415,7 +410,7 @@ export default {
       });
       this.dialogVisible = false;
       this.fetchLogs();
-    },
+    }
   },
   mounted() {
     this.fetchLogs();

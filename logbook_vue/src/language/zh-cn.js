@@ -20,7 +20,7 @@ export default {
   //注册
   register: {
     title: "注册",
-    subtitle: "欢迎注册BG2GBQ通联日志管理系统账号",
+    subtitle: "欢迎注册业余无线电通联日志管理系统账号",
     username: "用户名",
     nickname: "昵称",
     password: "密码",
@@ -42,7 +42,7 @@ export default {
     send_successfully: "发送成功，请查看邮箱，并检查垃圾箱",
     verificationCode_error: "验证码错误或已过期，请重试",
     username_registered: "该用户名已注册",
-    rigister_success_tip: "注册成功，欢迎注册BG2GBQ通联日志管理系统",
+    rigister_success_tip: "注册成功，欢迎注册业余无线电通联日志管理系统",
     confirm_toLogin: "跳转登录",
     cancel: "取消",
     email_tip: "请输入正确的邮箱",
@@ -50,7 +50,7 @@ export default {
     password_confirm_tip: "两次密码不一致",
     email_code_tip: "验证码为6位数字",
     waiting: "请等候",
-    register_success_tip: "注册成功，欢迎注册BG2GBQ通联日志管理系统",
+    register_success_tip: "注册成功，欢迎注册业余无线电通联日志管理系统",
     confirm: "确定",
   },
   //时间
@@ -63,7 +63,7 @@ export default {
   //登录
   login: {
     title: "登录",
-    welcomeMessage: "欢迎使用BG2GBQ通联日志管理系统",
+    welcomeMessage: "欢迎使用业余无线电通联日志管理系统",
     username: "用户名",
     password: "密码",
     register: "注册",
@@ -124,8 +124,8 @@ export default {
   },
   userHome: {
     selectCallsign: "呼号",
-    selectCallsignPlaceholder: "请输入呼号",
-    dashboardTitle: "通联日志管理系统仪表板（普通用户）",
+    selectCallsignPlaceholder: "请选择呼号",
+    dashboardTitle: "业余无线电通联日志管理系统仪表板",
     selectedCallsign: "已选呼号",
     qslSendTitle: "卡片在途数目",
     qslSignTitle: "卡片已签收数目",
@@ -135,14 +135,14 @@ export default {
     device: "设备",
     rst: "信号报告",
     qth: "QTH",
-    grid: "QTH网格",
+    grid: "网格",
     qslSend: "QSL在途中",
     qslSign: "已签收QSL",
     qslhasSend: "已发送QSL",
     qslReceive: "QSL接收",
     qslhasRecv: "已接收QSL",
     deviceId: "设备ID",
-    station: "台站地址",
+    station: "台站",
     watt: "功率",
     freq: "频率",
     mode: "模式",
@@ -151,16 +151,16 @@ export default {
     mailTrackInfo: "邮件追踪信息",
     mailWay: "邮寄方式",
     noInfo: "无信息",
-    mailNo: "邮件编号",
+    mailNo: "追踪编号",
     mailTrack: "卡片追踪",
-    mailTrackTitle: "卡片邮寄状况信息",
+    mailTrackTitle: "卡片邮寄状况",
     confirm: "确认",
     freqInfo: "频率信息",
     freqSend: "发送频率",
     freqReceive: "接收频率",
     freqMode: "频率模式",
     freqError: "频率错误",
-    freqTitle: "频率标题",
+    freqTitle: "频率详情",
     stationInfo: "台站名称",
     stationQth: "台站QTH",
     stationGrid: "台站网格",
@@ -182,7 +182,7 @@ export default {
     placeholderCallsign: "请输入呼号",
     cancelButton: "取消",
     confirmButton: "确认",
-    adminEmail: "网站管理员邮箱",
+    adminEmail: "管理员邮箱",
     latestProcessTime: "最新处理时间",
     statusLabel: "状态",
     status: {
@@ -198,15 +198,10 @@ export default {
     },
   },
   userCardExchangeView: {
-    // 页面标题
     title: "卡片管理",
-    
-    // 选择框相关
     selectCallsign: "请选择呼号",
     selectPlaceholder: "请选择呼号",
     selectRequired: "请先选择呼号",
-    
-    // 表格列标题
     table: {
       callsign: "呼号",
       receiveStatus: "来卡状态",
@@ -214,8 +209,6 @@ export default {
       lastUpdateTime: "最新更新时间",
       receivedCount: "收到卡片数量",
     },
-    
-    // 状态标签文本
     status: {
       receive: {
         notReceived: "未收",
@@ -228,32 +221,25 @@ export default {
       },
       noRecord: "未记录",
     },
-    
-    // 提示信息
     messages: {
       noCallsignBound: "您还没有绑定呼号，请先绑定呼号",
       noData: "暂无数据",
     },
-    
-    // 分页相关（可选，如果需要国际化）
     pagination: {
       total: "共 {total} 条",
     },
   },
   logbook: {
-    // 表格列标题
     columns: {
       callsign: '呼号',
-      time: '北京时间',
+      time: '本地时间',
       freq: '频率',
       mode: '模式',
       deviceId: '我的设备',
-      region: '国家或地区',
+      region: '国家/地区',
       qslSend: 'QSL发送状态',
       qslReceive: 'QSL接收状态'
     },
-    
-    // 状态标签文本
     qslStatus: {
       send: {
         1: '未发送',
@@ -268,28 +254,20 @@ export default {
         2: '先前已收'
       }
     },
-    
-    // 提示信息
     messages: {
       noDeviceInfo: '未查询到设备信息',
       noFreqInfo: '未查询到频率信息',
-      closeAlert: '关闭查看窗口',
+      closeAlert: '关闭',
       confirmButtonText: '确定'
     },
-    
-    // 弹窗标题
     dialogTitles: {
       deviceInfo: '设备信息',
       freqInfo: '频率信息'
     },
-    
-    // 设备详情字段
     deviceFields: {
       id: '设备ID',
       name: '设备名称'
     },
-    
-    // 频率详情字段
     freqFields: {
       name: '名称',
       freqS: '发送频率',
@@ -297,17 +275,15 @@ export default {
       mode: '模式',
       note: '备注'
     },
-    
-    // 其他静态文本
     common: {
-      welcome: '欢迎使用通联日志管理系统',
+      welcome: '欢迎使用业余无线电通联日志数字化管理平台',
       systemDesc: '本系统用于记录通信日志，管理设备信息，发送QSL卡片',
       noData: '暂无数据',
-      watermark: 'BG2GBQ通联日志管理系统'
+      watermark: '业余无线电通联日志数字化管理平台'
     }
   },
   header: {
-    title: '通联日志管理系统',
+    title: '业余无线电通联日志数字化管理平台',
     menu: {
       logout: '退出登录',
       login: '登录',
