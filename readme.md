@@ -1,17 +1,476 @@
-# BG2GBQ的通联日志管理系统
+# BG2GBQ 通联日志管理系统
 
-## 版权声明
+业余无线电通联日志管理系统，毕业设计版本。后端 `hamlogbook_server`，Spring Boot 2.7.6 + MyBatis-Plus；前端 `logbook_vue`，Vue 3 + Element Plus；数据存 MySQL，邮箱验证码存 Redis。
 
-本软件已在中华人民共和国国家版权局登记，登记号为2025SR1367064。未经许可，禁止以用于商业目的。如您需要学习并二次开发，请标注好本软件版权。并做好引用。此举无需要申请许可。
+要解决的问题：纸质通联日志容易丢、查起来慢、出门带不了；QSL 卡片寄出去以后，对方收没收到只能等回信。系统把通联记录搬到网页上，并给寄出的卡片生成二维码，对方扫码就能确认收到。
 
-如果您需要使用本代码进行商业活动，包括但不限于用于商业软件，提供部署服务，用于商业广告，请向本人申请使用许可。
+仓库里没有建表 SQL，也没有自动化测试。表结构见第 7 节，照着自己建。
 
-## 免责声明
+## 目录
 
-本软件部署后产生的包括但不限于信息泄露/数据丢失/数据泄露/数据库勒索等问题，开发者不承担任何责任。
+- [1. 版权](#1-版权)
+- [2. 免责声明](#2-免责声明)
+- [3. 仓库内容](#3-仓库内容)
+- [4. 功能](#4-功能)
+- [5. 技术选型](#5-技术选型)
+- [6. 运行](#6-运行)
+- [7. 数据库表](#7-数据库表)
+- [8. 接口](#8-接口)
+- [9. 几个功能怎么做的](#9-几个功能怎么做的)
+- [10. 前端页面和后端接口对照](#10-前端页面和后端接口对照)
+- [11. 已知问题](#11-已知问题)
 
-本软件虽希望严格按照中华人民共和国法律进行开发，但是实际开发过程中可能涉及对有关网络安全条款的误解，如因此导致部署过程中的法律问题，我不承担任何责任。
+## 1. 版权
 
-## 等待修复bug
+本软件已在中华人民共和国国家版权局登记，登记号 2025SR1367064。
 
-- 在添加通联日志界面，时间默认会自动-8 ，目前数据库存储北京时间，故无需-8即可显示正确时间。
+- 学习、二次开发：不用申请，注明版权、标明引用即可。
+- 商业使用（商业软件、对外部署服务、商业广告等）：需要向作者申请授权。
+
+## 2. 免责声明
+
+- 部署后出现信息泄露、数据丢失、数据被勒索等问题，作者不承担责任。
+- 软件按中国法律编写，但开发时可能对网络安全条款理解不到位。因部署产生的法律问题，作者不承担责任。
+
+## 3. 仓库内容
+
+| 路径 | 内容 |
+| --- | --- |
+| `hamlogbook_server/` | 后端，Maven 项目 |
+| `logbook_vue/` | 前端，Vue CLI 5 项目 |
+| `呼号分析器/` | 从后端摘出来的呼号解析代码：`CallsignToCountryMapper.java`、`NationResolver.java`、DXCC 前缀表 `cty.txt` |
+| `readme.md` | 本文件 |
+| `LICENSE` | 许可证 |
+
+后端分层：`controller` → `service`/`service/impl` → `dao`（Mapper 接口）→ `mappers`（XML）。`model` 是实体类，`util` 放 JWT、RSA、邮件、Redis 工具，`Interceptor` 放登录拦截器，`common` 放统一返回体和呼号解析。
+
+前端：`src/views` 放页面，按角色分 `admin/`、`user/`、`visitor/`；`src/router/index.js` 配路由；`src/utils/axios_token.js` 是带 token 的请求封装；`src/language/` 是中英文案；`src/assets/` 放世界地图和中国地图的 json。
+
+## 4. 功能
+
+### 4.1 访客（不登录）
+
+- 首页看公开的通联记录和统计。
+- 打开 `/sign/:id` 签收卡片，打开 `/confirm/:id` 确认通联。
+- 填邮箱，系统回一封带作者通信地址的邮件。
+
+### 4.2 注册用户
+
+- 邮箱验证码注册、登录。
+- 查看、修改自己的资料。
+- 维护自己的通信地址。
+- 提交呼号绑定申请，等管理员审核。
+- 查自己的通联日志，看卡片交换状态。
+- 看自己的通联数据图表。
+
+### 4.3 管理员
+
+- 用户管理：查、改、删、加。
+- 呼号绑定申请审核，绑定关系维护。
+- 通联日志增删改查，ADIF 批量导入。
+- 设备、频率、台站、QSL 卡片编号维护。
+- 卡片寄送与签收追踪。
+- 数据导出、卡片打印。
+- 数据看板和世界地图。
+
+## 5. 技术选型
+
+### 5.1 前端
+
+| 技术 | 版本 | 用途 |
+| --- | --- | --- |
+| Vue | 3.2 | 页面框架，组合式 API（部分页面仍用选项式） |
+| vue-router | 4.5 | 路由，带 `requiresAuth` 守卫 |
+| vuex | 4.1 | 全局状态（用户信息） |
+| Element Plus | 2.9 | 组件库：表格、表单、弹窗、日期选择 |
+| Axios | 1.7 | 请求后端，统一在 `utils/axios_token.js` 里带 token |
+| vue-i18n | 11 | 中英文切换，文案在 `src/language/` |
+| ECharts | 5.6 | 统计图表 |
+| qrcode | 1.5 | 生成卡片签收二维码 |
+| jsencrypt | 3.3 | 用后端公钥加密密码和验证码 |
+| jwt-decode | 4.0 | 前端解析 token 拿用户信息 |
+| xlsx | 0.20 | 导出 Excel |
+| jspdf + html2canvas | 3.0 / 1.4 | 导出 PDF、打印卡片 |
+| Vue CLI | 5 | 开发服务器和打包 |
+
+### 5.2 后端
+
+| 技术 | 版本 | 用途 |
+| --- | --- | --- |
+| Java | 8 | 编译目标 |
+| Spring Boot | 2.7.6 | Web、自动配置、内嵌 Tomcat |
+| MyBatis-Plus | 3.5.7 | CRUD、分页、代码生成 |
+| MySQL Connector/J | 随 Boot | 连 MySQL |
+| spring-boot-starter-data-redis | 随 Boot | 存邮箱验证码 |
+| spring-boot-starter-mail | 随 Boot | 发注册验证码和地址邮件 |
+| spring-boot-starter-freemarker | 随 Boot | 模板引擎（当前没用到页面渲染） |
+| java-jwt | 4.4 | 签发和校验 JWT |
+| hutool-crypto | 5.8 | RSA 加解密 |
+| Lombok | 随 Boot | 生成 getter/setter |
+
+### 5.3 数据库和中间件
+
+- MySQL，库名 `logbook`，表字符集 UTF-8。
+- Redis，默认 `localhost:6379`，只用来存邮箱验证码，5 分钟过期。
+
+## 6. 运行
+
+### 6.1 需要先装好
+
+JDK 8、Maven、Node 16 以上、MySQL 8、Redis。
+
+### 6.2 改配置
+
+`hamlogbook_server/src/main/resources/application.yml`：
+
+- `spring.datasource`：数据库地址、账号、密码。
+- `spring.mail`：SMTP 服务器、发件邮箱、授权码。
+- `spring.redis`：地址和密码。
+
+文件里现在填的是开发时用的真实口令，换环境必须改。
+
+JWT 签名、RSA 公钥和私钥写在 `util/KeyUtil.java` 里，是常量。对外部署前换掉，不然别人可以自己签 token。
+
+### 6.3 建库
+
+仓库没有建表脚本。按第 7 节的 12 张表在 `logbook` 库里建好，字段名、类型、主键照抄。
+
+### 6.4 启动后端
+
+```bash
+cd hamlogbook_server
+mvn spring-boot:run
+```
+
+端口 8089，配置文件里写死。
+
+### 6.5 启动前端
+
+```bash
+cd logbook_vue
+npm install
+npm run serve
+```
+
+默认 8080。`vue.config.js` 里把 `/api` 代理到 `http://localhost:8089`，并去掉 `/api` 前缀，所以前端写 `/api/user/login`，后端收到的是 `/user/login`。
+
+打包用 `npm run build`，产物在 `dist/`。
+
+### 6.6 管理员账号
+
+系统没有内置管理员。先正常注册一个账号，再到数据库把这一行的 `groupid` 改成 `0`：
+
+```sql
+UPDATE user SET groupid = '0' WHERE username = '你的用户名';
+```
+
+`groupid` 为 `0` 是管理员，`1` 是普通用户。
+
+## 7. 数据库表
+
+12 张表。字段名、类型按论文里的设计。
+
+**user 用户表**
+
+| 字段 | 类型 | 长度 | 约束 | 说明 |
+| --- | --- | --- | --- | --- |
+| userid | int | 11 | 主键，自增 | 用户 ID |
+| username | varchar | 255 | 唯一，非空 | 用户名 |
+| password | varchar | 255 | 非空 | SHA-256 后的密码 |
+| nickname | varchar | 255 | 非空 | 昵称 |
+| email | varchar | 255 | 唯一，非空 | 邮箱 |
+| groupid | varchar | 1 | 非空，默认 '1' | 0 管理员，1 普通用户 |
+
+**user_address 用户地址表**
+
+| 字段 | 类型 | 长度 | 约束 | 说明 |
+| --- | --- | --- | --- | --- |
+| userid | int | 11 | 主键 | 用户 ID |
+| address | varchar | 255 | 非空 | 通信地址 |
+| telephone | varchar | 255 | 可空 | 电话 |
+| name | varchar | 255 | 可空 | 收件人姓名 |
+| zip_code | varchar | 255 | 可空 | 邮编 |
+
+**callsign_apply 呼号绑定申请表**
+
+| 字段 | 类型 | 长度 | 约束 | 说明 |
+| --- | --- | --- | --- | --- |
+| applyid | int | 11 | 主键，自增 | 申请 ID |
+| callsign | varchar | 255 | 非空 | 申请绑定的呼号 |
+| userid | int | 11 | 非空 | 申请用户 |
+| update_time | datetime | - | 可空 | 更新时间 |
+| apply_status | varchar | 1 | 非空，默认 '0' | 0 未审核，1 已通过，2 已拒绝 |
+
+**callsign_bind 呼号绑定表**
+
+| 字段 | 类型 | 长度 | 约束 | 说明 |
+| --- | --- | --- | --- | --- |
+| callsign | varchar | 255 | 主键 | 呼号 |
+| userid | int | 11 | 可空 | 绑定的用户 |
+
+**log 通联日志表**
+
+| 字段 | 类型 | 长度 | 约束 | 说明 |
+| --- | --- | --- | --- | --- |
+| id | int | 11 | 主键，自增 | 日志 ID |
+| callsign | varchar | 20 | 非空 | 对方呼号 |
+| freq | varchar | 255 | 非空，索引 | 通联频率 |
+| mode | varchar | 255 | 非空 | 通联模式 |
+| device_id | varchar | 5 | 可空，索引 | 自己的设备编号 |
+| ant | varchar | 255 | 可空 | 天馈 |
+| time | datetime | - | 可空 | 通联时间 |
+| rst_s | varchar | 10 | 可空 | 自己收到的信号报告 |
+| rst_o | varchar | 10 | 可空 | 给对方的信号报告 |
+| watt_s | varchar | 20 | 可空 | 自己功率 |
+| watt_o | varchar | 20 | 可空 | 对方功率 |
+| device_o | varchar | 255 | 可空 | 对方设备、天线 |
+| qth_o_grid | varchar | 6 | 可空 | 对方网格 |
+| qth_o_loc | varchar | 255 | 可空 | 对方经纬度或地点 |
+| qsl_send | varchar | 1 | 可空，默认 '0' | 0 无需卡片，1 未发，2 已发，3 已签收，4 先前已发 |
+| qsl_receive | varchar | 1 | 可空，默认 '0' | 0 未收到，1 已收到，2 先前已收 |
+| note | varchar | 255 | 可空 | 备注 |
+| station | int | 11 | 可空，索引 | 自己的台站 ID |
+
+**qsl QSL 卡片表**
+
+| 字段 | 类型 | 长度 | 约束 | 说明 |
+| --- | --- | --- | --- | --- |
+| qslno | char | 6 | 主键 | 卡片编号 |
+| link | varchar | 255 | 可空 | 卡片图片地址 |
+
+**card_exchange 卡片交换记录表**
+
+| 字段 | 类型 | 长度 | 约束 | 说明 |
+| --- | --- | --- | --- | --- |
+| callsign | varchar | 255 | 主键 | 呼号 |
+| receive | varchar | 1 | 非空，默认 '0' | 0 来卡未收，1 来卡已收 |
+| send | varchar | 1 | 非空，默认 '0' | 0 未发卡，1 已发卡，2 不用我发 |
+| update_time | datetime | - | 更新时间 | on update CURRENT_TIMESTAMP |
+| number | int | 11 | 非空，默认 0 | 收到的卡片数量 |
+
+**mail 邮寄记录表**
+
+| 字段 | 类型 | 长度 | 约束 | 说明 |
+| --- | --- | --- | --- | --- |
+| logid | int | 11 | 主键 | 对应日志 ID |
+| mail_way | varchar | 255 | 可空 | 挂号信、平信、卡片局、其他 |
+| mail_no | varchar | 255 | 可空 | 挂号信单号 |
+| mail_track | varchar | 255 | 可空 | 物流跟踪 |
+| qslno | varchar | 6 | 可空，索引 | 寄出的卡片编号 |
+
+**device 设备表**
+
+| 字段 | 类型 | 长度 | 约束 | 说明 |
+| --- | --- | --- | --- | --- |
+| dno | varchar | 5 | 主键 | 自编号码 |
+| device_name | varchar | 255 | 非空 | 设备名称 |
+| device_sno | varchar | 255 | 可空 | 出厂序列号 |
+
+**frequency 频率表**
+
+| 字段 | 类型 | 长度 | 约束 | 说明 |
+| --- | --- | --- | --- | --- |
+| name | varchar | 255 | 主键 | 频率名称 |
+| freq_s | varchar | 255 | 非空 | 发射频率 |
+| freq_r | varchar | 255 | 非空 | 接收频率 |
+| fr_mode | varchar | 255 | 可空 | 亚音、数字模式说明 |
+| note | varchar | 255 | 可空 | 备注 |
+
+**station 台站表**
+
+| 字段 | 类型 | 长度 | 约束 | 说明 |
+| --- | --- | --- | --- | --- |
+| stationid | int | 11 | 主键，自增 | 台站 ID |
+| stationname | varchar | 255 | 非空，索引 | 台站名称 |
+| grid | varchar | 1024 | 非空 | 梅登海德网格 |
+| location | varchar | 255 | 可空 | 经纬度或地点 |
+| note | varchar | 255 | 可空 | 备注 |
+
+**log_confirm 通联确认表**
+
+| 字段 | 类型 | 长度 | 约束 | 说明 |
+| --- | --- | --- | --- | --- |
+| logid | int | 11 | 主键 | 对应日志 ID |
+| confirm_time | datetime | - | 可空 | 对方确认时间 |
+| card_need | varchar | 1 | 可空 | 0 不用卡片，1 要卡片，2 以前换过 |
+
+## 8. 接口
+
+统一返回 `{ code, message, data }`，成功 `code` 是字符串 `"200"`。路径没有 `/api` 前缀，前端加 `/api` 由代理去掉。
+
+未登录能访问的只有：`/user/login`、`/user/register`、`/user/getEmailCode`、`/user/getPublicKey`、`/log/getListPublic`、`/log/getLogByCallsignAndBase64Id`、`/confirm/**`、`/card/sign`、`/qsl/getByQslno`、`/getAddressEmail`、`/device/getDeviceNameAndDno`、`/device/getById`、`/freq/getByName`、`/station/getByID`、`/station/getAllStation`。其余请求头里必须带 `token`。
+
+### 用户
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | /user/getPublicKey | 取 RSA 公钥，前端加密密码用 |
+| POST | /user/getEmailCode | 给邮箱发 6 位验证码，同一个邮箱 5 分钟内只能发一次 |
+| POST | /user/register | 注册，参数 username、email、password、code、nickname，密码和验证码都是 RSA 密文 |
+| POST | /user/login | 登录，参数 username、password，返回 token |
+| GET | /user/getList | 用户分页列表，参数 currentPage、pageSize、userId |
+| POST | /user/update | 修改用户 |
+| POST | /user/delete | 删除用户 |
+| POST | /user/add | 新增用户 |
+| GET | /user/getAllUser | 全部用户 |
+| GET | /user/getNormalUser | 普通用户列表 |
+
+### 呼号
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | /callsignapply/getList | 绑定申请列表 |
+| POST | /callsignapply/add | 提交申请 |
+| POST | /callsignapply/update | 审核，改状态 |
+| GET | /callsignlink/getList | 绑定关系列表 |
+| GET | /callsignlink/getByUserid | 按用户查绑定 |
+| POST | /callsignlink/add | 新增绑定 |
+| POST | /callsignlink/update | 修改绑定 |
+| POST | /callsignlink/delete | 删除绑定 |
+
+### 通联日志
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | /log/getList_admin | 管理员分页查全部日志 |
+| GET | /log/getList_user | 普通用户查自己的日志 |
+| GET | /log/getListPublic | 免登录，首页公开数据 |
+| POST | /log/add | 新增日志 |
+| POST | /log/update | 修改日志 |
+| POST | /log/delete | 删除日志 |
+| GET | /log/getLogByCallsignAndBase64Id | 按呼号和 Base64 编码的 id 查一条，签收页用 |
+
+### QSL 卡片、邮寄、确认
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | /qsl/getList | 卡片列表 |
+| GET | /qsl/GetAllQslNo | 所有卡片编号 |
+| GET | /qsl/getByQslno | 按编号查卡片，免登录 |
+| POST | /qsl/add、/qsl/update、/qsl/delete | 卡片维护 |
+| GET | /card/getList | 卡片交换记录 |
+| POST | /card/send | 标记发卡 |
+| POST | /card/receive | 标记收卡 |
+| POST | /card/sign | 对方扫码签收 |
+| POST | /card/changeCallsignCardStatus | 按呼号改卡片状态 |
+| GET | /card/getAllSendCard | 所有已寄出卡片 |
+| GET | /card/getAllReceiveCard | 所有已收到卡片 |
+| GET | /confirm/IsConfirm | 查这条日志是否已确认 |
+| POST | /confirm/log | 提交通联确认 |
+| POST | /confirm/cardNeed | 对方选择要不要卡片 |
+| POST | /getAddressEmail | 给填写人发作者的通信地址 |
+
+邮寄表 `mail` 没有独立接口，在日志和卡片的服务里直接用 `MailMapper` 读写。`/mail` 这个控制器是空的。
+
+### 设备、频率、台站
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | /device/getList | 设备列表 |
+| GET | /device/getMaxId | 取下一个设备编号 |
+| GET | /device/getDeviceNameAndDno | 设备名和编号，免登录 |
+| GET | /device/getById | 按编号查设备，免登录 |
+| POST | /device/add、/device/update、/device/delete | 设备维护 |
+| GET | /freq/getList | 频率列表 |
+| GET | /freq/getByName | 按名称查频率，免登录 |
+| POST | /freq/add、/freq/update、/freq/delete | 频率维护 |
+| GET | /station/getList | 台站列表 |
+| GET | /station/getAllStation、/station/getByID | 免登录查询 |
+| POST | /station/add、/station/update、/station/delete | 台站维护 |
+
+### 地址、统计
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | /addr/getList | 地址列表 |
+| GET | /addr/getAddr | 查某个用户的地址 |
+| POST | /addr/add、/addr/update、/addr/delete | 地址维护 |
+| GET | /statistic/getStatisticAdmin | 管理员看板数据 |
+| GET | /statistic/getStatisticDataUser | 用户看板数据 |
+| GET | /statistic/getStatisticMapData | 地图分布数据 |
+
+`/application/*` 是调试用的，把请求体和请求头打印到控制台后返回空成功，正式部署可以删。
+
+## 9. 几个功能怎么做的
+
+### 9.1 注册和登录
+
+注册分两步：
+
+1. 前端调 `/user/getEmailCode`，后端随机生成 6 位数字，发邮件，同时写进 Redis，key 是邮箱，300 秒过期。同一个邮箱已经有 key 时直接返回 `Has_sent`。
+2. 前端用公钥把密码和验证码一起 RSA 加密，调 `/user/register`。后端用私钥解密，和 Redis 里的验证码比对，通过后把密码做 SHA-256 存库，再删掉 Redis 里的验证码。
+
+登录时前端同样加密密码，后端解密、SHA-256 后按用户名和密码查库。查到就把用户信息（不含密码）写进 JWT，有效期 24 小时，HMAC256 签名。前端把 token 存 localStorage，之后每个请求放在请求头 `token` 里。
+
+密码校验用的是 `EncryptUtil.encrypt()`，SHA-256，没有加盐。
+
+### 9.2 权限
+
+权限写在 `Interceptor/LoginInterceptor.java`，有两张表：
+
+- `PUBLIC_PATHS`：完全放行的路径。
+- `PATH_PERMISSIONS`：前缀匹配，按顺序判断，值分 `any`、`user`、`admin`。
+
+拦截器从 `token` 头里解析 JWT，取 `groupid`，`0` 当管理员，其他当普通用户。要注意 `PATH_PERMISSIONS` 是顺序匹配，比如 `/log/getList_user` 必须排在 `/log/` 前面，否则普通用户会被 `/log/` 的 admin 规则挡掉。
+
+### 9.3 卡片寄送和扫码签收
+
+1. 管理员在日志里发卡，`/card/send` 把 `log.qsl_send` 改成已发，并写 `mail` 表（邮寄方式、单号）。
+2. 前端用 `qrcode` 生成二维码，内容是前端地址加 `/sign/卡片编号`。
+3. 对方扫码打开 `SignView.vue`，页面免登录，调 `/qsl/getByQslno` 查卡片、`/card/sign` 提交签收。
+4. 通联确认走另一条线：`/confirm/:id` 打开 `ConfirmView.vue`，调 `/confirm/log` 写 `log_confirm`，再用 `/confirm/cardNeed` 说明要不要回卡。
+
+签收和通联确认是两件事，分别写 `qsl_send`/`qsl_receive` 和 `log_confirm`。
+
+### 9.4 ADIF 导入
+
+`views/admin/AddLogbyADIF.vue` 读 `.adi` 文件，在前端解析成日志数组，逐条调 `/log/add`。`呼号分析器/` 里的两个类用来从呼号前缀判断国家，导入时补上对方国家。
+
+### 9.5 呼号对应国家
+
+`common/CallsignToCountryMapper.java` 读 `cty.txt`，按最长前缀匹配呼号，得到 DXCC 前缀。`NationResolver.java` 把前缀换成国家名。统计页按国家汇总，地图上按国家着色。
+
+### 9.6 统计和地图
+
+`StatisticController` 直接写 SQL 聚合：总通联数、按模式、按国家、按月份、按台站。前端用 ECharts 画图，地图数据来自 `assets/world.json` 和 `assets/中华人民共和国.json`。
+
+## 10. 前端页面和后端接口对照
+
+| 前端文件 | 路由 | 用的接口 |
+| --- | --- | --- |
+| `LoginView.vue` | /login | /user/getPublicKey、/user/login |
+| `RegisterView.vue` | /register | /user/getEmailCode、/user/register |
+| `MainView.vue` | / | /log/getListPublic、/statistic/* |
+| `views/visitor/SignView.vue` | /sign/:id | /qsl/getByQslno、/card/sign |
+| `views/visitor/ConfirmView.vue` | /confirm/:id | /confirm/*、/log/getLogByCallsignAndBase64Id |
+| `UserInfo.vue` | /admin/userInfo、用户中心 | /user/update |
+| `views/user/UserAddr.vue` | 用户中心 | /addr/* |
+| `views/user/UserCallsignLink.vue` | 用户中心 | /callsignlink/*、/callsignapply/add |
+| `views/user/UserHomeView.vue` | 用户中心 | /statistic/getStatisticDataUser |
+| `views/user/UserCardExchangeView.vue` | 用户中心 | /card/getList |
+| `views/admin/AdminHomeView.vue` | /admin/ | /statistic/getStatisticAdmin、/statistic/getStatisticMapData |
+| `views/admin/LogAdmin.vue` | /admin/logAdmin | /log/getList_admin、/log/add、/log/update、/log/delete |
+| `views/admin/AddLogbyADIF.vue` | /admin/AddLogbyADIF | /log/add |
+| `views/admin/DeviceManageView.vue` | /admin/device | /device/* |
+| `views/admin/FreqManageView.vue` | /admin/freq | /freq/* |
+| `views/admin/StationManageView.vue` | /admin/station | /station/* |
+| `views/admin/QslCardManageView.vue` | /admin/qslcard | /qsl/* |
+| `views/admin/QslCardSendView.vue` | /admin/qslCardSend | /card/getAllSendCard、/card/send |
+| `views/admin/QslCardRecvView.vue` | /admin/qslCardRecv | /card/getAllReceiveCard、/card/receive |
+| `views/admin/CardChangeAdminView.vue` | /admin/qslcardChange | /card/getList、/card/changeCallsignCardStatus |
+| `views/admin/PrintCard.vue` | /admin/PrintCard | /qsl/getList |
+| `views/admin/ExportData.vue` | /admin/export | /log/getList_admin |
+| `views/admin/UserInfoManageView.vue` | /admin/userInfoManagement | /user/getList、/user/update、/user/delete、/user/add |
+| `views/admin/UserCallsignLinkManageView.vue` | /admin/callsignLink | /callsignapply/*、/callsignlink/* |
+| `views/admin/UserAddrManageView.vue` | /admin/userAddr | /addr/* |
+
+## 11. 已知问题
+
+1. 没有建表 SQL，也没有单元测试、接口测试。换机器只能照文档手动建表。
+2. 管理员没有改密码入口，普通用户也没有找回密码。后端只有注册时的邮箱验证码，没有 reset 相关接口。
+3. 密码是 SHA-256，无盐。相同密码在库里哈希相同。
+4. `application.yml` 里的数据库口令、邮箱口令是明文，`KeyUtil.java` 里 JWT 签名和 RSA 私钥是写死的常量。仓库是公开的，部署前全部换掉。
+5. 拦截器里写的是 `Access-Control-Allow-Origin: *`，加上 token 放自定义请求头，任何站点都能带 token 发请求。
+6. 前端 token 存 localStorage，页面有 XSS 就能被读走。
+7. 论文里写的性能指标（1000 并发、页面 3 秒、查询 1 秒）没有实测记录。
+8. 论文正文里的示例代码（`AuthController` 之类）和实际代码不一致，实际实现以 `src/main/java` 为准：注册登录在 `UserServiceImpl`，日志在 `LogController`，卡片在 `CardController`。

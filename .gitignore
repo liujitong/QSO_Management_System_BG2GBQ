@@ -3,3 +3,12 @@ build-hamlogbook_Windows-Desktop_Qt_6_5_3_MinGW_64_bit-Profile/
 build-hamlogbook_Windows-Desktop_Qt_6_5_3_MinGW_64_bit-Debug/
 build-hamlogbook_Windows-Desktop_Qt_6_5_3_MinGW_64_bit-MinSizeRel/
 .vscode/
+
+# 构建产物和 IDE 文件
+logbook_vue/node_modules/
+logbook_vue/dist/
+logbook_vue/.VSCodeCounter/
+hamlogbook_server/target/
+呼号分析器/out/
+.idea/
+*.iml
