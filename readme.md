@@ -1,31 +1,32 @@
-# BG2GBQ 通联日志管理系统
+# 通联日志管理系统（By BG2GBQ）
 
 业余无线电通联日志管理系统，毕业设计版本。后端 `hamlogbook_server`，Spring Boot 2.7.6 + MyBatis-Plus；前端 `logbook_vue`，Vue 3 + Element Plus；数据存 MySQL，邮箱验证码存 Redis。
 
 要解决的问题：纸质通联日志容易丢、查起来慢、出门带不了；QSL 卡片寄出去以后，对方收没收到只能等回信。系统把通联记录搬到网页上，并给寄出的卡片生成二维码，对方扫码就能确认收到。
 
-仓库里没有建表 SQL，也没有自动化测试。表结构见第 7 节，照着自己建。
+仓库里没有建表 SQL，也没有自动化测试。表结构见第 6 节，照着自己建。
 
 ## 目录
 
 - [1. 版权](#1-版权)
 - [2. 免责声明](#2-免责声明)
 - [3. 仓库内容](#3-仓库内容)
-- [4. 功能](#4-功能)
-- [5. 技术选型](#5-技术选型)
-- [6. 运行](#6-运行)
-- [7. 数据库表](#7-数据库表)
-- [8. 接口](#8-接口)
-- [9. 几个功能怎么做的](#9-几个功能怎么做的)
-- [10. 前端页面和后端接口对照](#10-前端页面和后端接口对照)
-- [11. 已知问题](#11-已知问题)
+- [4. 技术选型](#4-技术选型)
+- [5. 运行](#5-运行)
+- [6. 数据库表](#6-数据库表)
+- [7. 接口](#7-接口)
+- [8. 功能](#8-功能)
+- [9. 前端页面和后端接口对照](#9-前端页面和后端接口对照)
+- [10. 已知问题](#10-已知问题)
 
 ## 1. 版权
 
-本软件已在中华人民共和国国家版权局登记，登记号 2025SR1367064。
+作者：刘纪彤（BG2GBQ）。软件已在中华人民共和国国家版权局登记，登记号 2025SR1367064。
 
-- 学习、二次开发：不用申请，注明版权、标明引用即可。
-- 商业使用（商业软件、对外部署服务、商业广告等）：需要向作者申请授权。
+- 学习、二次开发、非商业使用：不用申请，保留作者署名和 LICENSE 即可。
+- 商业使用：不允许。确需商业使用，须先取得作者书面许可。
+
+联系方式：bg2gbq@mlxkj.xyz 或 liumeili666@outlook.com。完整条款见 [LICENSE](LICENSE)。
 
 ## 2. 免责声明
 
@@ -46,36 +47,9 @@
 
 前端：`src/views` 放页面，按角色分 `admin/`、`user/`、`visitor/`；`src/router/index.js` 配路由；`src/utils/axios_token.js` 是带 token 的请求封装；`src/language/` 是中英文案；`src/assets/` 放世界地图和中国地图的 json。
 
-## 4. 功能
+## 4. 技术选型
 
-### 4.1 访客（不登录）
-
-- 首页看公开的通联记录和统计。
-- 打开 `/sign/:id` 签收卡片，打开 `/confirm/:id` 确认通联。
-- 填邮箱，系统回一封带作者通信地址的邮件。
-
-### 4.2 注册用户
-
-- 邮箱验证码注册、登录。
-- 查看、修改自己的资料。
-- 维护自己的通信地址。
-- 提交呼号绑定申请，等管理员审核。
-- 查自己的通联日志，看卡片交换状态。
-- 看自己的通联数据图表。
-
-### 4.3 管理员
-
-- 用户管理：查、改、删、加。
-- 呼号绑定申请审核，绑定关系维护。
-- 通联日志增删改查，ADIF 批量导入。
-- 设备、频率、台站、QSL 卡片编号维护。
-- 卡片寄送与签收追踪。
-- 数据导出、卡片打印。
-- 数据看板和世界地图。
-
-## 5. 技术选型
-
-### 5.1 前端
+### 4.1 前端
 
 | 技术 | 版本 | 用途 |
 | --- | --- | --- |
@@ -93,7 +67,7 @@
 | jspdf + html2canvas | 3.0 / 1.4 | 导出 PDF、打印卡片 |
 | Vue CLI | 5 | 开发服务器和打包 |
 
-### 5.2 后端
+### 4.2 后端
 
 | 技术 | 版本 | 用途 |
 | --- | --- | --- |
@@ -108,18 +82,18 @@
 | hutool-crypto | 5.8 | RSA 加解密 |
 | Lombok | 随 Boot | 生成 getter/setter |
 
-### 5.3 数据库和中间件
+### 4.3 数据库和中间件
 
 - MySQL，库名 `logbook`，表字符集 UTF-8。
 - Redis，默认 `localhost:6379`，只用来存邮箱验证码，5 分钟过期。
 
-## 6. 运行
+## 5. 运行
 
-### 6.1 需要先装好
+### 5.1 需要先装好
 
 JDK 8、Maven、Node 16 以上、MySQL 8、Redis。
 
-### 6.2 改配置
+### 5.2 改配置
 
 `hamlogbook_server/src/main/resources/application.yml`：
 
@@ -131,11 +105,11 @@ JDK 8、Maven、Node 16 以上、MySQL 8、Redis。
 
 JWT 签名、RSA 公钥和私钥写在 `util/KeyUtil.java` 里，是常量。对外部署前换掉，不然别人可以自己签 token。
 
-### 6.3 建库
+### 5.3 建库
 
-仓库没有建表脚本。按第 7 节的 12 张表在 `logbook` 库里建好，字段名、类型、主键照抄。
+仓库没有建表脚本。按第 6 节的 12 张表在 `logbook` 库里建好，字段名、类型、主键照抄。
 
-### 6.4 启动后端
+### 5.4 启动后端
 
 ```bash
 cd hamlogbook_server
@@ -144,7 +118,7 @@ mvn spring-boot:run
 
 端口 8089，配置文件里写死。
 
-### 6.5 启动前端
+### 5.5 启动前端
 
 ```bash
 cd logbook_vue
@@ -156,7 +130,7 @@ npm run serve
 
 打包用 `npm run build`，产物在 `dist/`。
 
-### 6.6 管理员账号
+### 5.6 管理员账号
 
 系统没有内置管理员。先正常注册一个账号，再到数据库把这一行的 `groupid` 改成 `0`：
 
@@ -166,7 +140,7 @@ UPDATE user SET groupid = '0' WHERE username = '你的用户名';
 
 `groupid` 为 `0` 是管理员，`1` 是普通用户。
 
-## 7. 数据库表
+## 6. 数据库表
 
 12 张表。字段名、类型按论文里的设计。
 
@@ -294,7 +268,7 @@ UPDATE user SET groupid = '0' WHERE username = '你的用户名';
 | confirm_time | datetime | - | 可空 | 对方确认时间 |
 | card_need | varchar | 1 | 可空 | 0 不用卡片，1 要卡片，2 以前换过 |
 
-## 8. 接口
+## 7. 接口
 
 统一返回 `{ code, message, data }`，成功 `code` 是字符串 `"200"`。路径没有 `/api` 前缀，前端加 `/api` 由代理去掉。
 
@@ -391,9 +365,22 @@ UPDATE user SET groupid = '0' WHERE username = '你的用户名';
 
 `/application/*` 是调试用的，把请求体和请求头打印到控制台后返回空成功，正式部署可以删。
 
-## 9. 几个功能怎么做的
+## 8. 功能
 
-### 9.1 注册和登录
+按功能列，先说做什么，再说代码里怎么做的。
+
+### 8.1 访客（不登录）
+
+- 首页看公开的通联记录和统计。
+- 打开 `/sign/:id` 签收卡片，打开 `/confirm/:id` 确认通联。
+- 填邮箱，系统回一封带作者通信地址的邮件。
+
+这几页只走免登录接口：`/log/getListPublic`、`/qsl/getByQslno`、`/card/sign`、`/confirm/*`、`/getAddressEmail`。
+
+### 8.2 注册和登录
+
+- 用邮箱验证码注册，用户名和邮箱都不能重复。
+- 登录成功拿到 token，24 小时有效。
 
 注册分两步：
 
@@ -404,7 +391,61 @@ UPDATE user SET groupid = '0' WHERE username = '你的用户名';
 
 密码校验用的是 `EncryptUtil.encrypt()`，SHA-256，没有加盐。
 
-### 9.2 权限
+### 8.3 个人资料和通信地址
+
+- 用户看、改自己的昵称等资料。
+- 维护通信地址，管理员看全部地址，寄卡时用。
+- 地址表 `user_address` 用 userid 作主键，一个用户一条地址。
+
+### 8.4 呼号绑定
+
+- 用户提交申请，写 `callsign_apply`，状态 0。
+- 管理员审核，通过写 `callsign_bind` 并把状态改 1，拒绝改 2。
+- 管理员也能直接增删改绑定关系。
+
+`callsign_bind` 以呼号作主键，一个呼号只绑一个用户。
+
+### 8.5 通联日志
+
+- 增删改查，按呼号、频率、模式筛选。
+- 普通用户只看自己的，管理员看全部，首页看公开部分。
+- ADIF 批量导入：`views/admin/AddLogbyADIF.vue` 读 `.adi` 文件，在前端解析成数组，逐条调 `/log/add`。
+- 导入时用 `呼号分析器/` 里的两个类，按呼号前缀补上对方国家。
+
+`log` 是中心表，设备、频率、台站只存编号（`device_id`、`freq`、`station`），换设备或频率时不用改日志。
+
+### 8.6 QSL 卡片寄送和扫码签收
+
+1. 管理员在日志里发卡，`/card/send` 把 `log.qsl_send` 改成已发，并写 `mail` 表（邮寄方式、单号）。
+2. 前端用 `qrcode` 生成二维码，内容是前端地址加 `/sign/卡片编号`。
+3. 对方扫码打开 `SignView.vue`，页面免登录，调 `/qsl/getByQslno` 查卡片、`/card/sign` 提交签收。
+4. 签收结果写回 `log.qsl_send` 和 `log.qsl_receive`。
+
+寄挂号信可以把单号填进 `mail.mail_no`，平信和卡片局只记方式。
+
+### 8.7 通联确认
+
+对方打开 `/confirm/:id` 的 `ConfirmView.vue`，调 `/confirm/log` 写 `log_confirm`，再调 `/confirm/cardNeed` 说明要不要回卡。
+
+签收和确认分开：签收写 `qsl_send`/`qsl_receive`，确认写 `log_confirm`，互不影响。
+
+### 8.8 设备、频率、台站
+
+- 设备：5 位自编号作主键，存名称和出厂号。
+- 频率：名称作主键，存收发频率、亚音或数字模式说明。
+- 台站：自增 ID，存名称、网格、经纬度。
+- 三样都在管理端增删改查，日志里引用它们的编号。
+
+### 8.9 统计看板
+
+`StatisticController` 直接写 SQL 聚合：总通联数、按模式、按国家、按月份、按台站。前端用 ECharts 画图，地图数据来自 `assets/world.json` 和 `assets/中华人民共和国.json`。按国家汇总要用到呼号前缀：`common/CallsignToCountryMapper.java` 读 `cty.txt` 做最长前缀匹配，`NationResolver.java` 把前缀换成国家名。
+
+### 8.10 导出和打印
+
+- `ExportData.vue` 用 xlsx 把日志导出成 Excel。
+- `PrintCard.vue` 用 html2canvas + jspdf 把卡片导出成 PDF 打印。
+
+### 8.11 权限
 
 权限写在 `Interceptor/LoginInterceptor.java`，有两张表：
 
@@ -413,28 +454,7 @@ UPDATE user SET groupid = '0' WHERE username = '你的用户名';
 
 拦截器从 `token` 头里解析 JWT，取 `groupid`，`0` 当管理员，其他当普通用户。要注意 `PATH_PERMISSIONS` 是顺序匹配，比如 `/log/getList_user` 必须排在 `/log/` 前面，否则普通用户会被 `/log/` 的 admin 规则挡掉。
 
-### 9.3 卡片寄送和扫码签收
-
-1. 管理员在日志里发卡，`/card/send` 把 `log.qsl_send` 改成已发，并写 `mail` 表（邮寄方式、单号）。
-2. 前端用 `qrcode` 生成二维码，内容是前端地址加 `/sign/卡片编号`。
-3. 对方扫码打开 `SignView.vue`，页面免登录，调 `/qsl/getByQslno` 查卡片、`/card/sign` 提交签收。
-4. 通联确认走另一条线：`/confirm/:id` 打开 `ConfirmView.vue`，调 `/confirm/log` 写 `log_confirm`，再用 `/confirm/cardNeed` 说明要不要回卡。
-
-签收和通联确认是两件事，分别写 `qsl_send`/`qsl_receive` 和 `log_confirm`。
-
-### 9.4 ADIF 导入
-
-`views/admin/AddLogbyADIF.vue` 读 `.adi` 文件，在前端解析成日志数组，逐条调 `/log/add`。`呼号分析器/` 里的两个类用来从呼号前缀判断国家，导入时补上对方国家。
-
-### 9.5 呼号对应国家
-
-`common/CallsignToCountryMapper.java` 读 `cty.txt`，按最长前缀匹配呼号，得到 DXCC 前缀。`NationResolver.java` 把前缀换成国家名。统计页按国家汇总，地图上按国家着色。
-
-### 9.6 统计和地图
-
-`StatisticController` 直接写 SQL 聚合：总通联数、按模式、按国家、按月份、按台站。前端用 ECharts 画图，地图数据来自 `assets/world.json` 和 `assets/中华人民共和国.json`。
-
-## 10. 前端页面和后端接口对照
+## 9. 前端页面和后端接口对照
 
 | 前端文件 | 路由 | 用的接口 |
 | --- | --- | --- |
@@ -464,7 +484,7 @@ UPDATE user SET groupid = '0' WHERE username = '你的用户名';
 | `views/admin/UserCallsignLinkManageView.vue` | /admin/callsignLink | /callsignapply/*、/callsignlink/* |
 | `views/admin/UserAddrManageView.vue` | /admin/userAddr | /addr/* |
 
-## 11. 已知问题
+## 10. 已知问题
 
 1. 没有建表 SQL，也没有单元测试、接口测试。换机器只能照文档手动建表。
 2. 管理员没有改密码入口，普通用户也没有找回密码。后端只有注册时的邮箱验证码，没有 reset 相关接口。

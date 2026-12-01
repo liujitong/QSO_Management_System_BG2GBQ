@@ -510,7 +510,8 @@ export default {
       "NingXia China": "宁夏回族自治区",
       "Qinghai China": "青海省",
       "Xinjiang China": "新疆维吾尔自治区",
-      "HaiNan China": "海南省"
+      "HaiNan China": "海南省",
+      "XiZang China": "西藏自治区"
       };
 
       // 过滤并翻译中国省份数据
@@ -766,7 +767,8 @@ export default {
           "HaiNan": "海南省",
           "NingXia": "宁夏回族自治区",
           "GuiZhou": "贵州省",
-          "Qinghai": "青海省"
+          "Qinghai": "青海省",
+          "XiZang": "西藏自治区"
         };
 
         // 处理数据

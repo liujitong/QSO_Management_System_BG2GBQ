@@ -1,6 +1,59 @@
-秉承着开放互利共享的原则
+通联日志管理系统（By BG2GBQ）
+QSO_Management_System_BG2GBQ
 
-代码可以不经我的许可进行二次开发或者使用其进行学习交流，但以下情况除外
+版权所有 (C) 2025 刘纪彤（呼号 BG2GBQ）
+联系方式：bg2gbq@mlxkj.xyz 或 liumeili666@outlook.com
 
-对我的版本进行贩卖，增加广告，二次开发用于盈利、注册软件著作权等版权事务。
+一、允许
 
+1. 复制、安装、运行本软件。
+2. 阅读和修改源码。
+3. 用于个人通联日志管理、学习、教学、非商业性研究。
+4. 分发原版或修改版，前提是遵守第二条。
+
+二、必须
+
+1. 保留本许可证全文，不得删除或修改。
+2. 保留原作者署名：刘纪彤（BG2GBQ）。修改版要在 README 或关于页面写明原作者，并写清自己改了什么。
+3. 分发时附上原仓库地址。
+4. 修改版继续适用本许可证，不能换成更宽松的条款。
+
+三、禁止
+
+1. 任何商业用途，包括：销售本软件或修改版；作为商业产品的一部分；收费部署、代维、培训；在软件内或分发页面投放广告；以本软件为基础提供付费服务。
+2. 以本软件申请软件著作权、专利或其他知识产权登记。原作者已完成登记，登记号 2025SR1367064。
+3. 用本软件名称或作者呼号做商业宣传，或暗示作者为你的产品背书。
+4. 删除、遮盖版权声明和作者署名。
+
+四、免责
+
+本软件按"现状"提供，不提供任何明示或暗示的担保，包括但不限于适销性、特定用途适用性和不侵权。
+
+使用本软件造成的数据丢失、信息泄露、服务中断、法律纠纷等后果由使用者承担，作者不承担责任。
+
+五、其他
+
+1. 商业使用需要单独取得作者书面许可。
+2. 本许可证适用中华人民共和国法律。
+3. 条款与法律冲突时以法律为准，其余条款继续有效。
+
+---
+
+English summary
+
+QSO Management System (By BG2GBQ)
+Copyright (C) 2025 Liu Jitong (BG2GBQ)
+
+Permission is granted to copy, modify and redistribute this software for
+non-commercial purposes only.
+
+You must keep this license in full, credit the original author, state your
+changes, and distribute modified versions under the same license.
+
+Commercial use of any kind is prohibited without prior written permission
+from the author.
+
+The software is provided "as is", without warranty of any kind. The author
+is not liable for any damage or loss arising from its use.
+
+Contact: bg2gbq@mlxkj.xyz, liumeili666@outlook.com
