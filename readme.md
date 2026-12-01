@@ -6,7 +6,7 @@
 
 仓库里没有建表 SQL，也没有自动化测试。表结构见第 6 节，照着自己建。
 
-- Gitee：https://gitee.com/liujitong/hamlogbook_mannagement_byBG2GBQ
+- Gitee：https://gitee.com/liujitong/QSO_Management_System_BG2GBQ
 - GitHub：https://github.com/liujitong/QSO_Management_System_BG2GBQ
 
 ## 目录
