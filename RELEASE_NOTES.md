@@ -31,6 +31,11 @@
 
 详见新仓库的 `docs/维护/迁移指南.md`。
 
+## 下载
+
+- GitHub Release：https://github.com/liujitong/QSO_Management_System_BG2GBQ/releases/tag/v1.0.0-final
+- Gitee 标签：https://gitee.com/liujitong/QSO_Management_System_BG2GBQ/tags
+
 ## 归档包内容
 
 - `hamlogbook_server/`：老版本后端源码；

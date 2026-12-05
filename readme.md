@@ -75,6 +75,11 @@
 - 发布一个最终归档包，包含完整源码和本 README；
 - 本地副本可以删除，仓库和 Release 会保留。
 
+最终 Release 包：
+
+- GitHub：https://github.com/liujitong/QSO_Management_System_BG2GBQ/releases/tag/v1.0.0-final
+- Gitee 标签：https://gitee.com/liujitong/QSO_Management_System_BG2GBQ/tags
+
 如果你只是想找老版本代码，请使用最终 Release 包；如果你要长期使用，请去 **GBQlog**。
 
 ---
